@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "682726789565",
+    "project_id": "weider-72197",
+    "storage_bucket": "weider-72197.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:682726789565:android:ac84e11641dbdd213382d4",
+        "android_client_info": {
+          "package_name": "com.weider.weider"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCYwAwj10ZOPS3HIqQQzQXw32HISTeLXWY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

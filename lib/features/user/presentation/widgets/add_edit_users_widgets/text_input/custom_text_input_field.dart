@@ -8,6 +8,7 @@ class CustomTextInputField extends StatefulWidget {
     super.key,
     required this.controller,
     required this.label,
+    required this.hint,
     this.isDate = false,
     this.onTap,
     this.keyboardType,
@@ -18,9 +19,12 @@ class CustomTextInputField extends StatefulWidget {
     this.isModify = true,
     this.maxLines,
     this.isSearch = false,
+    this.borderRadius = const BorderRadius.all(Radius.circular(4.0)),
+    this.fillColor = AppColors.surface,
   });
   final TextEditingController controller;
   final String label;
+  final String hint;
   final bool isDate;
   final bool isSearch;
   final bool isModify;
@@ -31,6 +35,8 @@ class CustomTextInputField extends StatefulWidget {
   final String? Function(String?)? validator;
   final void Function()? onCompleteWriting;
   final int? maxLines;
+  final BorderRadius borderRadius;
+  final Color fillColor;
 
   @override
   State<CustomTextInputField> createState() => _CustomTextInputFieldState();
@@ -38,7 +44,7 @@ class CustomTextInputField extends StatefulWidget {
 
 class _CustomTextInputFieldState extends State<CustomTextInputField> {
   late bool readOnly;
-  bool isArabic = true;
+  bool isArabic = false;
   late bool modifiedComplete = false;
   bool autofocus = false;
   // late FocusNode _focusNode;
@@ -63,32 +69,56 @@ class _CustomTextInputFieldState extends State<CustomTextInputField> {
       maxLines: widget.maxLines,
       // minLines: 1,
       controller: widget.controller,
-      style: TextStyle(color: AppColors.onPrimary),
+      style: TextStyle(color: AppColors.white),
       onTap: widget.isDate ? widget.onTap : null,
       keyboardType: widget.keyboardType,
-      cursorColor: AppColors.secondary,
+      cursorColor: AppColors.primary,
       autofocus: autofocus,
-      // focusNode: _focusNode,
 
+      // focusNode: _focusNode,
       readOnly: readOnly,
       validator: widget.validator,
       inputFormatters: widget.inputFormatters,
       onChanged: widget.onChanged,
       decoration: InputDecoration(
-        hintText: widget.label,
+        labelText: widget.label,
+        hintText: widget.hint,
         // isDense: true,
+        contentPadding: EdgeInsets.all(16),
+        border: OutlineInputBorder(
+          borderRadius: widget.borderRadius,
+          borderSide: BorderSide(color: AppColors.gray, width: .25),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: widget.borderRadius,
 
+          borderSide: BorderSide(color: AppColors.gray, width: .25),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: widget.borderRadius,
+
+          borderSide: BorderSide(color: AppColors.primary, width: .25),
+        ),
         // contentPadding: EdgeInsets.fromLTRB(8, 2, 8, 2),
-        hintStyle: context.med14.copyWith(color: AppColors.accentLight),
-        suffixIcon: _buildSuffixIcon(),
+        hintStyle: context.med14.copyWith(color: AppColors.gray),
+        hintTextDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+
+        labelStyle: context.semiB16.copyWith(color: AppColors.primaryLighter),
+        suffixIcon: isArabic ? null : _buildIcon(),
+        prefixIcon: isArabic ? _buildIcon() : null,
+        filled: true,
+        fillColor: widget.fillColor,
       ),
     );
   }
 
-  Widget? _buildSuffixIcon() {
+  Widget? _buildIcon() {
     if (widget.isDate) {
       // الحالة 1: الحقل خاص بالتاريخ
-      return Icon(Icons.calendar_month_outlined, color: AppColors.accentLight);
+      return Icon(
+        Icons.calendar_month_outlined,
+        color: AppColors.primaryLighter,
+      );
     }
 
     if (!widget.isModify) {
@@ -103,7 +133,7 @@ class _CustomTextInputFieldState extends State<CustomTextInputField> {
                 //   _focusNode.requestFocus();
                 // });
               },
-              icon: Icon(Icons.edit_outlined, color: AppColors.accentLight),
+              icon: Icon(Icons.edit_outlined, color: AppColors.primaryLighter),
             )
           : IconButton(
               onPressed: () {
@@ -113,11 +143,11 @@ class _CustomTextInputFieldState extends State<CustomTextInputField> {
 
                 // _focusNode.unfocus();
               },
-              icon: Icon(Icons.check, color: AppColors.secondary),
+              icon: Icon(Icons.check, color: AppColors.primary),
             );
     }
     if (widget.isSearch) {
-      return Icon(Icons.search, color: AppColors.accentLight, size: 24);
+      return Icon(Icons.search, color: AppColors.primaryLighter, size: 24);
     }
     // الحالة 3: الحقل قابل للتعديل أصلاً → مفيش داعي لأيقونات
     return null;

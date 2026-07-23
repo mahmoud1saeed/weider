@@ -1,52 +1,99 @@
 import 'package:get_it/get_it.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:weider/core/utils/hive_prepared.dart';
+import 'package:weider/core/utils/locale_cubit.dart';
+import 'package:weider/features/export_file/data/data_sources/file_data_source.dart';
+import 'package:weider/features/export_file/data/repos/file_repo_impl.dart' show FileRepoImpl;
+import 'package:weider/features/export_file/services/csv_service.dart';
+import 'package:weider/features/export_file/services/export_service.dart';
+import 'package:weider/features/export_file/services/import_service.dart';
+import 'package:weider/features/export_file/services/share_service.dart';
+import 'package:weider/features/export_file/services/zip_service.dart';
 import 'package:weider/features/user/data/models/user_model/user_model.dart';
-import 'package:weider/features/user/data/repos/user_repo.dart';
-import 'package:weider/features/user/presentation/controllers/add_new_user/add_new_user_cubit.dart';
-import 'package:weider/features/user/presentation/controllers/get_all_users/get_all_users_cubit.dart';
-import 'package:weider/features/user/presentation/controllers/remove_user/remove_user_cubit.dart';
-import 'package:weider/features/user/presentation/controllers/uesr_image/user_image_cubit.dart';
+import 'package:weider/features/user/data/repos/user_repo_impl.dart';
+import 'package:weider/features/user/domain/repo_interface/user_repo_interface.dart';
+import 'package:weider/features/user/domain/services/notification_service.dart';
 
+import 'package:weider/features/user/presentation/controllers/uesr_image/user_image_cubit.dart';
+import 'package:weider/features/user/presentation/controllers/user_cubit/user_cubit.dart';
+
+import '../../features/export_file/domain/repos/file_repo_interface.dart';
+import '../../features/export_file/domain/use_cases/export_file_use_case.dart';
+import '../../features/export_file/domain/use_cases/import_file_use_case.dart';
+import '../../features/export_file/presentation/controllers/export_file/export_file_cubit.dart';
+import '../../features/export_file/presentation/controllers/import_file/import_file_cubit.dart';
 import '../../features/user/data/data_sources/user_data_source.dart';
 
-GetIt getIt = GetIt.I;
+GetIt sl = GetIt.I;
 
 typedef UserBox = Box<UserModel>;
 
 void initDI() {
+  _initServices();
   _initSources();
   _initDataSources();
-  _initCubits();
+  _initRepos();
+  _initUseCases();
   _initControllers();
 }
 
 void _initSources() {
   UserBox userBox = Hive.box<UserModel>(Boxes.users.name);
-  getIt.registerSingleton<UserBox>(userBox);
+  sl.registerSingleton<UserBox>(userBox);
 }
 
 void _initDataSources() {
-  getIt.registerLazySingleton<UserDataSource>(
-    () => UserDataSource(box: getIt<UserBox>()),
+  sl.registerLazySingleton<UserLocalDataSource>(
+    () => UserLocalDataSource(box: sl<UserBox>()),
+  );
+
+  sl.registerLazySingleton<FileDataSource>(() => FileDataSource(userLocalDataSource: sl<UserLocalDataSource>(), exportService: sl<ExportService>(), importService: sl<ImportService>()));
+}
+
+void _initRepos() {
+  sl.registerLazySingleton<UserRepoInterface>(
+    () => UserRepoImpl(local: sl<UserLocalDataSource>(), notificationService: sl<NotificationService>()),
+  );
+
+  sl.registerLazySingleton<FileRepoInterface>(
+    () => FileRepoImpl(dataSource: sl<FileDataSource>()),
   );
 }
 
-void _initCubits() {
-  getIt.registerLazySingleton<UserRepo>(
-    () => UserRepo(local: getIt<UserDataSource>()),
+void _initServices() {
+  sl.registerLazySingleton<NotificationService>(() => NotificationService());
+  sl.registerLazySingleton<ShareService>(() => ShareService());
+  sl.registerLazySingleton<ZipService>(() => ZipService());
+  sl.registerLazySingleton<CsvService>(() => CsvService());
+  sl.registerLazySingleton<ExportService>(() => ExportService(shareService: sl<ShareService>(), zipService: sl<ZipService>() , csvService:sl<CsvService>() ));
+  sl.registerLazySingleton<ImportService>(() => ImportService());
+
+}
+
+void _initUseCases() {
+  sl.registerLazySingleton<ExportFileUseCase>(
+    () => ExportFileUseCase(
+      repo: sl<UserRepoInterface>(),
+      fileRepo: sl<FileRepoInterface>(),
+    ),
+  );
+  sl.registerLazySingleton<ImportFileUseCase>(
+    () => ImportFileUseCase(fileRepo: sl<FileRepoInterface>()),
   );
 }
 
 void _initControllers() {
-  getIt.registerFactory<UserImageCubit>(() => UserImageCubit());
-  getIt.registerFactory<GetUsersCubit>(
-    () => GetUsersCubit(repo: getIt<UserRepo>()),
+  sl.registerFactory<UserImageCubit>(() => UserImageCubit());
+
+  sl.registerFactory<UserCubit>(() => UserCubit(repo: sl<UserRepoInterface>(), notificationService: sl<NotificationService>()));
+
+  sl.registerFactory<ExportFileCubit>(
+    () => ExportFileCubit(exportFileUseCase: sl<ExportFileUseCase>()),
   );
-  getIt.registerFactory<AddEditUserCubit>(
-    () => AddEditUserCubit(getIt<UserRepo>()),
+  sl.registerFactory<ImportFileCubit>(
+    () => ImportFileCubit(usecase: sl<ImportFileUseCase>()),
   );
-  getIt.registerFactory<RemoveUserCubit>(
-    () => RemoveUserCubit(repo:getIt<UserRepo>()),
+  sl.registerFactory<LocaleCubit>(
+    () => LocaleCubit(),
   );
 }

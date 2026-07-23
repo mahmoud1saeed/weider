@@ -1,0 +1,254 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'Weider';
+
+  @override
+  String get commandCenter => 'Command Center';
+
+  @override
+  String get aboutApp => 'About the app';
+
+  @override
+  String get aboutAppDescription =>
+      'This app is designed to simplify the management of the gym and track subscriptions for trainees while making their contact details easily accessible.';
+
+  @override
+  String get developerSignature => 'Signature';
+
+  @override
+  String get phoneNumberLabel => 'Phone Number';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get registerNewAthlete => 'Register New Athlete';
+
+  @override
+  String get remove => 'Remove';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get removeUser => 'Remove User';
+
+  @override
+  String removeUserConfirmation(Object name) {
+    return 'Do you want to remove $name?';
+  }
+
+  @override
+  String get allMembers => 'All Members';
+
+  @override
+  String get searchByName => 'Search by name';
+
+  @override
+  String get searchHint => 'like /\'mahmo/\'';
+
+  @override
+  String get attentionRequired => 'Attention Required';
+
+  @override
+  String get expiringToday => 'Expiring Today';
+
+  @override
+  String get expiring3Days => 'Expiring 3 Days';
+
+  @override
+  String get expiring7Days => 'Expiring 7 Days';
+
+  @override
+  String get totalMembers => 'TOTAL MEMBERS';
+
+  @override
+  String get active => 'ACTIVE';
+
+  @override
+  String get expiredLabel => 'EXPIRED';
+
+  @override
+  String get attentionRequiredSummary => 'Attention required';
+
+  @override
+  String get monthlyRevenue => 'MONTHLY REVENUE';
+
+  @override
+  String estimatedFor(Object month) {
+    return 'Estimated for $month';
+  }
+
+  @override
+  String get subscriptionHistory => 'Subscription History';
+
+  @override
+  String get activePlan => 'Active Plan';
+
+  @override
+  String get planType => 'Type';
+
+  @override
+  String get price => 'Price';
+
+  @override
+  String get duration => 'Duration';
+
+  @override
+  String get contactInfo => 'Contact Info';
+
+  @override
+  String get personalDetails => 'Personal Details';
+
+  @override
+  String get fullName => 'FULL NAME';
+
+  @override
+  String get phoneNumberInput => 'PHONE NUMBER';
+
+  @override
+  String get subscriptionPlan => 'Subscription Plan';
+
+  @override
+  String get startDate => 'START DATE';
+
+  @override
+  String get subscriptionInterval => 'SUBSCRIPTION INTERVAL';
+
+  @override
+  String get internalRemarks => 'INTERNAL REMARKS';
+
+  @override
+  String get administrativeNotes => 'Administrative Notes';
+
+  @override
+  String get addNotes => 'ADD NOTES';
+
+  @override
+  String get removeNotes => 'REMOVE NOTES';
+
+  @override
+  String get notes => 'notes';
+
+  @override
+  String get administrativeNotesSection => 'Administrative Notes';
+
+  @override
+  String get all => 'All';
+
+  @override
+  String get activeStatus => 'Active';
+
+  @override
+  String get inactiveStatus => 'In-Active';
+
+  @override
+  String get day => 'Day';
+
+  @override
+  String get days => 'Days';
+
+  @override
+  String get remaining => 'Remaining';
+
+  @override
+  String get expired => 'Expired';
+
+  @override
+  String get renew => 'Renew';
+
+  @override
+  String get confirmRenewal => 'Confirm Renewal';
+
+  @override
+  String get cancelAndReturn => 'CANCEL AND RETURN';
+
+  @override
+  String get pageNotFound => 'Page not found';
+
+  @override
+  String get chooseZipFile => 'Choose ZIP file';
+
+  @override
+  String get usersDataShareTitle => 'Users Data';
+
+  @override
+  String get subscriptionExpiredTitle => 'Subscription Expired';
+
+  @override
+  String subscriptionExpiredBody(Object name) {
+    return '$name\'s subscription has expired.';
+  }
+
+  @override
+  String get subscriptionReminderTitle => 'Subscription Reminder';
+
+  @override
+  String subscriptionReminderBody(Object days, Object name) {
+    return '$name\'s subscription will expire in $days days.';
+  }
+
+  @override
+  String get camera => 'Camera';
+
+  @override
+  String get gallery => 'Gallery';
+
+  @override
+  String get newExpiryDate => 'New Expiry Date';
+
+  @override
+  String get intervalPlan => 'Interval plan';
+
+  @override
+  String whatsappMessage(Object name) {
+    return 'Hi $name, your subscription will expire soon, and I just remembered you.';
+  }
+
+  @override
+  String get nameRequiredValidation => 'Please enter the user\'s name.';
+
+  @override
+  String get nameSymbolsValidation =>
+      'Please enter a user name without symbols.';
+
+  @override
+  String get phoneNumberValidation => 'Please enter a valid phone number.';
+
+  @override
+  String get startDateRequiredValidation =>
+      'Please enter the subscription start date.';
+
+  @override
+  String get subscriptionPlanHint => '2026-05-22';
+
+  @override
+  String get uploadPhoto => 'Upload Photo';
+
+  @override
+  String get updateImage => 'Update Image';
+
+  @override
+  String get imageSelectionHint => 'Recommended: Square JPG or PNG, max 5MB';
+
+  @override
+  String get oneMonthPlan => '1 month';
+
+  @override
+  String get threeMonthPlan => '3 months';
+
+  @override
+  String get sixMonthPlan => '6 months';
+
+  @override
+  String get twelveMonthPlan => '12 months';
+}
