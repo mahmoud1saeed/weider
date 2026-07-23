@@ -1,7 +1,16 @@
 import 'package:intl/intl.dart';
 
-String dayAndMonth(DateTime fullDateTime) {
+///* yy-MM-DD 23-12-25
+String yearMonthAndDay(DateTime fullDateTime) {
   return DateFormat('yy-MM-dd').format(fullDateTime);
+
+  // return fullDateTime.toString().split(' ')[0].split('-').skip(1).join('-');
+  // return fullDateTime.toString().split(' ')[0];
+}
+
+///* yyyy-MM-DD 2026-12-23
+String fullYearMonthAndDAty(DateTime fullDateTime) {
+  return DateFormat('yyyy-MM-dd').format(fullDateTime);
 
   // return fullDateTime.toString().split(' ')[0].split('-').skip(1).join('-');
   // return fullDateTime.toString().split(' ')[0];

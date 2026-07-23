@@ -1,43 +1,77 @@
 import 'package:flutter/material.dart';
-import 'package:weider/core/extension/theme_data_on_context.dart';
-
-import '../../extension/text_extension.dart';
 
 class TextStyles {
   TextStyles._();
 
-  static TextExtension textExtension(BuildContext context) {
-    bool isTablet = context.sp >= 600;
-    return TextExtension(
-      reg12: TextStyle(
-        fontSize: isTablet ? 14 : 12,
-        fontWeight: FontWeight.w400,
-        // letterSpacing: 1,
-      ),
-      med12: TextStyle(
-        fontSize: isTablet ? 14 : 12,
-        fontWeight: FontWeight.w500,
-      ),
-      med14: TextStyle(
-        fontSize: isTablet ? 16 : 14,
-        fontWeight: FontWeight.w500,
-      ),
-      semiB14: TextStyle(
-        fontSize: isTablet ? 16 : 14,
-        fontWeight: FontWeight.w600,
-      ),
-      med16: TextStyle(
-        fontSize: isTablet ? 18 : 16,
-        fontWeight: FontWeight.w500,
-      ),
-      semiB16: TextStyle(
-        fontSize: isTablet ? 18 : 16,
-        fontWeight: FontWeight.w600,
-      ),
-      semiB18: TextStyle(
-        fontSize: isTablet ? 20 : 18,
-        fontWeight: FontWeight.w600,
-      ),
-    );
-  }
+  /// 12 + w400
+  static const TextStyle reg12 = TextStyle(
+    fontSize: 12,
+    fontWeight: FontWeight.w400,
+    // letterSpacing: 1,
+  );
+
+  /// 12 + w500
+  static const TextStyle med12 = TextStyle(
+    fontSize: 12,
+    fontWeight: FontWeight.w500,
+  );
+
+  /// 14 + w500
+  static const TextStyle med14 = TextStyle(
+    fontSize: 14,
+    fontWeight: FontWeight.w500,
+  );
+
+  /// 14 + w600
+  static const TextStyle semiB14 = TextStyle(
+    fontSize: 14,
+    fontWeight: FontWeight.w600,
+  );
+
+  /// 16 + w400
+  static const TextStyle reg16 = TextStyle(
+    fontSize: 16,
+    fontWeight: FontWeight.w400,
+  );
+  /// 16 + w500
+  static const TextStyle med16 = TextStyle(
+    fontSize: 16,
+    fontWeight: FontWeight.w500,
+  );
+
+  /// 16 + w600
+  static const TextStyle semiB16 = TextStyle(
+    fontSize: 16,
+    fontWeight: FontWeight.w600,
+  );
+
+  /// 18 + w600
+  static const TextStyle semiB18 = TextStyle(
+    fontSize: 18,
+    fontWeight: FontWeight.w600,
+  );
+
+  /// 10 + w400
+  static const TextStyle reg10 = TextStyle(
+    fontSize: 10,
+    fontWeight: FontWeight.w400,
+  );
+
+  /// 20 + w600
+  static const TextStyle semiB20 = TextStyle(
+    fontSize: 20,
+    fontWeight: FontWeight.w600,
+  );
+
+  /// 40 + w800
+  static const TextStyle b32 = TextStyle(
+    fontSize: 32,
+    fontWeight: FontWeight.w700,
+  );
+
+  /// 40 + w800
+  static const TextStyle extraB40 = TextStyle(
+    fontSize: 40,
+    fontWeight: FontWeight.w800,
+  );
 }

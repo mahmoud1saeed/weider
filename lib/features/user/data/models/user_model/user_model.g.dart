@@ -21,17 +21,18 @@ class UserModelAdapter extends TypeAdapter<UserModel> {
       imagePath: fields[1] as String?,
       name: fields[2] as String,
       startDate: fields[3] as DateTime,
-      endDate: fields[4] as DateTime,
       phone: fields[5] as String?,
       intervalTime: fields[6] as Intervals?,
       price: fields[7] as double,
+      note: fields[8] as String?,
+      subscriptions: (fields[9] as List?)?.cast<SubscriptionModel>(),
     );
   }
 
   @override
   void write(BinaryWriter writer, UserModel obj) {
     writer
-      ..writeByte(8)
+      ..writeByte(9)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -40,14 +41,16 @@ class UserModelAdapter extends TypeAdapter<UserModel> {
       ..write(obj.name)
       ..writeByte(3)
       ..write(obj.startDate)
-      ..writeByte(4)
-      ..write(obj.endDate)
       ..writeByte(5)
       ..write(obj.phone)
       ..writeByte(6)
       ..write(obj.intervalTime)
       ..writeByte(7)
-      ..write(obj.price);
+      ..write(obj.price)
+      ..writeByte(8)
+      ..write(obj.note)
+      ..writeByte(9)
+      ..write(obj.subscriptions);
   }
 
   @override

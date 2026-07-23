@@ -1,0 +1,253 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Arabic (`ar`).
+class AppLocalizationsAr extends AppLocalizations {
+  AppLocalizationsAr([String locale = 'ar']) : super(locale);
+
+  @override
+  String get appTitle => 'Weider';
+
+  @override
+  String get commandCenter => 'مركز التحكم';
+
+  @override
+  String get aboutApp => 'عن التطبيق';
+
+  @override
+  String get aboutAppDescription =>
+      'هذا التطبيق صُمم لتسهيل إدارة الجيم ومتابعة اشتراكات المتدربين وتسهيل الوصول إلى معلوماتهم.';
+
+  @override
+  String get developerSignature => 'التوقيع';
+
+  @override
+  String get phoneNumberLabel => 'رقم الهاتف';
+
+  @override
+  String get save => 'حفظ';
+
+  @override
+  String get registerNewAthlete => 'تسجيل لاعب جديد';
+
+  @override
+  String get remove => 'إزالة';
+
+  @override
+  String get cancel => 'إلغاء';
+
+  @override
+  String get removeUser => 'إزالة المستخدم';
+
+  @override
+  String removeUserConfirmation(Object name) {
+    return 'هل تريد إزالة $name؟';
+  }
+
+  @override
+  String get allMembers => 'جميع الأعضاء';
+
+  @override
+  String get searchByName => 'البحث بالاسم';
+
+  @override
+  String get searchHint => 'مثل /\'محم/\'';
+
+  @override
+  String get attentionRequired => 'يتطلب انتباهًا';
+
+  @override
+  String get expiringToday => 'ينتهي اليوم';
+
+  @override
+  String get expiring3Days => 'ينتهي خلال 3 أيام';
+
+  @override
+  String get expiring7Days => 'ينتهي خلال 7 أيام';
+
+  @override
+  String get totalMembers => 'إجمالي الأعضاء';
+
+  @override
+  String get active => 'نشط';
+
+  @override
+  String get expiredLabel => 'منتهي';
+
+  @override
+  String get attentionRequiredSummary => 'يتطلب انتباهًا';
+
+  @override
+  String get monthlyRevenue => 'الإيرادات الشهرية';
+
+  @override
+  String estimatedFor(Object month) {
+    return 'تقدير لشهر $month';
+  }
+
+  @override
+  String get subscriptionHistory => 'تاريخ الاشتراكات';
+
+  @override
+  String get activePlan => 'الخطة النشطة';
+
+  @override
+  String get planType => 'النوع';
+
+  @override
+  String get price => 'السعر';
+
+  @override
+  String get duration => 'المدة';
+
+  @override
+  String get contactInfo => 'معلومات التواصل';
+
+  @override
+  String get personalDetails => 'البيانات الشخصية';
+
+  @override
+  String get fullName => 'الاسم الكامل';
+
+  @override
+  String get phoneNumberInput => 'رقم الهاتف';
+
+  @override
+  String get subscriptionPlan => 'خطة الاشتراك';
+
+  @override
+  String get startDate => 'تاريخ البدء';
+
+  @override
+  String get subscriptionInterval => 'فترة الاشتراك';
+
+  @override
+  String get internalRemarks => 'ملاحظات داخلية';
+
+  @override
+  String get administrativeNotes => 'ملاحظات إدارية';
+
+  @override
+  String get addNotes => 'إضافة ملاحظات';
+
+  @override
+  String get removeNotes => 'إزالة الملاحظات';
+
+  @override
+  String get notes => 'ملاحظات';
+
+  @override
+  String get administrativeNotesSection => 'ملاحظات إدارية';
+
+  @override
+  String get all => 'الكل';
+
+  @override
+  String get activeStatus => 'نشط';
+
+  @override
+  String get inactiveStatus => 'غير نشط';
+
+  @override
+  String get day => 'يوم';
+
+  @override
+  String get days => 'يوم';
+
+  @override
+  String get remaining => 'متبقي';
+
+  @override
+  String get expired => 'منتهي';
+
+  @override
+  String get renew => 'تجديد';
+
+  @override
+  String get confirmRenewal => 'تأكيد التجديد';
+
+  @override
+  String get cancelAndReturn => 'إلغاء والعودة';
+
+  @override
+  String get pageNotFound => 'الصفحة غير موجودة';
+
+  @override
+  String get chooseZipFile => 'اختر ملف ZIP';
+
+  @override
+  String get usersDataShareTitle => 'بيانات المستخدمين';
+
+  @override
+  String get subscriptionExpiredTitle => 'انتهت الاشتراكات';
+
+  @override
+  String subscriptionExpiredBody(Object name) {
+    return 'انتهت اشتراك $name.';
+  }
+
+  @override
+  String get subscriptionReminderTitle => 'تذكير بالاشتراك';
+
+  @override
+  String subscriptionReminderBody(Object days, Object name) {
+    return 'ستنتهي اشتراك $name خلال $days أيام.';
+  }
+
+  @override
+  String get camera => 'الكاميرا';
+
+  @override
+  String get gallery => 'المعرض';
+
+  @override
+  String get newExpiryDate => 'تاريخ الانتهاء الجديد';
+
+  @override
+  String get intervalPlan => 'خطة الفترة';
+
+  @override
+  String whatsappMessage(Object name) {
+    return 'مرحبًا $name، اشتراكك على وشك الانتهاء، وتذكرتك الآن.';
+  }
+
+  @override
+  String get nameRequiredValidation => 'يرجى إدخال اسم المستخدم.';
+
+  @override
+  String get nameSymbolsValidation => 'يرجى إدخال اسم مستخدم بدون رموز.';
+
+  @override
+  String get phoneNumberValidation => 'يرجى إدخال رقم هاتف صالح.';
+
+  @override
+  String get startDateRequiredValidation => 'يرجى إدخال تاريخ بداية الاشتراك.';
+
+  @override
+  String get subscriptionPlanHint => '2026-05-22';
+
+  @override
+  String get uploadPhoto => 'رفع صورة';
+
+  @override
+  String get updateImage => 'تحديث الصورة';
+
+  @override
+  String get imageSelectionHint =>
+      'مُستحسن: صورة مربعة JPG أو PNG، بحد أقصى 5 ميجابايت';
+
+  @override
+  String get oneMonthPlan => 'شهر واحد';
+
+  @override
+  String get threeMonthPlan => '3 أشهر';
+
+  @override
+  String get sixMonthPlan => '6 أشهر';
+
+  @override
+  String get twelveMonthPlan => '12 شهرًا';
+}

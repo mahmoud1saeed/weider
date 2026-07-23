@@ -13,7 +13,7 @@ class SelectAndSaveImage {
 
     if (imagePicked != null) {
       final image = await getApplicationDocumentsDirectory();
-      final imagePath = "${image.path}/${imagePicked.name}";
+      final imagePath = "${image.path}/${DateTime.now().millisecond}_${imagePicked.name}";
       await imagePicked.saveTo(imagePath);
       return imagePath;
     }

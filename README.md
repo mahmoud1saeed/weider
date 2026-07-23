@@ -9,7 +9,7 @@ It enables adding, editing, and displaying gym members, managing their subscript
 
 - User management (add, edit, delete)
 - Image handling with image picker and local storage
-- Subscription date tracking and automatic calculation of end dates
+- SubscriptionModel date tracking and automatic calculation of end dates
 - Local notifications for subscription renewals or reminders
 - Offline local storage using Hive
 - Shared preferences for lightweight settings
@@ -121,7 +121,7 @@ The app uses a centralized theme system (`AppTheme`) with:
 ## Key Components
 
 - `MyApp`: Main entry point
-- `DisplayUsersScreen`: Displays all members
+- `HomeScreen`: Displays all members
 - `AddEditUserScreen`: Handles user creation and editing
 - `CustomTextInputField`: Smart form field with validation and edit toggling
 - `UserImageCubit`: Handles image picking and preview
