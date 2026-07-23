@@ -1,0 +1,596 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_ar.dart';
+import 'app_localizations_en.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations? of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations);
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('ar'),
+  ];
+
+  /// No description provided for @appTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weider'**
+  String get appTitle;
+
+  /// No description provided for @commandCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Command Center'**
+  String get commandCenter;
+
+  /// No description provided for @aboutApp.
+  ///
+  /// In en, this message translates to:
+  /// **'About the app'**
+  String get aboutApp;
+
+  /// No description provided for @aboutAppDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'This app is designed to simplify the management of the gym and track subscriptions for trainees while making their contact details easily accessible.'**
+  String get aboutAppDescription;
+
+  /// No description provided for @developerSignature.
+  ///
+  /// In en, this message translates to:
+  /// **'Signature'**
+  String get developerSignature;
+
+  /// No description provided for @phoneNumberLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone Number'**
+  String get phoneNumberLabel;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @registerNewAthlete.
+  ///
+  /// In en, this message translates to:
+  /// **'Register New Athlete'**
+  String get registerNewAthlete;
+
+  /// No description provided for @remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get remove;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @removeUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove User'**
+  String get removeUser;
+
+  /// No description provided for @removeUserConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you want to remove {name}?'**
+  String removeUserConfirmation(Object name);
+
+  /// No description provided for @allMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'All Members'**
+  String get allMembers;
+
+  /// No description provided for @searchByName.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name'**
+  String get searchByName;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'like /\'mahmo/\''**
+  String get searchHint;
+
+  /// No description provided for @attentionRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Attention Required'**
+  String get attentionRequired;
+
+  /// No description provided for @expiringToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiring Today'**
+  String get expiringToday;
+
+  /// No description provided for @expiring3Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiring 3 Days'**
+  String get expiring3Days;
+
+  /// No description provided for @expiring7Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiring 7 Days'**
+  String get expiring7Days;
+
+  /// No description provided for @totalMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'TOTAL MEMBERS'**
+  String get totalMembers;
+
+  /// No description provided for @active.
+  ///
+  /// In en, this message translates to:
+  /// **'ACTIVE'**
+  String get active;
+
+  /// No description provided for @expiredLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'EXPIRED'**
+  String get expiredLabel;
+
+  /// No description provided for @attentionRequiredSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Attention required'**
+  String get attentionRequiredSummary;
+
+  /// No description provided for @monthlyRevenue.
+  ///
+  /// In en, this message translates to:
+  /// **'MONTHLY REVENUE'**
+  String get monthlyRevenue;
+
+  /// No description provided for @estimatedFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated for {month}'**
+  String estimatedFor(Object month);
+
+  /// No description provided for @subscriptionHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription History'**
+  String get subscriptionHistory;
+
+  /// No description provided for @activePlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Active Plan'**
+  String get activePlan;
+
+  /// No description provided for @planType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get planType;
+
+  /// No description provided for @price.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get price;
+
+  /// No description provided for @duration.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get duration;
+
+  /// No description provided for @contactInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact Info'**
+  String get contactInfo;
+
+  /// No description provided for @personalDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal Details'**
+  String get personalDetails;
+
+  /// No description provided for @fullName.
+  ///
+  /// In en, this message translates to:
+  /// **'FULL NAME'**
+  String get fullName;
+
+  /// No description provided for @phoneNumberInput.
+  ///
+  /// In en, this message translates to:
+  /// **'PHONE NUMBER'**
+  String get phoneNumberInput;
+
+  /// No description provided for @subscriptionPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription Plan'**
+  String get subscriptionPlan;
+
+  /// No description provided for @startDate.
+  ///
+  /// In en, this message translates to:
+  /// **'START DATE'**
+  String get startDate;
+
+  /// No description provided for @subscriptionInterval.
+  ///
+  /// In en, this message translates to:
+  /// **'SUBSCRIPTION INTERVAL'**
+  String get subscriptionInterval;
+
+  /// No description provided for @internalRemarks.
+  ///
+  /// In en, this message translates to:
+  /// **'INTERNAL REMARKS'**
+  String get internalRemarks;
+
+  /// No description provided for @administrativeNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Administrative Notes'**
+  String get administrativeNotes;
+
+  /// No description provided for @addNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'ADD NOTES'**
+  String get addNotes;
+
+  /// No description provided for @removeNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'REMOVE NOTES'**
+  String get removeNotes;
+
+  /// No description provided for @notes.
+  ///
+  /// In en, this message translates to:
+  /// **'notes'**
+  String get notes;
+
+  /// No description provided for @administrativeNotesSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Administrative Notes'**
+  String get administrativeNotesSection;
+
+  /// No description provided for @all.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get all;
+
+  /// No description provided for @activeStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get activeStatus;
+
+  /// No description provided for @inactiveStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'In-Active'**
+  String get inactiveStatus;
+
+  /// No description provided for @day.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get day;
+
+  /// No description provided for @days.
+  ///
+  /// In en, this message translates to:
+  /// **'Days'**
+  String get days;
+
+  /// No description provided for @remaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining'**
+  String get remaining;
+
+  /// No description provided for @expired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get expired;
+
+  /// No description provided for @renew.
+  ///
+  /// In en, this message translates to:
+  /// **'Renew'**
+  String get renew;
+
+  /// No description provided for @confirmRenewal.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Renewal'**
+  String get confirmRenewal;
+
+  /// No description provided for @cancelAndReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'CANCEL AND RETURN'**
+  String get cancelAndReturn;
+
+  /// No description provided for @pageNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Page not found'**
+  String get pageNotFound;
+
+  /// No description provided for @chooseZipFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose ZIP file'**
+  String get chooseZipFile;
+
+  /// No description provided for @usersDataShareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Users Data'**
+  String get usersDataShareTitle;
+
+  /// No description provided for @subscriptionExpiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription Expired'**
+  String get subscriptionExpiredTitle;
+
+  /// No description provided for @subscriptionExpiredBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s subscription has expired.'**
+  String subscriptionExpiredBody(Object name);
+
+  /// No description provided for @subscriptionReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription Reminder'**
+  String get subscriptionReminderTitle;
+
+  /// No description provided for @subscriptionReminderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s subscription will expire in {days} days.'**
+  String subscriptionReminderBody(Object days, Object name);
+
+  /// No description provided for @camera.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get camera;
+
+  /// No description provided for @gallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery'**
+  String get gallery;
+
+  /// No description provided for @newExpiryDate.
+  ///
+  /// In en, this message translates to:
+  /// **'New Expiry Date'**
+  String get newExpiryDate;
+
+  /// No description provided for @intervalPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Interval plan'**
+  String get intervalPlan;
+
+  /// No description provided for @whatsappMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Hi {name}, your subscription will expire soon, and I just remembered you.'**
+  String whatsappMessage(Object name);
+
+  /// No description provided for @nameRequiredValidation.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the user\'s name.'**
+  String get nameRequiredValidation;
+
+  /// No description provided for @nameSymbolsValidation.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a user name without symbols.'**
+  String get nameSymbolsValidation;
+
+  /// No description provided for @phoneNumberValidation.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid phone number.'**
+  String get phoneNumberValidation;
+
+  /// No description provided for @startDateRequiredValidation.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the subscription start date.'**
+  String get startDateRequiredValidation;
+
+  /// No description provided for @subscriptionPlanHint.
+  ///
+  /// In en, this message translates to:
+  /// **'2026-05-22'**
+  String get subscriptionPlanHint;
+
+  /// No description provided for @uploadPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload Photo'**
+  String get uploadPhoto;
+
+  /// No description provided for @updateImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Image'**
+  String get updateImage;
+
+  /// No description provided for @imageSelectionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended: Square JPG or PNG, max 5MB'**
+  String get imageSelectionHint;
+
+  /// No description provided for @oneMonthPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'1 month'**
+  String get oneMonthPlan;
+
+  /// No description provided for @threeMonthPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'3 months'**
+  String get threeMonthPlan;
+
+  /// No description provided for @sixMonthPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'6 months'**
+  String get sixMonthPlan;
+
+  /// No description provided for @twelveMonthPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'12 months'**
+  String get twelveMonthPlan;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['ar', 'en'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'ar':
+      return AppLocalizationsAr();
+    case 'en':
+      return AppLocalizationsEn();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

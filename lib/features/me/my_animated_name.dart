@@ -32,7 +32,7 @@ class _MyAnimatedNameState extends State<MyAnimatedName> {
         style: TextStyle(
           fontSize: 20,
           fontWeight: FontWeight.bold,
-          color: AppColors.secondary,
+          color: AppColors.primary,
         ),
       ),
     );

@@ -1,52 +1,60 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:weider/core/extension/text_style_on_context.dart';
 import 'package:weider/core/theme/app_colors.dart';
-import 'package:weider/core/theme/fonts/text_styles.dart';
 
 abstract class AppTheme {
   final BuildContext context;
   Brightness get brightness;
-  AppColors colors = AppColors();
-  Color background = AppColors.surfaceBackground;
+  // AppColors colors = AppColors();
+  Color background = AppColors.surface;
 
   AppTheme({required this.context});
 
   ThemeData get themeData => ThemeData(
     primaryColor: AppColors.primary,
-    scaffoldBackgroundColor: background,
-    fontFamily: 'Cairo',
+    scaffoldBackgroundColor: AppColors.surface,
+
+    // fontFamily: 'Cairo',
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {
+        TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+      },
+    ),
     appBarTheme: AppBarTheme(
       centerTitle: true,
-      backgroundColor: AppColors.primary,
-      foregroundColor: AppColors.onPrimary,
+      titleTextStyle: context.semiB18,
+      backgroundColor: AppColors.surface,
+      foregroundColor: AppColors.white,
     ),
     brightness: brightness,
     useMaterial3: true,
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: AppColors.primary,
+      fillColor: AppColors.surface,
 
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(8),
-        borderSide: BorderSide.none,
+        // borderSide: BorderSide.none,
       ),
       errorBorder: OutlineInputBorder(
-        borderSide: BorderSide(color: AppColors.error),
+        borderSide: BorderSide(color: AppColors.expireColor),
       ),
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ButtonStyle(
-        backgroundColor: WidgetStatePropertyAll(AppColors.secondary),
-        shadowColor: WidgetStatePropertyAll(Colors.black),
-        foregroundColor: WidgetStatePropertyAll(AppColors.onSecondary),
+        backgroundColor: WidgetStatePropertyAll(AppColors.primary),
+        shadowColor: WidgetStatePropertyAll(AppColors.surface),
+        foregroundColor: WidgetStatePropertyAll(AppColors.white),
       ),
     ),
-    iconTheme: IconThemeData(color: AppColors.onSecondary),
-    floatingActionButtonTheme: FloatingActionButtonThemeData(
-      backgroundColor: AppColors.secondary,
-      foregroundColor: AppColors.onSecondary,
-    ),
 
-    extensions: [TextStyles.textExtension(context)],
+    // iconTheme: IconThemeData(color: AppColors.onSecondary),
+    // floatingActionButtonTheme: FloatingActionButtonThemeData(
+    //   backgroundColor: AppColors.primary,
+    //   foregroundColor: AppColors.onSecondary,
+    // ),
   );
 }
 
