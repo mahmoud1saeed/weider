@@ -18,7 +18,7 @@ class SubscriptionModelAdapter extends TypeAdapter<SubscriptionModel> {
     };
     return SubscriptionModel(
       startDate: fields[0] as DateTime,
-      plan: fields[1] as Intervals,
+      intervalMonths: fields[1] as Intervals,
       price: fields[2] as double,
     );
   }
@@ -30,7 +30,7 @@ class SubscriptionModelAdapter extends TypeAdapter<SubscriptionModel> {
       ..writeByte(0)
       ..write(obj.startDate)
       ..writeByte(1)
-      ..write(obj.plan)
+      ..write(obj.intervalMonths)
       ..writeByte(2)
       ..write(obj.price);
   }
@@ -45,3 +45,29 @@ class SubscriptionModelAdapter extends TypeAdapter<SubscriptionModel> {
           runtimeType == other.runtimeType &&
           typeId == other.typeId;
 }
+
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
+SubscriptionModel _$SubscriptionModelFromJson(Map<String, dynamic> json) =>
+    SubscriptionModel(
+      startDate: DateTime.parse(json['startDate'] as String),
+      intervalMonths: $enumDecode(_$IntervalsEnumMap, json['intervalMonths']),
+      price: (json['price'] as num).toDouble(),
+    );
+
+
+Map<String, dynamic> _$SubscriptionModelToJson(SubscriptionModel instance) =>
+    <String, dynamic>{
+      'startDate': instance.startDate.toIso8601String(),
+      'intervalMonths': _$IntervalsEnumMap[instance.intervalMonths]!,
+      'price': instance.price,
+    };
+
+const _$IntervalsEnumMap = {
+  Intervals.month: 1,
+  Intervals.threeMonth: 3,
+  Intervals.sixMonth: 6,
+  Intervals.year: 12,
+};

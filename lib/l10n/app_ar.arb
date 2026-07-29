@@ -76,5 +76,11 @@
     "oneMonthPlan": "شهر واحد",
     "threeMonthPlan": "3 أشهر",
     "sixMonthPlan": "6 أشهر",
-    "twelveMonthPlan": "12 شهرًا"
+    "twelveMonthPlan": "12 شهرًا",
+    "daysLeft": "يوم متبقي",
+    "exportedSuccessfully": "تم تصدير بيانات العملاء بنجاح",
+    "importedSuccessfully":"تم استيراد بيانات العملاء بنجاح",
+    "importedFailed":"فشلت عملية استيراد العملاء ، يرجي المحاولة مرة اخري",
+    "importedCancel":"لم يتم اختيار الملف للاستيراد",
+    "exportedCancel":"لم يتم استكمال عملية التصدير"
 }

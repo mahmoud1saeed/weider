@@ -26,13 +26,16 @@ class UserModelAdapter extends TypeAdapter<UserModel> {
       price: fields[7] as double,
       note: fields[8] as String?,
       subscriptions: (fields[9] as List?)?.cast<SubscriptionModel>(),
+      imageName: fields[10] as String?,
+      updatedAt: fields[11] as DateTime?,
+      createdAt: fields[12] as DateTime?,
     );
   }
 
   @override
   void write(BinaryWriter writer, UserModel obj) {
     writer
-      ..writeByte(9)
+      ..writeByte(12)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -50,7 +53,13 @@ class UserModelAdapter extends TypeAdapter<UserModel> {
       ..writeByte(8)
       ..write(obj.note)
       ..writeByte(9)
-      ..write(obj.subscriptions);
+      ..write(obj.subscriptions)
+      ..writeByte(10)
+      ..write(obj.imageName)
+      ..writeByte(11)
+      ..write(obj.updatedAt)
+      ..writeByte(12)
+      ..write(obj.createdAt);
   }
 
   @override
@@ -63,3 +72,54 @@ class UserModelAdapter extends TypeAdapter<UserModel> {
           runtimeType == other.runtimeType &&
           typeId == other.typeId;
 }
+
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
+UserModel _$UserModelFromJson(Map<String, dynamic> json) => UserModel(
+      id: json['id'] as String,
+      imagePath: json['imageUrl'] as String?,
+      name: json['name'] as String,
+      startDate: DateTime.parse(json['startDate'] as String),
+      phone: json['phone'] as String?,
+      intervalTime:
+          $enumDecodeNullable(_$IntervalsEnumMap, json['intervalMonths']) ??
+              Intervals.month,
+      price: (json['price'] as num).toDouble(),
+      note: json['note'] as String?,
+      subscriptions: (json['subscriptions'] as List<dynamic>?)
+              ?.map(
+                  (e) => SubscriptionModel.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const [],
+      imageName: json['imageName'] as String?,
+      updatedAt: json['updatedAt'] == null
+          ? null
+          : DateTime.parse(json['updatedAt'] as String),
+      createdAt: json['createdAt'] == null
+          ? null
+          : DateTime.parse(json['createdAt'] as String),
+    );
+
+Map<String, dynamic> _$UserModelToJson(UserModel instance) => <String, dynamic>{
+      'id': instance.id,
+      'imageUrl': instance.imagePath,
+      'name': instance.name,
+      'startDate': instance.startDate.toIso8601String(),
+      'phone': instance.phone,
+      'intervalMonths': _$IntervalsEnumMap[instance.intervalTime],
+      'price': instance.price,
+      'note': instance.note,
+      'subscriptions': instance.subscriptions?.map((e) => e.toJson()).toList(),
+      'imageName': instance.imageName,
+      'updatedAt': instance.updatedAt?.toIso8601String(),
+      'createdAt': instance.createdAt?.toIso8601String(),
+    };
+
+const _$IntervalsEnumMap = {
+  Intervals.month: 1,
+  Intervals.threeMonth: 3,
+  Intervals.sixMonth: 6,
+  Intervals.year: 12,
+};

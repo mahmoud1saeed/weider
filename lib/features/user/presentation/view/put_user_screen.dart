@@ -23,7 +23,7 @@ class PutUserScreen extends StatefulWidget {
 }
 
 class _PutUserScreenState extends State<PutUserScreen> {
-  String? imagePath;
+  String? imageName;
 
   late GlobalKey<FormState> formState;
   late TextEditingController nameController,
@@ -63,7 +63,6 @@ class _PutUserScreenState extends State<PutUserScreen> {
 
   @override
   Widget build(BuildContext context) {
-
     return BlocProvider<UserImageCubit>(
       create: (context) => sl<UserImageCubit>(),
 
@@ -81,8 +80,8 @@ class _PutUserScreenState extends State<PutUserScreen> {
               actions: [
                 BlocListener<UserImageCubit, String?>(
                   listener: (context, state) {
-                    imagePath = state;
-                    log("image path listener $imagePath");
+                    imageName = state;
+                    log("image path listener $imageName");
                   },
                   child: ElevatedButton(
                     style: ButtonStyle(
@@ -136,7 +135,7 @@ class _PutUserScreenState extends State<PutUserScreen> {
                 (interval) => interval.intervalName == intervalController.text,
                 orElse: () => Intervals.month,
               ),
-              imagePath: imagePath,
+              imageName: imageName,
             )
           : UserModel.create(
               name: nameController.text,
@@ -147,11 +146,11 @@ class _PutUserScreenState extends State<PutUserScreen> {
                 (interval) => interval.intervalName == intervalController.text,
                 orElse: () => Intervals.month,
               ),
-              imagePath: imagePath,
+              imageName: imageName,
               note: noteController.text,
             );
       context.read<UserCubit>().putUser(newUser: user);
-      Navigator.pop(context);
+      Navigator.maybePop(context);
       log("User : ${user.toString()} added");
     }
   }

@@ -15,8 +15,17 @@ class UserLocalDataSource {
     await _box.putAll(entries);
   }
 
-  Future<void> storeUser({required UserModel newUser}) async {
-    await _box.put(newUser.id, newUser);
+Future<void> storeUser({required UserModel newUser}) async {
+    final oldUser = _box.get(newUser.id);
+
+    if (oldUser == null) {
+      await _box.put(newUser.id, newUser);
+      return;
+    }
+
+    if (oldUser.updatedAt!.isBefore(newUser.updatedAt!)) {
+      await _box.put(newUser.id, newUser);
+    }
   }
 
   List<UserModel> getUsers() {
@@ -33,6 +42,6 @@ class UserLocalDataSource {
 
   // Future<void> syncUsers({required List<UserModel> users}) {
 
-  //   final 
+  //   final
   // }
 }

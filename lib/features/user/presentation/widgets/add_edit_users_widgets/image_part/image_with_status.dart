@@ -1,8 +1,7 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:weider/core/extension/localization_on_string.dart';
 import 'package:weider/core/extension/text_style_on_context.dart';
+import 'package:weider/core/managers/image_manager.dart';
 import 'package:weider/core/theme/app_colors.dart';
 import 'package:weider/core/utils/images/app_png_images.dart';
 
@@ -11,17 +10,17 @@ import '../../display_users_widgets/UserCard/show_image_preview.dart';
 class ImageWithStatus extends StatelessWidget {
   const ImageWithStatus({
     super.key,
-    this.imagePath,
+    this.imageName,
     required this.isActive,
     required this.size,
   });
-  final String? imagePath;
+  final String? imageName;
   final bool isActive;
 
   /// width value and height value
   final double size;
 
-  Widget imageFile(String? path, double width) {
+  Widget imageFile(String? imageName, double width) {
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
@@ -43,8 +42,8 @@ class ImageWithStatus extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadiusGeometry.circular(12),
         child: Image(
-          image: path != null
-              ? FileImage(File(path))
+          image: imageName != null && imageName.isNotEmpty
+              ? FileImage(ImageManager.getImageFile(imageName))
               : AssetImage(AppPngImages.unkownPerson),
           fit: BoxFit.cover,
           width: width,
@@ -60,11 +59,11 @@ class ImageWithStatus extends StatelessWidget {
       alignment: AlignmentGeometry.center,
       children: [
         InkWell(
-          onTap: imagePath != null
-              ? () => showImagePreview(context, imagePath: imagePath!)
+          onTap: imageName != null && imageName!.isNotEmpty
+              ? () => showImagePreview(context, imageName: imageName!)
               : null,
 
-          child: imageFile(imagePath, size),
+          child: imageFile(imageName, size),
         ),
 
         Positioned(

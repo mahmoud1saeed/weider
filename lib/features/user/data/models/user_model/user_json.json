@@ -1,0 +1,22 @@
+{
+    "id": "4f8a3b1a-93d4-11f0-8d35-0242ac120002",
+    "imageName": null,
+    "name": "Mahmoud Ahmed",
+    "startDate": "2026-07-23T10:30:00.000Z",
+    "phone": "+201001234567",
+    "intervalMonths": 3,
+    "price": 1500,
+    "note": "VIP Client",
+    "subscriptions": [
+        {
+            "startDate": "2026-07-23T10:30:00.000Z",
+            "intervalMonths": 3,
+            "price": 1500
+        },
+        {
+            "startDate": "2026-10-23T10:30:00.000Z",
+            "intervalMonths": 6,
+            "price": 3000
+        }
+    ]
+}

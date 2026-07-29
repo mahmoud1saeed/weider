@@ -1,8 +1,7 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
+import 'package:weider/core/managers/image_manager.dart';
 
-void showImagePreview(BuildContext context, {required String imagePath}) {
+void showImagePreview(BuildContext context, {required String imageName}) {
   showDialog(
     context: context,
     barrierColor: Colors.black87,
@@ -15,7 +14,7 @@ void showImagePreview(BuildContext context, {required String imagePath}) {
           maxScale: 5,
           child: ClipRRect(
             borderRadius: BorderRadius.circular(16),
-            child: Image.file(File(imagePath), fit: BoxFit.contain),
+            child: Image.file(ImageManager.getImageFile(imageName), fit: BoxFit.contain),
           ),
         ),
       );

@@ -12,6 +12,6 @@ class Success<T> extends ApiResult<T> {
 }
 
 class Failure<T> extends ApiResult<T> {
-  final ApiErrorModel apiErrorModel;
-  const Failure(this.apiErrorModel);
+  final AppErrorModel appErrorModel;
+  const Failure(this.appErrorModel);
 }

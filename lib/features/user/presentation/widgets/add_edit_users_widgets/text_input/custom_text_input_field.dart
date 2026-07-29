@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:weider/core/constants/language_enum.dart';
+import 'package:weider/core/extension/locale_on_context.dart';
 import 'package:weider/core/extension/text_style_on_context.dart';
 import 'package:weider/core/theme/app_colors.dart';
 
 class CustomTextInputField extends StatefulWidget {
   const CustomTextInputField({
     super.key,
-    required this.controller,
+    this.controller,
     required this.label,
     required this.hint,
     this.isDate = false,
@@ -22,7 +24,7 @@ class CustomTextInputField extends StatefulWidget {
     this.borderRadius = const BorderRadius.all(Radius.circular(4.0)),
     this.fillColor = AppColors.surface,
   });
-  final TextEditingController controller;
+  final TextEditingController? controller;
   final String label;
   final String hint;
   final bool isDate;
@@ -43,8 +45,8 @@ class CustomTextInputField extends StatefulWidget {
 }
 
 class _CustomTextInputFieldState extends State<CustomTextInputField> {
+
   late bool readOnly;
-  bool isArabic = false;
   late bool modifiedComplete = false;
   bool autofocus = false;
   // late FocusNode _focusNode;
@@ -65,8 +67,13 @@ class _CustomTextInputFieldState extends State<CustomTextInputField> {
   Widget build(BuildContext context) {
     return TextFormField(
       onEditingComplete: widget.onCompleteWriting,
-      textDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+      textDirection: context.langCode == AppLanguage.ar
+          ? TextDirection.rtl
+          : TextDirection.ltr,
       maxLines: widget.maxLines,
+      textAlign: context.langCode == AppLanguage.ar
+          ? TextAlign.right
+          : TextAlign.left,
       // minLines: 1,
       controller: widget.controller,
       style: TextStyle(color: AppColors.white),
@@ -101,11 +108,13 @@ class _CustomTextInputFieldState extends State<CustomTextInputField> {
         ),
         // contentPadding: EdgeInsets.fromLTRB(8, 2, 8, 2),
         hintStyle: context.med14.copyWith(color: AppColors.gray),
-        hintTextDirection: isArabic ? TextDirection.rtl : TextDirection.ltr,
+        hintTextDirection: context.langCode == AppLanguage.ar
+            ? TextDirection.rtl
+            : TextDirection.ltr,
 
         labelStyle: context.semiB16.copyWith(color: AppColors.primaryLighter),
-        suffixIcon: isArabic ? null : _buildIcon(),
-        prefixIcon: isArabic ? _buildIcon() : null,
+        suffixIcon: context.langCode == AppLanguage.ar ? null : _buildIcon(),
+        prefixIcon: context.langCode == AppLanguage.ar ? _buildIcon() : null,
         filled: true,
         fillColor: widget.fillColor,
       ),
@@ -114,7 +123,6 @@ class _CustomTextInputFieldState extends State<CustomTextInputField> {
 
   Widget? _buildIcon() {
     if (widget.isDate) {
-      // الحالة 1: الحقل خاص بالتاريخ
       return Icon(
         Icons.calendar_month_outlined,
         color: AppColors.primaryLighter,
@@ -122,7 +130,6 @@ class _CustomTextInputFieldState extends State<CustomTextInputField> {
     }
 
     if (!widget.isModify) {
-      // الحالة 2: الحقل غير قابل للتعديل
       return readOnly
           ? IconButton(
               onPressed: () {
@@ -149,7 +156,6 @@ class _CustomTextInputFieldState extends State<CustomTextInputField> {
     if (widget.isSearch) {
       return Icon(Icons.search, color: AppColors.primaryLighter, size: 24);
     }
-    // الحالة 3: الحقل قابل للتعديل أصلاً → مفيش داعي لأيقونات
     return null;
   }
 }

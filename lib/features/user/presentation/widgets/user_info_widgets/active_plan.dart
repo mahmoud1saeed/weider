@@ -26,7 +26,7 @@ class ActivePlan extends StatelessWidget {
                 isSectionHeader: false,
                 children: [
                   Text(
-                    user.intervalTime!.intervalName,
+                    user.intervalTime!.label(context.l10n),
                     style: context.semiB16.withColor(AppColors.white),
                   ),
                 ],

@@ -1,5 +1,7 @@
+import 'package:weider/core/helpers/import_result.dart';
 import 'package:weider/features/export_file/domain/repos/file_repo_interface.dart';
 import 'package:weider/features/user/domain/repo_interface/user_repo_interface.dart';
+
 
 class ExportFileUseCase {
   final UserRepoInterface _repo;
@@ -10,7 +12,7 @@ class ExportFileUseCase {
   }) : _repo = repo,
        _fileRepo = fileRepo;
 
-  Future<void> exportCSV() async {
-    await _fileRepo.exportZIP(users: await _repo.getUsers());
+  Future<AppResult> exportZipFile() async {
+    return await _fileRepo.exportZipFile(users: await _repo.getUsers());
   }
 }

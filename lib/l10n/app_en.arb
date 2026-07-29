@@ -76,5 +76,12 @@
     "oneMonthPlan": "1 month",
     "threeMonthPlan": "3 months",
     "sixMonthPlan": "6 months",
-    "twelveMonthPlan": "12 months"
+    "twelveMonthPlan": "12 months",
+    "daysLeft": "Days Left",
+    "exportedSuccessfully":"Users Exported Successfully",
+    "importedFailed": "Failed to import users, please try again",
+    "importedSuccessfully" : "Imported User Successfully",
+    "importedCancel":"No File Selected to import from",
+    "exportedCancel":"Export file operation was cancelled"
+
 }

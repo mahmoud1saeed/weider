@@ -5,8 +5,7 @@ import 'package:weider/features/user/presentation/controllers/user_cubit/user_cu
 import 'user_card_list.dart';
 
 class DataListView extends StatefulWidget {
-  const DataListView({super.key, required this.searchText});
-  final String searchText;
+  const DataListView({super.key});
   @override
   State<DataListView> createState() => _DataListViewState();
 }
@@ -17,9 +16,11 @@ class _DataListViewState extends State<DataListView> {
     return BlocBuilder<UserCubit, UserState>(
       builder: (context, state) {
         return UserCardList(
-          users: widget.searchText.isEmpty
-              ? state.users.values.toList()
-              : state.filteredUser(widget.searchText),
+          users:
+              state.isLoading(ActionType.filteredUsers) ||
+                  state.isSuccess(ActionType.filteredUsers)
+              ? state.filteredUser ?? state.users.values.toList()
+              : state.users.values.toList(),
         );
       },
     );

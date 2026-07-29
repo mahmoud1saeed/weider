@@ -28,4 +28,6 @@ extension ExtensionOnDateTime on DateTime {
 
   /// 2026-12-23  yyyy-MM-DD
   String get toFullYearMonthDay => fullYearMonthAndDAty(this);
+
+  DateTime get toYYYYMMDDdate => DateTime.parse(toFullYearMonthDay);
 }

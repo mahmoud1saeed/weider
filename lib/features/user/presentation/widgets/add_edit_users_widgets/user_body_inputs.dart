@@ -70,8 +70,8 @@ class _UserBodyInputsPreparedState extends State<UserBodyInputsPrepared> {
   void initState() {
     super.initState();
     if (widget.userModel != null) {
-      context.read<UserImageCubit>().storeImagePath(
-        imagePath: widget.userModel!.imagePath,
+      context.read<UserImageCubit>().storeImageName(
+        imageName: widget.userModel!.imageName,
       );
     }
   }
@@ -88,8 +88,8 @@ class _UserBodyInputsPreparedState extends State<UserBodyInputsPrepared> {
             BlocBuilder<UserImageCubit, String?>(
               builder: (context, state) {
                 return CustomImageSelection(
-                  imagePath: state,
-                  isActive: widget.userModel?.isActive??true,
+                  imageName: state,
+                  isActive: widget.userModel?.isActive ?? true,
                 );
               },
             ),

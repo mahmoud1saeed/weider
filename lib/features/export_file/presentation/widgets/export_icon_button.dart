@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:weider/core/dependency_injection/di.dart';
 import 'package:weider/features/export_file/presentation/controllers/export_file/export_file_cubit.dart';
 
 class ExportIconButton extends StatelessWidget {
@@ -8,10 +7,7 @@ class ExportIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => sl<ExportFileCubit>(),
-      child: BeforeExportIconButton(),
-    );
+    return BeforeExportIconButton();
   }
 }
 
@@ -22,7 +18,7 @@ class BeforeExportIconButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return IconButton(
       onPressed: () async {
-        await context.read<ExportFileCubit>().exportCSV();
+        await context.read<ExportFileCubit>().exportZipFile();
       },
       icon: Icon(Icons.share),
     );

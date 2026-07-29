@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:weider/core/extension/localization_on_string.dart';
 
 import '../../../../../core/extension/extension_on_date_time.dart';
 import '../../../../../core/extension/text_style_on_context.dart';
@@ -25,7 +26,7 @@ class MainSection extends StatelessWidget {
         children: [
           ImageWithStatus(
             isActive: user.isActive,
-            imagePath: user.imagePath,
+            imageName: user.imageName,
             size: (size.width / 3),
           ),
 
@@ -34,7 +35,7 @@ class MainSection extends StatelessWidget {
             children: [
               Text(user.name, style: context.semiB20.withColor(AppColors.white)),
               Text(
-                "$expireDateCount Days Left",
+                "$expireDateCount ${context.l10n.daysLeft}",
                 style: context.semiB16.withColor(
                   expireDateCount < 3
                       ? AppColors.errorLight

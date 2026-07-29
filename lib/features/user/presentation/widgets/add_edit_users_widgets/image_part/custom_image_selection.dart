@@ -6,8 +6,8 @@ import 'package:image_picker/image_picker.dart';
 import 'package:weider/core/extension/text_style_on_context.dart';
 import 'package:weider/core/extension/with_color_on_text_style.dart';
 import 'package:weider/core/theme/app_colors.dart';
+import 'package:weider/core/utils/image_picker_service.dart';
 import 'package:weider/core/utils/images/app_images.dart';
-import 'package:weider/core/utils/select_and_save_image.dart';
 import 'package:weider/features/user/presentation/controllers/uesr_image/user_image_cubit.dart';
 import 'package:weider/features/user/presentation/widgets/add_edit_users_widgets/image_part/image_with_status.dart';
 
@@ -17,10 +17,10 @@ import 'image_choice.dart';
 class CustomImageSelection extends StatelessWidget {
   const CustomImageSelection({
     super.key,
-    this.imagePath,
+    this.imageName,
     required this.isActive,
   });
-  final String? imagePath;
+  final String? imageName;
 
   ///* active or expired
   final bool isActive;
@@ -60,11 +60,11 @@ class CustomImageSelection extends StatelessWidget {
                   icon: Icons.camera_alt_outlined,
                   title: context.l10n.camera,
                   onTap: () async {
-                    final imagePath = await SelectAndSaveImage.call(
+                    final imageName = await ImagePickerService.call(
                       source: ImageSource.camera,
                     );
 
-                    await cubit.storeImagePath(imagePath: imagePath);
+                    await cubit.storeImageName(imageName: imageName);
                     if (context.mounted) {
                       Navigator.pop(context);
                     }
@@ -74,10 +74,10 @@ class CustomImageSelection extends StatelessWidget {
                   icon: Icons.filter,
                   title: context.l10n.gallery,
                   onTap: () async {
-                    final imagePath = await SelectAndSaveImage.call(
+                    final imageName = await ImagePickerService.call(
                       source: ImageSource.gallery,
                     );
-                    await cubit.storeImagePath(imagePath: imagePath);
+                    await cubit.storeImageName(imageName: imageName);
                     if (context.mounted) {
                       Navigator.pop(context);
                     }
@@ -94,6 +94,7 @@ class CustomImageSelection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
+
     return Container(
       padding: EdgeInsets.all(24),
       decoration: BoxDecoration(
@@ -108,12 +109,12 @@ class CustomImageSelection extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: 16,
           children: [
-            imagePath != null
+            imageName != null && imageName!.isNotEmpty
                 ? ImageWithStatus(
-                    isActive: isActive,
-                    size: (size.width / 3),
-                    imagePath: imagePath,
-                  )
+                          isActive: isActive,
+                          size: (size.width / 3),
+                          imageName: imageName,
+                        )
                 : SizedBox(
                     width: size.width / 3,
                     height: size.width / 3,
@@ -132,7 +133,7 @@ class CustomImageSelection extends StatelessWidget {
                 Expanded(
                   child: Text(
                     textAlign: TextAlign.center,
-                    imagePath == null
+                    imageName == null
                         ? context.l10n.imageSelectionHint
                         : context.l10n.updateImage,
                     style: context.med14.copyWith(color: AppColors.lightGray),

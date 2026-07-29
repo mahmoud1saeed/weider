@@ -559,6 +559,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'12 months'**
   String get twelveMonthPlan;
+
+  /// No description provided for @daysLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Days Left'**
+  String get daysLeft;
+
+  /// No description provided for @exportedSuccessfully.
+  ///
+  /// In en, this message translates to:
+  /// **'Users Exported Successfully'**
+  String get exportedSuccessfully;
+
+  /// No description provided for @importedFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to import users, please try again'**
+  String get importedFailed;
+
+  /// No description provided for @importedSuccessfully.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported User Successfully'**
+  String get importedSuccessfully;
+
+  /// No description provided for @importedCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'No File Selected to import from'**
+  String get importedCancel;
+
+  /// No description provided for @exportedCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Export file operation was cancelled'**
+  String get exportedCancel;
 }
 
 class _AppLocalizationsDelegate

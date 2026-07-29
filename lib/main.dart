@@ -5,45 +5,91 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:timezone/data/latest.dart' as tz;
 import 'package:weider/core/cubit_observer.dart';
 import 'package:weider/core/dependency_injection/di.dart';
+import 'package:weider/core/extension/locale_on_context.dart';
+import 'package:weider/core/helpers/app_logger.dart';
 import 'package:weider/core/routes.dart';
+import 'package:weider/core/managers/image_manager.dart';
+import 'package:weider/core/services/migration/migration_service.dart';
 import 'package:weider/core/theme/app_theme.dart';
-import 'package:weider/core/utils/hive_prepared.dart';
+import 'package:weider/core/managers/hive_manager.dart';
 import 'package:weider/core/utils/locale_cubit.dart';
+import 'package:weider/features/export_file/presentation/controllers/import_file/import_file_cubit.dart';
+import 'package:weider/features/export_file/services/share_reciever.dart';
 import 'package:weider/features/user/domain/services/notification_service.dart';
 import 'package:weider/features/user/presentation/controllers/user_cubit/user_cubit.dart';
 import 'package:weider/l10n/app_localizations.dart';
+
+import 'core/constants/language_enum.dart';
 
 final RouteObserver<PageRoute> routeObserver = RouteObserver<PageRoute>();
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 void main() async {
+  final sw = Stopwatch()..start();
+
   WidgetsFlutterBinding.ensureInitialized();
-  await HivePrepared.init();
+  await HiveManager.init();
+  AppLogger.log(message: 'Hive init : ${sw.elapsed}', action: LogAction.info);
+  await ImageManager.init();
+  AppLogger.log(
+    message: 'image manager init: ${sw.elapsed}',
+    action: LogAction.info,
+  );
+  await MigrationService.migrate();
+  AppLogger.log(message: 'migration : ${sw.elapsed}', action: LogAction.info);
   Bloc.observer = CubitObserver();
   await dotenv.load();
+  AppLogger.log(message: 'dotnet : ${sw.elapsed}', action: LogAction.info);
 
   tz.initializeTimeZones();
 
   initDI();
+  AppLogger.log(message: 'initDi : ${sw.elapsed}', action: LogAction.info);
   final notificationService = sl<NotificationService>();
   await notificationService.requestPermission();
   await notificationService.init();
+  AppLogger.log(
+    message: 'notificationService : ${sw.elapsed}',
+    action: LogAction.info,
+  );
   runApp(
     // DevicePreview(
     //   enabled: !kReleaseMode,
     //   builder: (context) => MyApp(), // Wrap your app
     // ),
-    const MyApp(),
+    MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (context) => sl<LocaleCubit>()),
+        BlocProvider(create: (context) => sl<ImportFileCubit>()),
+      ],
+      child: const MyApp(),
+    ),
   );
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   const MyApp({super.key});
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  @override
+  void initState() {
+    super.initState();
+    ShareReceiver.start(context);
+  }
+
+  @override
+  void dispose() {
+    ShareReceiver.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<LocaleCubit, Locale>(
-      bloc: sl<LocaleCubit>(),
       builder: (context, locale) {
         return MaterialApp(
           theme: LightTheme(context: context).themeData,
@@ -64,7 +110,7 @@ class MyApp extends StatelessWidget {
                 }
               }
             }
-            return const Locale('ar');
+            return Locale(AppLanguage.ar.name);
           },
           themeMode: ThemeMode.light,
           navigatorKey: navigatorKey,
@@ -73,9 +119,8 @@ class MyApp extends StatelessWidget {
           navigatorObservers: [routeObserver],
           initialRoute: ScreensName.home,
           builder: (context, child) {
-            final locale = Localizations.localeOf(context);
             return Directionality(
-              textDirection: locale.languageCode == 'ar'
+              textDirection: context.langCode == AppLanguage.ar
                   ? TextDirection.rtl
                   : TextDirection.ltr,
               child: BlocProvider(
