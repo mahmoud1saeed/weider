@@ -83,6 +83,9 @@ Core           →  Shared utilities, constants, error handling, DI
 | Utilities | uuid, equatable |
 
 ---
+## 📹 Youtube video
+
+  [<img src="screenshots/home.jpg" width="220" alt="Home Screen" />](https://youtube.com/shorts/ArvcbRfytqg?feature=share)
 
 ## 📸 Screenshots
 
