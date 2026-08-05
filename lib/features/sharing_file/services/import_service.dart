@@ -12,8 +12,8 @@ import 'package:weider/core/dtos/extract_data.dart';
 import 'package:weider/core/dtos/imported_files.dart';
 import 'package:weider/core/helpers/app_logger.dart';
 import 'package:weider/core/managers/image_manager.dart';
-import 'package:weider/features/export_file/data/helper/users_from_csv.dart';
-import 'package:weider/features/export_file/services/zip_service.dart';
+import 'package:weider/features/sharing_file/data/helper/users_from_csv.dart';
+import 'package:weider/features/sharing_file/services/zip_service.dart';
 import 'package:weider/features/user/data/data_sources/user_data_source.dart';
 
 import '../../../core/dtos/import_progress.dart';
@@ -39,47 +39,48 @@ class ImportService {
     return tempDirectory;
   }
 
-  Future<void> importZIPFile({required OnProgress onprogress,required File zipFilePicked,
+  Future<void> importZIPFile({
+    required OnProgress onprogress,
+    required File zipFilePicked,
   }) async {
-    // /data/user/0/com.weider.weider/cache/file_picker/1785010921110/weider_exports.zip
+    // /data/user/0/com.example.weider/cache/file_picker/1785010921110/weider_exports.zip
     ///* 1- picked zip file
 
-      ///* 2. create temp/import
-      final extractDir = await tempImportDirectory;
-      try {
-        //TODO (kaizen) whole file be in ram so if it will be bigger in future , use stream , input file stream
-        ///* 3. extract zip in extractDir
-        await compute(
-          ZipService.extractZip,
-          ExtractData(zipFile: zipFilePicked, extractDir: extractDir),
-        );
+    ///* 2. create temp/import
+    final extractDir = await tempImportDirectory;
+    try {
+      //TODO (kaizen) whole file be in ram so if it will be bigger in future , use stream , input file stream
+      ///* 3. extract zip in extractDir
+      await compute(
+        ZipService.extractZip,
+        ExtractData(zipFile: zipFilePicked, extractDir: extractDir),
+      );
 
-        final importedFiles = await validate(extractDir);
+      final importedFiles = await validate(extractDir);
 
-        await importData(importedFiles: importedFiles, onProgress: onprogress);
+      await importData(importedFiles: importedFiles, onProgress: onprogress);
 
-        /// from `temp/import/images/`
-        /// to   `document/images/`
-        // await ImageManager.importImages(importedFiles.imagesDirectory);
-      } on AppException catch (_) {
-        rethrow;
-      } on Exception catch (e) {
-        throw e.toAppException();
-      } finally {
-        await extractDir.delete(recursive: true);
-        await zipFilePicked.delete(recursive: true);
-      }
+      /// from `temp/import/images/`
+      /// to   `document/images/`
+      // await ImageManager.importImages(importedFiles.imagesDirectory);
+    } on AppException catch (_) {
+      rethrow;
+    } on Exception catch (e) {
+      throw e.toAppException();
+    } finally {
+      await extractDir.delete(recursive: true);
+      await zipFilePicked.delete(recursive: true);
+    }
 
-      // بعدين
-      // await userImporter.importCsv(importFiles.userCSV);
+    // بعدين
+    // await userImporter.importCsv(importFiles.userCSV);
 
-      /*
+    /*
       extractDir => users.csv, images
       
        */
-      /// add data exist in `extractDir` to database
-      log('✅ Zip extracted successfully');
-   
+    /// add data exist in `extractDir` to database
+    log('✅ Zip extracted successfully');
   }
 
   ///* zip file picker
@@ -196,8 +197,4 @@ class ImportService {
       action: LogAction.success,
     );
   }
-
-
-  
-
 }

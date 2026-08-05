@@ -6,7 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:weider/core/extension/text_style_on_context.dart';
 import 'package:weider/core/extension/with_color_on_text_style.dart';
 import 'package:weider/core/theme/app_colors.dart';
-import 'package:weider/core/utils/image_picker_service.dart';
+import 'package:weider/core/services/image_picker_service.dart';
 import 'package:weider/core/utils/images/app_images.dart';
 import 'package:weider/features/user/presentation/controllers/uesr_image/user_image_cubit.dart';
 import 'package:weider/features/user/presentation/widgets/add_edit_users_widgets/image_part/image_with_status.dart';

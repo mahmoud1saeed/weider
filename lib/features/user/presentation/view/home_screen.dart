@@ -8,12 +8,13 @@ import 'package:weider/core/routes.dart';
 import 'package:weider/core/theme/app_colors.dart';
 import 'package:weider/core/utils/custom_snack_bar.dart';
 import 'package:weider/core/utils/locale_cubit.dart';
-import 'package:weider/features/export_file/presentation/controllers/export_file/export_file_cubit.dart';
 
 import '../../../../core/constants/language_enum.dart';
 import '../../../../core/dependency_injection/di.dart';
-import '../../../export_file/presentation/widgets/export_icon_button.dart';
-import '../../../export_file/presentation/widgets/import_icon_button.dart';
+
+import '../../../sharing_file/presentation/controllers/export_file/export_file_cubit.dart';
+import '../../../sharing_file/presentation/widgets/export_icon_button.dart';
+import '../../../sharing_file/presentation/widgets/import_icon_button.dart';
 import '../widgets/display_users_widgets/display_users_body.dart';
 
 class HomeScreen extends StatelessWidget {

@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:dio/dio.dart';
-import 'package:weider/core/apis_helper/errors/api_error_model.dart';
+
+import 'enums/app_error_code.dart';
 
 class ApiErrorHandler {
   ///* return message suitable for exception type

@@ -29,13 +29,15 @@ class ExpiryCard extends StatelessWidget {
               Icon(Icons.access_time, color: Color(0xffD8A8FF)),
               SizedBox(width: 10),
               Text(
-                context.l10n.newExpiryDate, style: TextStyle(color: Colors.white)),
+                context.l10n.newExpiryDate,
+                style: TextStyle(color: Colors.white),
+              ),
             ],
           ),
           Expanded(
             child: Text(
               textAlign: TextAlign.end,
-              endDateCalc(startDate, intervals).toFullYearMonthDay,
+              calcSubscriptonEndDate(startDate, intervals).toFullYearMonthDay,
               style: TextStyle(
                 color: Color(0xffD8A8FF),
                 fontSize: 16,

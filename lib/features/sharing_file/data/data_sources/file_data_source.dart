@@ -3,9 +3,11 @@ import 'dart:io';
 import 'package:weider/core/constants/typedefs/type_defs.dart';
 import 'package:weider/core/exceptions.dart';
 import 'package:weider/core/helpers/import_result.dart';
-import 'package:weider/features/export_file/services/export_service.dart';
-import 'package:weider/features/export_file/services/import_service.dart';
+
 import 'package:weider/features/user/data/models/user_model/user_model.dart';
+
+import '../../services/export_service.dart';
+import '../../services/import_service.dart';
 
 class FileDataSource {
   final ExportService _exportService;

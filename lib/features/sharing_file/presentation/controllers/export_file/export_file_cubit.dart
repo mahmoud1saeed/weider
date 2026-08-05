@@ -1,5 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:weider/features/export_file/domain/use_cases/export_file_use_case.dart';
+import 'package:weider/features/sharing_file/domain/use_cases/export_file_use_case.dart';
 
 import '../../../../../core/helpers/import_result.dart';
 
@@ -36,6 +36,5 @@ class ExportFileCubit extends Cubit<ExportFileState> {
           emit(ExportFileCancelled());
         }
     }
-    
   }
 }

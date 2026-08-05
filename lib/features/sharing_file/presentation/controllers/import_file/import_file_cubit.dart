@@ -1,6 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:weider/core/helpers/import_result.dart';
-import 'package:weider/features/export_file/domain/use_cases/import_file_use_case.dart';
+import 'package:weider/features/sharing_file/domain/use_cases/import_file_use_case.dart';
 
 import '../../../../../core/dtos/import_progress.dart';
 
@@ -14,14 +14,12 @@ class ImportFileCubit extends Cubit<ImportFileState> {
       super(ImportFileInitial());
 
   Future<void> importZipFile({String? sharedFilePath}) async {
-      final res = await _usecase.importZipFile(
-        sharedFilePath: sharedFilePath,
-        onprogress: (progress) {
-          emit(ImportFileLoading(progress: progress));
-        },
-      );
-    
-   
+    final res = await _usecase.importZipFile(
+      sharedFilePath: sharedFilePath,
+      onprogress: (progress) {
+        emit(ImportFileLoading(progress: progress));
+      },
+    );
 
     switch (res) {
       case Failed _:

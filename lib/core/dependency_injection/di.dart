@@ -2,13 +2,7 @@ import 'package:get_it/get_it.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:weider/core/managers/hive_manager.dart';
 import 'package:weider/core/utils/locale_cubit.dart';
-import 'package:weider/features/export_file/data/data_sources/file_data_source.dart';
-import 'package:weider/features/export_file/data/repos/file_repo_impl.dart' show FileRepoImpl;
-import 'package:weider/features/export_file/services/csv_service.dart';
-import 'package:weider/features/export_file/services/export_service.dart';
-import 'package:weider/features/export_file/services/import_service.dart';
-import 'package:weider/features/export_file/services/share_service.dart';
-import 'package:weider/features/export_file/services/zip_service.dart';
+
 import 'package:weider/features/user/data/models/user_model/user_model.dart';
 import 'package:weider/features/user/data/repos/user_repo_impl.dart';
 import 'package:weider/features/user/domain/repo_interface/user_repo_interface.dart';
@@ -17,22 +11,28 @@ import 'package:weider/features/user/domain/services/notification_service.dart';
 import 'package:weider/features/user/presentation/controllers/uesr_image/user_image_cubit.dart';
 import 'package:weider/features/user/presentation/controllers/user_cubit/user_cubit.dart';
 
-import '../../features/export_file/domain/repos/file_repo_interface.dart';
-import '../../features/export_file/domain/use_cases/export_file_use_case.dart';
-import '../../features/export_file/domain/use_cases/import_file_use_case.dart';
-import '../../features/export_file/presentation/controllers/export_file/export_file_cubit.dart';
-import '../../features/export_file/presentation/controllers/import_file/import_file_cubit.dart';
+import '../../features/sharing_file/data/data_sources/file_data_source.dart';
+import '../../features/sharing_file/data/repos/file_repo_impl.dart';
+import '../../features/sharing_file/domain/repos/file_repo_interface.dart';
+import '../../features/sharing_file/domain/use_cases/export_file_use_case.dart';
+import '../../features/sharing_file/domain/use_cases/import_file_use_case.dart';
+import '../../features/sharing_file/presentation/controllers/export_file/export_file_cubit.dart';
+import '../../features/sharing_file/presentation/controllers/import_file/import_file_cubit.dart';
+import '../../features/sharing_file/services/csv_service.dart';
+import '../../features/sharing_file/services/export_service.dart';
+import '../../features/sharing_file/services/import_service.dart';
+import '../../features/sharing_file/services/share_service.dart';
+import '../../features/sharing_file/services/zip_service.dart';
 import '../../features/user/data/data_sources/user_data_source.dart';
 import '../constants/typedefs/type_defs.dart';
 
 GetIt sl = GetIt.I;
 
-
 void initDI() {
   _initServices();
   _initSources();
   _initDataSources();
-    sl.registerLazySingleton<ImportService>(
+  sl.registerLazySingleton<ImportService>(
     () => ImportService(sl<UserLocalDataSource>()),
   );
 
@@ -51,12 +51,20 @@ void _initDataSources() {
     () => UserLocalDataSource(box: sl<UserBox>()),
   );
 
-  sl.registerLazySingleton<FileDataSource>(() => FileDataSource(exportService: sl<ExportService>(), importService: sl<ImportService>()));
+  sl.registerLazySingleton<FileDataSource>(
+    () => FileDataSource(
+      exportService: sl<ExportService>(),
+      importService: sl<ImportService>(),
+    ),
+  );
 }
 
 void _initRepos() {
   sl.registerLazySingleton<UserRepoInterface>(
-    () => UserRepoImpl(local: sl<UserLocalDataSource>(), notificationService: sl<NotificationService>()),
+    () => UserRepoImpl(
+      local: sl<UserLocalDataSource>(),
+      notificationService: sl<NotificationService>(),
+    ),
   );
 
   sl.registerLazySingleton<FileRepoInterface>(
@@ -69,8 +77,13 @@ void _initServices() {
   sl.registerLazySingleton<ShareService>(() => ShareService());
   sl.registerLazySingleton<ZipService>(() => ZipService());
   sl.registerLazySingleton<CsvService>(() => CsvService());
-  sl.registerLazySingleton<ExportService>(() => ExportService(shareService: sl<ShareService>(), zipService: sl<ZipService>() , csvService:sl<CsvService>() ));
-
+  sl.registerLazySingleton<ExportService>(
+    () => ExportService(
+      shareService: sl<ShareService>(),
+      zipService: sl<ZipService>(),
+      csvService: sl<CsvService>(),
+    ),
+  );
 }
 
 void _initUseCases() {
@@ -88,7 +101,12 @@ void _initUseCases() {
 void _initControllers() {
   sl.registerFactory<UserImageCubit>(() => UserImageCubit());
 
-  sl.registerFactory<UserCubit>(() => UserCubit(repo: sl<UserRepoInterface>(), notificationService: sl<NotificationService>()));
+  sl.registerFactory<UserCubit>(
+    () => UserCubit(
+      repo: sl<UserRepoInterface>(),
+      notificationService: sl<NotificationService>(),
+    ),
+  );
 
   sl.registerFactory<ExportFileCubit>(
     () => ExportFileCubit(exportFileUseCase: sl<ExportFileUseCase>()),
@@ -96,7 +114,5 @@ void _initControllers() {
   sl.registerFactory<ImportFileCubit>(
     () => ImportFileCubit(usecase: sl<ImportFileUseCase>()),
   );
-  sl.registerFactory<LocaleCubit>(
-    () => LocaleCubit(),
-  );
+  sl.registerFactory<LocaleCubit>(() => LocaleCubit());
 }

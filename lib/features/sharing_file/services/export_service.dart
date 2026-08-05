@@ -6,13 +6,13 @@ import 'package:path_provider/path_provider.dart';
 import 'package:weider/core/constants/files_name.dart';
 import 'package:weider/core/dtos/zip_data.dart';
 import 'package:weider/core/helpers/app_logger.dart';
-import 'package:weider/features/export_file/services/csv_service.dart';
-import 'package:weider/features/export_file/services/share_service.dart';
-import 'package:weider/features/export_file/services/zip_service.dart';
+import 'package:weider/features/sharing_file/services/csv_service.dart';
+import 'package:weider/features/sharing_file/services/share_service.dart';
 
 import '../../../core/exceptions.dart';
 import '../../../core/managers/image_manager.dart';
 import '../../user/data/models/user_model/user_model.dart';
+import 'zip_service.dart';
 
 class ExportService {
   final ShareService _shareService;
@@ -71,7 +71,6 @@ class ExportService {
         /// exportDir = temp/export/
         ZipData(zipPath: zipPath, sourceDirectory: exportDir),
       );
-
     } on AppException catch (_) {
       rethrow;
     } on Exception catch (e, s) {
@@ -85,7 +84,8 @@ class ExportService {
       action: LogAction.success,
     );
 
-      return zipPath;
+    return zipPath;
+
     ///* 3- share zip file across platforms
   }
 

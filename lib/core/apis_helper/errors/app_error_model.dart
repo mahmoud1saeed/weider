@@ -2,33 +2,14 @@ import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:dio/dio.dart';
+import 'package:weider/core/exceptions.dart';
 
 import 'api_error_handler.dart';
+import 'enums/app_error_code.dart';
+import 'enums/error_source.dart';
 
-enum AppErrorCode {
-  // Network
-  network,
-  timeout,
-  unauthorized,
-  forbidden,
-  notFound,
-  validation,
-  server,
-  cancelled,
 
-  // Local
-  fileNotFound,
-  fileAccessDenied,
-  invalidFile,
-  storage,
 
-  // Parsing
-  invalidFormat,
-
-  unknown,
-}
-
-enum ErrorSource { network, firebase, fileSystem, archive, parser, unknown }
 
 class AppErrorModel {
   final AppErrorCode code;
@@ -59,7 +40,7 @@ exception: res
   /// contain archive exception
   factory AppErrorModel.fromFormatException(FormatException res) {
     return AppErrorModel(
-      code: AppErrorCode.unknown,
+      code: AppErrorCode.invalidFormat,
       message: res.message,
       source: ErrorSource.parser,
       exception: res
@@ -83,4 +64,23 @@ exception: res
       exception: e.path
     );
   }
+  factory AppErrorModel.fromCSVStructureException(CsvStructureException e) {
+    return AppErrorModel(
+      code: AppErrorCode.invalidFormat,
+      message: e.message,
+      source: ErrorSource.fileSystem,
+
+      exception: e
+    );
+  }
+  factory AppErrorModel.fromFieldException(FieldException e) {
+    return AppErrorModel(
+      code: AppErrorCode.invalidFormat,
+      message: "Error Comes From ${e.field}: Value = ${e.value} and cause ${e.cause}",
+      source: ErrorSource.fileSystem,
+
+      exception: e
+    );
+  }
+
 }

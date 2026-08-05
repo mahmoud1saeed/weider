@@ -13,13 +13,13 @@ import 'package:weider/core/services/migration/migration_service.dart';
 import 'package:weider/core/theme/app_theme.dart';
 import 'package:weider/core/managers/hive_manager.dart';
 import 'package:weider/core/utils/locale_cubit.dart';
-import 'package:weider/features/export_file/presentation/controllers/import_file/import_file_cubit.dart';
-import 'package:weider/features/export_file/services/share_reciever.dart';
 import 'package:weider/features/user/domain/services/notification_service.dart';
 import 'package:weider/features/user/presentation/controllers/user_cubit/user_cubit.dart';
 import 'package:weider/l10n/app_localizations.dart';
 
 import 'core/constants/language_enum.dart';
+import 'features/sharing_file/presentation/controllers/import_file/import_file_cubit.dart';
+import 'features/sharing_file/services/share_reciever.dart';
 
 final RouteObserver<PageRoute> routeObserver = RouteObserver<PageRoute>();
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();

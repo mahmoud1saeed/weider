@@ -1,4 +1,4 @@
-package com.weider.weider
+package com.example.weider
 
 import io.flutter.embedding.android.FlutterActivity
 

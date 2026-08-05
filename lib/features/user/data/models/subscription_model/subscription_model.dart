@@ -4,7 +4,7 @@ import 'package:weider/core/constants/intervals/intervals.dart';
 
 import '../../../../../core/constants/adapter_keys.dart';
 import '../../../../../core/utils/end_date_calc.dart';
-import '../user_model/user_model.dart';
+
 part 'subscription_model.g.dart';
 
 @JsonSerializable(explicitToJson: true, createJsonKeys: true)
@@ -28,11 +28,6 @@ class SubscriptionModel {
     required this.price,
   });
 
-  factory SubscriptionModel.fromUserModel(UserModel user) => SubscriptionModel(
-    startDate: user.startDate,
-    intervalMonths: user.intervalTime!,
-    price: user.price,
-  );
   factory SubscriptionModel.fromJson(Map<String, dynamic> json) =>
       _$SubscriptionModelFromJson(json);
 
@@ -41,5 +36,5 @@ class SubscriptionModel {
 }
 
 extension SubscriptionModelExtension on SubscriptionModel {
-  DateTime get endDate => endDateCalc(startDate, intervalMonths);
+  DateTime get endDate => calcSubscriptonEndDate(startDate, intervalMonths);
 }
