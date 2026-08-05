@@ -1,24 +1,23 @@
 import 'dart:developer';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:weider/core/utils/shared_pref_prepared.dart';
-
+import 'package:weider/core/managers/shared_pref_manager.dart';
 
 class UserImageCubit extends Cubit<String?> {
   UserImageCubit() : super(null);
 
-  Future<void> storeImagePath({required String? imagePath}) async {
-    if (imagePath != null) {
-      final isStored = await SharedPrefPrepared.storedImagePath(
-        imagePath: imagePath,
+  Future<void> storeImageName({required String? imageName}) async {
+    if (imageName != null && imageName.isNotEmpty) {
+      final isStored = await SharedPrefManager.storedImageName(
+        imageName: imageName,
       );
-      isStored ? emit(imagePath) : null;
-      log("You stored image in path $imagePath");
+      isStored ? emit(imageName) : null;
+      log("You stored image in path $imageName");
     }
   }
 
-  Future<void> getImagePath() async {
-    log("image path = ${await SharedPrefPrepared.getImagePath()}");
-    emit(await SharedPrefPrepared.getImagePath());
+  Future<void> getImageName() async {
+    log("image Name = ${await SharedPrefManager.getImageName()}");
+    emit(await SharedPrefManager.getImageName());
   }
 }

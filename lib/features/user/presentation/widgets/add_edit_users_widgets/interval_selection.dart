@@ -7,8 +7,8 @@ import 'package:weider/core/responsive/device_info.dart';
 import 'package:weider/core/theme/app_colors.dart';
 
 import '../../../../../core/constants/intervals/intervals.dart';
+import '../../../../../core/constants/typedefs/type_defs.dart';
 
-typedef IntervalS = DropdownMenuEntry<int>;
 
 class IntervalSelection extends StatelessWidget {
   const IntervalSelection({

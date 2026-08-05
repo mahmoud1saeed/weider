@@ -1,7 +1,12 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
+import 'package:firebase_core/firebase_core.dart';
+
 import 'api_error_handler.dart';
 
 enum AppErrorCode {
+  // Network
   network,
   timeout,
   unauthorized,
@@ -9,31 +14,73 @@ enum AppErrorCode {
   notFound,
   validation,
   server,
+  cancelled,
+
+  // Local
+  fileNotFound,
+  fileAccessDenied,
+  invalidFile,
+  storage,
+
+  // Parsing
+  invalidFormat,
+
   unknown,
 }
 
-class ApiErrorModel {
+enum ErrorSource { network, firebase, fileSystem, archive, parser, unknown }
+
+class AppErrorModel {
   final AppErrorCode code;
+  final ErrorSource source;
+
   final int? statusCode;
-  final String? details;
+  final String? message;
+  final Object? exception;
 
-  ApiErrorModel({required this.code, this.statusCode, this.details});
+  AppErrorModel({required this.code, this.statusCode, required this.source, this.message, this.exception});
 
-  factory ApiErrorModel.fromDioException(DioException e) {
-    return ApiErrorModel(
-      code:ApiErrorHandler.handleDioException(e),
-      statusCode: e.response?.statusCode,
+  factory AppErrorModel.fromDioException(DioException e) {
+    return AppErrorModel(
+      code: ApiErrorHandler.handleDioException(e),
+      statusCode: e.response?.statusCode, source: ErrorSource.network,
     );
   }
 
-  factory ApiErrorModel.fromResponse(Response res) {
-    return ApiErrorModel(
+  factory AppErrorModel.fromResponse(Response res) {
+    return AppErrorModel(
       code: ApiErrorHandler.handleResponse(res),
       statusCode: res.statusCode,
-      details: res.statusMessage,
+      source: ErrorSource.network,
+      message: res.statusMessage,
+exception: res
+    );
+  }
+  /// contain archive exception
+  factory AppErrorModel.fromFormatException(FormatException res) {
+    return AppErrorModel(
+      code: AppErrorCode.unknown,
+      message: res.message,
+      source: ErrorSource.parser,
+      exception: res
+    );
+  }
+  factory AppErrorModel.fromFirebaseException(FirebaseException e) {
+    return AppErrorModel(
+      code: ApiErrorHandler.handleFirebaseException(e),
+      message: e.message,
+      source: ErrorSource.firebase,
+      exception: e
+    );
+  }
+ 
+  factory AppErrorModel.fromfileSystemException(FileSystemException e) {
+    return AppErrorModel(
+      code: AppErrorCode.fileNotFound,
+      message: e.message,
+      source: ErrorSource.fileSystem,
+
+      exception: e.path
     );
   }
 }
-
-
-

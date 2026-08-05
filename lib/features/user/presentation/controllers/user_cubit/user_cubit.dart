@@ -9,6 +9,8 @@ import 'package:weider/features/user/domain/repo_interface/user_repo_interface.d
 import 'package:weider/features/user/domain/services/income_calculator.dart';
 import 'package:weider/features/user/domain/services/notification_service.dart';
 
+import '../../../../../core/helpers/normalize_arabic.dart';
+
 part 'user_state.dart';
 
 class UserCubit extends Cubit<UserState> {
@@ -128,39 +130,36 @@ class UserCubit extends Cubit<UserState> {
     }
   }
 
-  // Future<void> getFilteredUsers({String? searchByName}) async {
-  //   if (state.isLoading(ActionType.filteredUsers)) return;
-  //   emit(
-  //     state.updateAction(
-  //       ActionType.filteredUsers,
-  //       status: RequestStatus.loading,
-  //     ),
-  //   );
-  //   try {
-  //     final users = await _repo.filterUsers(userName: searchByName);
-  //     emit(
-  //       state
-  //           .copyWith(
-  //             filteredUsers: Map.fromEntries(
-  //               users.map((user) => MapEntry(user.id, user)),
-  //             ),
-  //             // usersState: _seperateUsersState(users),
-  //           )
-  //           .updateAction(
-  //             ActionType.filteredUsers,
-  //             status: RequestStatus.success,
-  //           ),
-  //     );
-  //   } catch (e) {
-  //     emit(
-  //       state.updateAction(
-  //         ActionType.filteredUsers,
-  //         status: RequestStatus.error,
-  //         error: "Failed To fetch Users",
-  //       ),
-  //     );
-  //   }
-  // }
+  Future<void> filterUsers({required String userName}) async {
+    if (state.isLoading(ActionType.filteredUsers)) return;
+    emit(
+      state.updateAction(
+        ActionType.filteredUsers,
+        status: RequestStatus.loading,
+      ),
+    );
+
+    try {
+      final users = state.filterUser(userName);
+
+      emit(
+        state
+            .updateAction(
+              ActionType.filteredUsers,
+              status: RequestStatus.success,
+            )
+            .copyWith(filteredUser : users),
+      );
+    } catch (e) {
+      emit(
+        state.updateAction(
+          ActionType.filteredUsers,
+          status: RequestStatus.error,
+          error: "Failed To filter Users",
+        ),
+      );
+    }
+  }
 
   Future<void> renew({
     required String userId,
@@ -180,7 +179,7 @@ class UserCubit extends Cubit<UserState> {
           .addSubscription(
             SubscriptionModel(
               startDate: oldUser.startDate,
-              plan: oldUser.intervalTime!,
+              intervalMonths: oldUser.intervalTime!,
               price: oldUser.price,
             ),
           )

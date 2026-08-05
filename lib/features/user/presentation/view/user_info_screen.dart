@@ -18,10 +18,10 @@ class UserInfoScreen extends StatefulWidget {
   final UserModel userModel;
 
   @override
-  State<UserInfoScreen> createState() => _AddEditUserScreenState();
+  State<UserInfoScreen> createState() => _UserInfoScreenState();
 }
 
-class _AddEditUserScreenState extends State<UserInfoScreen> {
+class _UserInfoScreenState extends State<UserInfoScreen> {
   bool isChangable = false;
 
   @override
@@ -40,7 +40,7 @@ class _AddEditUserScreenState extends State<UserInfoScreen> {
             onPressed: () {
               Navigator.pushReplacementNamed(
                 context,
-                ScreensName.addEditUser,
+                ScreensName.putUser,
                 arguments: widget.userModel,
               );
             },

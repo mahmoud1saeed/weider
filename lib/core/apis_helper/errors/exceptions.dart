@@ -3,7 +3,7 @@ import 'package:dio/dio.dart';
 import 'api_error_model.dart';
 
 class AppException implements Exception {
-  final ApiErrorModel error;
+  final AppErrorModel error;
   final AppErrorCode code;
 
   AppException(this.error, {required this.code});
@@ -16,7 +16,7 @@ class AppException implements Exception {
 /// -------------------------
 extension DioExceptionExtension on DioException {
   AppException toAppException() {
-    final error = ApiErrorModel.fromDioException(this);
+    final error = AppErrorModel.fromDioException(this);
     AppErrorCode code;
     if (type == DioExceptionType.connectionTimeout ||
         type == DioExceptionType.sendTimeout ||

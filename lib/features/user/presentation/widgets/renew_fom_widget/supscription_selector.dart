@@ -25,14 +25,14 @@ class SubscriptionSelector extends StatelessWidget {
     );
   }
 
-  Widget _item(String title, Intervals plan) {
-    final selected = selectedPlan == plan;
+  Widget _item(String title, Intervals intervalMonths) {
+    final selected = selectedPlan == intervalMonths;
 
     return Expanded(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4),
         child: InkWell(
-          onTap: () => onChanged(plan),
+          onTap: () => onChanged(intervalMonths),
           borderRadius: BorderRadius.circular(10),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 250),

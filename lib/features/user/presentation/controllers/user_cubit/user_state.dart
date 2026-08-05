@@ -35,6 +35,7 @@ class RequestState extends Equatable {
 
 class UserState extends Equatable {
   final Map<String, UserModel> users;
+  final List<UserModel>? filteredUser;
   final Map<ActionType, RequestState> actions;
 
   ///* used only in loading state
@@ -43,16 +44,18 @@ class UserState extends Equatable {
 
   const UserState({
     required this.users,
-    this.actions = const {},
+    this.actions = const {}, this.filteredUser,
     // required this.usersState,
   });
 
   int get usersCount => users.length;
 
-  List<UserModel> filteredUser(String text) {
+  List<UserModel> filterUser(String text) {
+    final query = normalizeArabic(text);
+
     return users.values
         .where(
-          (user) => user.name.toLowerCase().contains(text.trim().toLowerCase()),
+          (user) => user.name.toLowerCase().contains(query.trim().toLowerCase()),
         )
         .toList();
   }
@@ -66,7 +69,8 @@ class UserState extends Equatable {
       .sortWith((user) => user.endDate.expireDay, Order.orderInt)
       .toList();
 
-  double get totalMonthPrice => IncomeCalculator.monthlyIncome(users.values, DateTime.now() );
+  double get totalMonthPrice =>
+      IncomeCalculator.monthlyIncome(users.values, DateTime.now());
 
   bool get isFetchingUsers {
     return isLoading(ActionType.fetchUsers);
@@ -108,11 +112,13 @@ class UserState extends Equatable {
 
   UserState copyWith({
     Map<String, UserModel>? users,
+    List<UserModel>? filteredUser,
     Map<ActionType, RequestState>? actions,
   }) {
     return UserState(
       users: users ?? this.users,
       actions: actions ?? this.actions,
+      filteredUser: filteredUser ?? this.filteredUser
     );
   }
 

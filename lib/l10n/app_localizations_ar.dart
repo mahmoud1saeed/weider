@@ -250,4 +250,23 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get twelveMonthPlan => '12 شهرًا';
+
+  @override
+  String get daysLeft => 'يوم متبقي';
+
+  @override
+  String get exportedSuccessfully => 'تم تصدير بيانات العملاء بنجاح';
+
+  @override
+  String get importedFailed =>
+      'فشلت عملية استيراد العملاء ، يرجي المحاولة مرة اخري';
+
+  @override
+  String get importedSuccessfully => 'تم استيراد بيانات العملاء بنجاح';
+
+  @override
+  String get importedCancel => 'لم يتم اختيار الملف للاستيراد';
+
+  @override
+  String get exportedCancel => 'لم يتم استكمال عملية التصدير';
 }

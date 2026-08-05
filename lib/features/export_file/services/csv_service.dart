@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
 
@@ -10,9 +11,11 @@ class CsvService {
   ///* add `header` of content & `users` data
   Future<File> addFileContent(String csvPath, List<UserModel> users) async {
     final String content = UserToCsvRow.toCSVFile(users);
-    final File file = File(csvPath);
-    await file.writeAsString(content, flush: true);
+    final File file = File(csvPath,);
+    await file.writeAsString(content, flush: true, encoding: utf8);
     log('1- ✅ content added successfully at file in ${file.path}');
     return file;
   }
+
+  
 }

@@ -79,9 +79,9 @@ class _RenewMembershipDialogState extends State<RenewMembershipDialog> {
 
                   SubscriptionSelector(
                     selectedPlan: selectedPlan,
-                    onChanged: (plan) {
+                    onChanged: (intervalMonths) {
                       setState(() {
-                        selectedPlan = plan;
+                        selectedPlan = intervalMonths;
                       });
                     },
                   ),

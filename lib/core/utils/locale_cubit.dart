@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:weider/core/constants/language_enum.dart';
 
 class LocaleCubit extends Cubit<Locale> {
-  LocaleCubit() : super(const Locale('ar'));
+  LocaleCubit() : super(Locale(AppLanguage.ar.name));
 
-  void changeLanguage(String languageCode) {
-    emit(Locale(languageCode));
+  void changeLanguage(AppLanguage languageCode) {
+    emit(Locale(languageCode.name));
   }
 
   void toggleLanguage() {
-    emit(state.languageCode == 'ar' ? const Locale('en') : const Locale('ar'));
+    emit(state.languageCode == AppLanguage.ar.name ? Locale(AppLanguage.en.name) : Locale(AppLanguage.ar.name));
   }
 }

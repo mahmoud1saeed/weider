@@ -1,6 +1,6 @@
 import 'package:get_it/get_it.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:weider/core/utils/hive_prepared.dart';
+import 'package:weider/core/managers/hive_manager.dart';
 import 'package:weider/core/utils/locale_cubit.dart';
 import 'package:weider/features/export_file/data/data_sources/file_data_source.dart';
 import 'package:weider/features/export_file/data/repos/file_repo_impl.dart' show FileRepoImpl;
@@ -23,15 +23,19 @@ import '../../features/export_file/domain/use_cases/import_file_use_case.dart';
 import '../../features/export_file/presentation/controllers/export_file/export_file_cubit.dart';
 import '../../features/export_file/presentation/controllers/import_file/import_file_cubit.dart';
 import '../../features/user/data/data_sources/user_data_source.dart';
+import '../constants/typedefs/type_defs.dart';
 
 GetIt sl = GetIt.I;
 
-typedef UserBox = Box<UserModel>;
 
 void initDI() {
   _initServices();
   _initSources();
   _initDataSources();
+    sl.registerLazySingleton<ImportService>(
+    () => ImportService(sl<UserLocalDataSource>()),
+  );
+
   _initRepos();
   _initUseCases();
   _initControllers();
@@ -47,7 +51,7 @@ void _initDataSources() {
     () => UserLocalDataSource(box: sl<UserBox>()),
   );
 
-  sl.registerLazySingleton<FileDataSource>(() => FileDataSource(userLocalDataSource: sl<UserLocalDataSource>(), exportService: sl<ExportService>(), importService: sl<ImportService>()));
+  sl.registerLazySingleton<FileDataSource>(() => FileDataSource(exportService: sl<ExportService>(), importService: sl<ImportService>()));
 }
 
 void _initRepos() {
@@ -66,7 +70,6 @@ void _initServices() {
   sl.registerLazySingleton<ZipService>(() => ZipService());
   sl.registerLazySingleton<CsvService>(() => CsvService());
   sl.registerLazySingleton<ExportService>(() => ExportService(shareService: sl<ShareService>(), zipService: sl<ZipService>() , csvService:sl<CsvService>() ));
-  sl.registerLazySingleton<ImportService>(() => ImportService());
 
 }
 

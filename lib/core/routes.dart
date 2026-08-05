@@ -12,7 +12,7 @@ class ScreensName {
   ScreensName._();
 
   static const String home = 'home';
-  static const String addEditUser = 'addEditNewUser';
+  static const String putUser = 'addEditNewUser';
   static const String meInfo = 'meInfo';
   static const String userInfo = 'userInfo';
   static const String membersList = 'membersList';
@@ -20,7 +20,7 @@ class ScreensName {
 
 Route<dynamic>? onGenerateRoute(RouteSettings settings) {
   switch (settings.name) {
-    case ScreensName.home: // أو ScreensName.home.name
+    case ScreensName.home:
 
       return MaterialPageRoute(
         settings: RouteSettings(
@@ -30,10 +30,10 @@ Route<dynamic>? onGenerateRoute(RouteSettings settings) {
         builder: (context) => const HomeScreen(),
       );
 
-    case ScreensName.addEditUser: // أو ScreensName.addNewUser.name
+    case ScreensName.putUser:
       return MaterialPageRoute(
         settings: RouteSettings(
-          name: ScreensName.addEditUser,
+          name: ScreensName.putUser,
 
           arguments: settings.arguments,
         ),
@@ -43,7 +43,7 @@ Route<dynamic>? onGenerateRoute(RouteSettings settings) {
           return PutUserScreen(userModel: user);
         },
       );
-    case ScreensName.userInfo: // أو ScreensName.addNewUser.name
+    case ScreensName.userInfo:
       return MaterialPageRoute(
         settings: RouteSettings(
           name: ScreensName.userInfo,
@@ -56,7 +56,7 @@ Route<dynamic>? onGenerateRoute(RouteSettings settings) {
           return UserInfoScreen(userModel: user);
         },
       );
-    case ScreensName.meInfo: // أو ScreensName.addNewUser.name
+    case ScreensName.meInfo:
       return MaterialPageRoute(
         settings: RouteSettings(
           name: ScreensName.meInfo,

@@ -251,4 +251,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get twelveMonthPlan => '12 months';
+
+  @override
+  String get daysLeft => 'Days Left';
+
+  @override
+  String get exportedSuccessfully => 'Users Exported Successfully';
+
+  @override
+  String get importedFailed => 'Failed to import users, please try again';
+
+  @override
+  String get importedSuccessfully => 'Imported User Successfully';
+
+  @override
+  String get importedCancel => 'No File Selected to import from';
+
+  @override
+  String get exportedCancel => 'Export file operation was cancelled';
 }

@@ -6,7 +6,7 @@ import 'package:weider/features/user/data/models/subscription_model/subscription
 import 'package:weider/features/user/data/models/user_model/user_model.dart';
 
 enum Boxes {users}
-class HivePrepared {
+class HiveManager {
   static Future<void> init() async {
     final UserModelAdapter userModelAdapter = UserModelAdapter();
     final SubscriptionModelAdapter subscriptionModelAdapter = SubscriptionModelAdapter();

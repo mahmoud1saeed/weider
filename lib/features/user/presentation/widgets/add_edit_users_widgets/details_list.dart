@@ -88,7 +88,6 @@ class _DetailsListState extends State<DetailsList> {
                     ],
                   ),
 
-                  //* الاسم
                   CustomTextInputField(
                     controller: widget.nameController,
                     label: context.l10n.fullName,
@@ -105,7 +104,6 @@ class _DetailsListState extends State<DetailsList> {
                     },
                   ),
 
-                  //* رقم الهاتف
                   CustomTextInputField(
                     controller: widget.phoneController,
                     keyboardType: TextInputType.phone,
@@ -149,14 +147,12 @@ class _DetailsListState extends State<DetailsList> {
                       ),
                     ],
                   ),
-                  //* مدة الاشتراك
                   IntervalSelection(
                     intervalController: widget.intervalController,
                     initSelection:
                         widget.userModel?.intervalTime?.intervalByMonth,
                   ),
 
-                  //* بداية الاشتراك
                   CustomTextInputField(
                     controller: widget.startController,
                     isDate: true,
@@ -177,7 +173,6 @@ class _DetailsListState extends State<DetailsList> {
                     },
                   ),
 
-                  //* سعر الاشتراك
                   CustomTextInputField(
                     controller: widget.priceController,
                     keyboardType: TextInputType.phone,

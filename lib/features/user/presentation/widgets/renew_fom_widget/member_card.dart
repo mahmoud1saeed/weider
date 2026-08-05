@@ -1,8 +1,7 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:weider/core/extension/text_style_on_context.dart';
 import 'package:weider/core/extension/with_color_on_text_style.dart';
+import 'package:weider/core/managers/image_manager.dart';
 import 'package:weider/core/utils/images/app_png_images.dart';
 import 'package:weider/features/user/data/models/user_model/user_model.dart';
 
@@ -34,8 +33,8 @@ class MemberCard extends StatelessWidget {
                   child: ClipRRect(
                     borderRadius: BorderRadiusGeometry.circular(34),
                     child: Image(
-                      image: user.imagePath != null
-                          ? FileImage(File(user.imagePath!))
+                      image: user.imageName != null && user.imageName!.isNotEmpty
+                          ? FileImage(ImageManager.getImageFile(user.imageName!))
                           : AssetImage(AppPngImages.unkownPerson),
                       fit: BoxFit.cover,
                     ),
