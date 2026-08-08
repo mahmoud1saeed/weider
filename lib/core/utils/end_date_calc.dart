@@ -1,6 +1,5 @@
 import 'package:weider/core/constants/intervals/intervals.dart';
 
-
 DateTime _addMonths(DateTime date, int months) {
   final targetMonth = date.month + months;
 
@@ -13,11 +12,11 @@ DateTime _addMonths(DateTime date, int months) {
   );
 }
 
-DateTime endDateCalc(DateTime startDate, Intervals intervalTime){
-      return switch (intervalTime) {
-      Intervals.month => _addMonths(startDate, 1),
-      Intervals.threeMonth => _addMonths(startDate, 3),
-      Intervals.sixMonth => _addMonths(startDate,6 ),
-      Intervals.year => _addMonths(startDate, 12),
-    };
+DateTime calcSubscriptonEndDate(DateTime startDate, Intervals intervalTime) {
+  return switch (intervalTime) {
+    Intervals.month => _addMonths(startDate, 1),
+    Intervals.threeMonth => _addMonths(startDate, 3),
+    Intervals.sixMonth => _addMonths(startDate, 6),
+    Intervals.year => _addMonths(startDate, 12),
+  };
 }

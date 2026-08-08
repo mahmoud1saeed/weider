@@ -1,18 +1,15 @@
 import 'package:weider/features/user/data/data_sources/user_data_source.dart';
 import 'package:weider/features/user/domain/repo_interface/user_repo_interface.dart';
-import 'package:weider/features/user/domain/services/notification_service.dart';
 
 import '../models/user_model/user_model.dart';
 
 class UserRepoImpl extends UserRepoInterface {
   final UserLocalDataSource _local;
-  final NotificationService _notificationService;
-  UserRepoImpl({required UserLocalDataSource local, required NotificationService notificationService}) : _notificationService = notificationService, _local = local;
+  UserRepoImpl({required UserLocalDataSource local}) :  _local = local;
 
   @override
   Future<void> storeUser({required UserModel newUser}) async {
     await _local.storeUser(newUser: newUser);
-    await _notificationService.scheduleUserNotifications(newUser);
   }
 
   ///* return {activeList, deactiveList}

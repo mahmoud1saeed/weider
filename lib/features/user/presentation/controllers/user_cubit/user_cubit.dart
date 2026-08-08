@@ -7,7 +7,7 @@ import 'package:weider/features/user/data/models/subscription_model/subscription
 import 'package:weider/features/user/data/models/user_model/user_model.dart';
 import 'package:weider/features/user/domain/repo_interface/user_repo_interface.dart';
 import 'package:weider/features/user/domain/services/income_calculator.dart';
-import 'package:weider/features/user/domain/services/notification_service.dart';
+import 'package:weider/features/user/domain/usecases/store_user_use_case.dart';
 
 import '../../../../../core/helpers/normalize_arabic.dart';
 
@@ -16,13 +16,13 @@ part 'user_state.dart';
 class UserCubit extends Cubit<UserState> {
   UserCubit({
     required UserRepoInterface repo,
-    required NotificationService notificationService,
-  }) : _notificationService = notificationService,
+     required StoreUserUseCase storeUserUseCase,
+  }) : _storeUserUseCase = storeUserUseCase,
        _repo = repo,
        super(UserState(users: {}));
 
   final UserRepoInterface _repo;
-  final NotificationService _notificationService;
+  final StoreUserUseCase _storeUserUseCase;
 
   UserModel? removedUser;
 
@@ -40,12 +40,11 @@ class UserCubit extends Cubit<UserState> {
     );
 
     try {
-      await _repo.storeUser(newUser: newUser);
+      await _storeUserUseCase.call(user: newUser);
 
       /// remove notification depending on user
       /// add notification again
-      _notificationService.cancelUserNotifications(newUser.id);
-      _notificationService.scheduleUserNotifications(newUser);
+
       emit(
         state.updateAction(ActionType.putUser, status: RequestStatus.success),
 
@@ -148,7 +147,7 @@ class UserCubit extends Cubit<UserState> {
               ActionType.filteredUsers,
               status: RequestStatus.success,
             )
-            .copyWith(filteredUser : users),
+            .copyWith(filteredUser: users),
       );
     } catch (e) {
       emit(

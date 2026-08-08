@@ -30,7 +30,7 @@ class SubscriptionCard extends StatelessWidget {
   final SubscriptionModel subscription;
   @override
   Widget build(BuildContext context) {
-    // final endDate = endDateCalc(subscription.startDate, subscription.intervalMonths);
+    // final endDate = calcSubscriptonEndDate(subscription.startDate, subscription.intervalMonths);
     return Container(
       decoration: BoxDecoration(
         color: AppColors.surfaceBright,

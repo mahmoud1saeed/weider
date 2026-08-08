@@ -8,6 +8,7 @@ import 'package:weider/core/utils/end_date_calc.dart';
 import 'package:weider/features/user/data/models/subscription_model/subscription_model.dart';
 
 import '../../../../../core/constants/adapter_keys.dart';
+import '../../../../sharing_file/data/helper/csv_parser.dart';
 
 part 'user_model.g.dart';
 
@@ -130,19 +131,29 @@ class UserModel extends Equatable {
 
   factory UserModel.fromCsv(Map<String, dynamic> row) {
     return UserModel(
-      id: row['id'] as String,
-      name: row['name'] as String,
+      id: CsvParser.parseString(row['id'], fieldName: "id"),
+      name: CsvParser.parseString(row['name'], fieldName: "name"),
       imageName: row['imageName'] as String?,
       imagePath: row['imageUrl'] as String?,
-      startDate: DateTime.parse(row['startDate'] as String),
-      phone: row['phone'] as String?,
-      intervalTime: Intervals.values.firstWhere(
-        (element) => element.intervalByMonth == (int.parse(row['intervalTime'])),
+      startDate: CsvParser.parseDateTime(
+        row['startDate'],
+        fieldName: "startDate",
       ),
-      price: double.parse(row['price'] as String),
+      phone: row['phone'] as String?,
+      intervalTime: CsvParser.parseInterval(
+        row['intervalTime'],
+        fieldName: "intervalTime",
+      ),
+      price: CsvParser.parseDouble(row['price'], fieldName: "price"),
       note: row['note'] as String?,
-      createdAt: DateTime.parse(row['createdAt'] as String),
-      updatedAt: DateTime.parse(row['updatedAt'] as String),
+      createdAt: CsvParser.parseDateTime(
+        row['createdAt'],
+        fieldName: "createdAt",
+      ),
+      updatedAt: CsvParser.parseDateTime(
+        row['updatedAt'],
+        fieldName: "updatedAt",
+      ),
     );
   }
 
@@ -191,9 +202,20 @@ class UserModel extends Equatable {
 
 extension UserModelExtensions on UserModel {
   DateTime get endDate =>
-      endDateCalc(startDate, intervalTime ?? Intervals.month);
+      calcSubscriptonEndDate(startDate, intervalTime ?? Intervals.month);
 
   bool get isActive => endDate.expireDay > 0;
 
   double get dailyPrice => price / startDate.totalDays(endDate);
+
+  /// `user_model` has info of `subscription` needed so
+  ///
+  /// applied to `Information Expert` from `GRASP` guidlines
+  ///
+  /// this is the right place
+  SubscriptionModel get toSubscription => SubscriptionModel(
+    startDate: startDate,
+    intervalMonths: intervalTime!,
+    price: price,
+  );
 }

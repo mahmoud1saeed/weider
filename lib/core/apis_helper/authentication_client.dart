@@ -1,7 +1,7 @@
 import 'dart:developer';
 
 import 'package:dio/dio.dart';
-import 'errors/api_error_model.dart';
+import 'errors/app_error_model.dart';
 import 'api_result.dart';
 import 'dio_client.dart';
 

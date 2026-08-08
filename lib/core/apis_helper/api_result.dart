@@ -1,4 +1,4 @@
-import 'errors/api_error_model.dart';
+import 'errors/app_error_model.dart';
 
 abstract class ApiResult<T> {
   const ApiResult();

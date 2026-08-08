@@ -7,11 +7,11 @@ import 'package:weider/core/extension/text_style_on_context.dart';
 import 'package:weider/core/extension/with_color_on_text_style.dart';
 import 'package:weider/core/theme/app_colors.dart';
 import 'package:weider/core/utils/custom_snack_bar.dart';
-import 'package:weider/features/export_file/presentation/controllers/import_file/import_file_cubit.dart';
 import 'package:weider/features/user/presentation/controllers/user_cubit/user_cubit.dart';
 import 'package:weider/features/user/presentation/widgets/add_edit_users_widgets/text_input/custom_text_input_field.dart';
 
 import '../../../../../main.dart';
+import '../../../../sharing_file/presentation/controllers/import_file/import_file_cubit.dart';
 import '../dialogs/import_progress_dialog.dart';
 import 'attention_required_section.dart';
 import 'data_list_view.dart';
@@ -82,7 +82,7 @@ class _DisplayUsersBodyState extends State<HomeScreenBody> with RouteAware {
           );
         }
 
-        if(state is ImportFileCancelled) {
+        if (state is ImportFileCancelled) {
           showCustomSnackBar(
             context,
             context.l10n.importedCancel,
@@ -108,7 +108,7 @@ class _DisplayUsersBodyState extends State<HomeScreenBody> with RouteAware {
               {
                 showCustomSnackBar(
                   context,
-                                    context.l10n.importedFailed,
+                  context.l10n.importedFailed,
 
                   status: SnackBarStatus.failure,
                 );

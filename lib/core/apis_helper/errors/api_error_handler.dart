@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:weider/core/apis_helper/errors/api_error_model.dart';
+
+import 'enums/app_error_code.dart';
 
 class ApiErrorHandler {
   ///* return message suitable for exception type
@@ -17,6 +18,8 @@ class ApiErrorHandler {
       DioExceptionType.connectionError => AppErrorCode.network,
       DioExceptionType.badCertificate => AppErrorCode.validation,
       DioExceptionType.unknown => AppErrorCode.unknown,
+      
+      DioExceptionType.transformTimeout => AppErrorCode.timeout,
     };
   }
 

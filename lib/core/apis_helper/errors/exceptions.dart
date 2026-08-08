@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
-import 'api_error_model.dart';
+import 'app_error_model.dart';
+import 'enums/app_error_code.dart';
 
 class AppException implements Exception {
   final AppErrorModel error;

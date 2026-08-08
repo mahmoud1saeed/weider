@@ -34,7 +34,6 @@
 //     this.note,
 //   });
 
-
 //   factory UserEntity.create({
 //     required String name,
 //     String? imagePath,
@@ -48,7 +47,7 @@
 //       id: Uuid().v1(),
 //       name: name,
 //       startDate: startDate,
-//       endDate: endDateCalc(startDate, intervalTime),
+//       endDate: calcSubscriptonEndDate(startDate, intervalTime),
 //       imagePath: imagePath,
 //       phone: phone,
 //       intervalTime: intervalTime,
