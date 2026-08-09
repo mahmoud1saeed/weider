@@ -34,17 +34,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get registerNewAthlete => 'Register New Athlete';
 
   @override
-  String get remove => 'Remove';
+  String get remove => 'Delete Member';
 
   @override
   String get cancel => 'Cancel';
 
   @override
-  String get removeUser => 'Remove User';
+  String get removeUser => 'Delete Member Account';
 
   @override
   String removeUserConfirmation(Object name) {
-    return 'Do you want to remove $name?';
+    return 'Do you want to remove $name?,  This will permanently delete their membership history and data';
   }
 
   @override

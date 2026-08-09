@@ -149,7 +149,7 @@ abstract class AppLocalizations {
   /// No description provided for @remove.
   ///
   /// In en, this message translates to:
-  /// **'Remove'**
+  /// **'Delete Member'**
   String get remove;
 
   /// No description provided for @cancel.
@@ -161,13 +161,13 @@ abstract class AppLocalizations {
   /// No description provided for @removeUser.
   ///
   /// In en, this message translates to:
-  /// **'Remove User'**
+  /// **'Delete Member Account'**
   String get removeUser;
 
   /// No description provided for @removeUserConfirmation.
   ///
   /// In en, this message translates to:
-  /// **'Do you want to remove {name}?'**
+  /// **'Do you want to remove {name}?,  This will permanently delete their membership history and data'**
   String removeUserConfirmation(Object name);
 
   /// No description provided for @allMembers.

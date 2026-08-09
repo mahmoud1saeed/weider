@@ -1,12 +1,16 @@
 import 'dart:developer';
 
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:weider/features/user/data/models/notification/notification_request.dart';
+import 'package:weider/features/user/domain/services/notifications/notification_request.dart';
 import 'package:weider/features/user/domain/services/notifications/notification_service.dart';
+import 'package:weider/main.dart';
+
+import '../../../../../core/routes.dart';
 
 class LocalNotificationAdapter implements NotificationService {
   LocalNotificationAdapter();
 
+  
   final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
 
@@ -16,7 +20,12 @@ class LocalNotificationAdapter implements NotificationService {
   @pragma('vm:entry-point')
   static void onBackgroundNotificationTap(NotificationResponse response) {
     final payload = response.payload;
+    if (payload == null) return;
 
+    navigatorKey.currentState?.pushNamed(
+      ScreensName.userInfo,
+      arguments: payload,
+    );
     log("Background payload: $payload");
   }
 
@@ -64,13 +73,10 @@ class LocalNotificationAdapter implements NotificationService {
 
     if (payload == null) return;
 
-    // افتح صفحة العضو هنا
-    // مثال:
-    //
-    // _navigatorKey.currentState?.pushNamed(
-    //   ScreensName.userInfo,
-    //   arguments: payload,
-    // );
+    navigatorKey.currentState?.pushNamed(
+      ScreensName.userInfo,
+      arguments: payload,
+    );
   }
 
   NotificationDetails get _notificationDetails {

@@ -5,11 +5,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:weider/core/dependency_injection/di.dart';
 import 'package:weider/core/extension/localization_on_string.dart';
 import 'package:weider/core/extension/text_style_on_context.dart';
-import 'package:weider/features/user/presentation/controllers/user_cubit/user_cubit.dart';
-import 'package:weider/features/user/presentation/widgets/add_edit_users_widgets/user_body_inputs.dart';
 import 'package:weider/features/user/data/models/user_model/user_model.dart';
+import 'package:weider/features/user/presentation/controllers/user_cubit/user_cubit.dart';
+import 'package:weider/features/user/presentation/controllers/user_form_cubit/user_form_cubit.dart';
+import 'package:weider/features/user/presentation/widgets/add_edit_users_widgets/user_body_inputs.dart';
 
-import '../../../../core/constants/intervals/intervals.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../controllers/uesr_image/user_image_cubit.dart';
 
@@ -26,38 +26,15 @@ class _PutUserScreenState extends State<PutUserScreen> {
   String? imageName;
 
   late GlobalKey<FormState> formState;
-  late TextEditingController nameController,
-      startController,
-      phoneController,
-      intervalController,
-      priceController,
-      noteController;
+
   @override
   void initState() {
     super.initState();
-    nameController = TextEditingController(text: widget.userModel?.name);
-    startController = TextEditingController(
-      text: widget.userModel?.startDate.toString().split(' ')[0],
-    );
-    phoneController = TextEditingController(text: widget.userModel?.phone);
-    intervalController = TextEditingController(
-      text: widget.userModel?.intervalTime?.intervalName,
-    );
-    priceController = TextEditingController(
-      text: widget.userModel?.price.toStringAsFixed(1),
-    );
-    noteController = TextEditingController(text: widget.userModel?.note);
     formState = GlobalKey();
   }
 
   @override
   void dispose() {
-    nameController.dispose();
-    startController.dispose();
-    phoneController.dispose();
-    intervalController.dispose();
-    priceController.dispose();
-    noteController.dispose();
     super.dispose();
   }
 
@@ -109,12 +86,6 @@ class _PutUserScreenState extends State<PutUserScreen> {
             body: UserBodyInputs(
               userModel: widget.userModel,
               formState: formState,
-              nameController: nameController,
-              startController: startController,
-              phoneController: phoneController,
-              intervalController: intervalController,
-              priceController: priceController,
-              noteController: noteController,
             ),
           );
         },
@@ -122,34 +93,29 @@ class _PutUserScreenState extends State<PutUserScreen> {
     );
   }
 
-  void saveUser(BuildContext context) {
+  void saveUser(BuildContext context) async {
     if (formState.currentState!.validate()) {
+      final collectedUser = context.read<UserFormCubit>().state;
       UserModel user = widget.userModel != null
           ? widget.userModel!.copyWith(
-              name: nameController.text,
-              startDate: DateTime.parse(startController.text),
-              phone: phoneController.text,
-              price: double.tryParse(priceController.text.split(' ')[0]),
-              note: noteController.text,
-              intervalTime: Intervals.values.firstWhere(
-                (interval) => interval.intervalName == intervalController.text,
-                orElse: () => Intervals.month,
-              ),
+              name: collectedUser.name,
+              startDate: collectedUser.startDate,
+              phone: collectedUser.phoneNumber,
+              price: collectedUser.price,
+              note: collectedUser.notes,
+              intervalTime: collectedUser.intervals,
               imageName: imageName,
             )
           : UserModel.create(
-              name: nameController.text,
-              startDate: DateTime.parse(startController.text),
-              phone: phoneController.text,
-              price: double.tryParse(priceController.text.split(' ')[0]) ?? 200,
-              intervalTime: Intervals.values.firstWhere(
-                (interval) => interval.intervalName == intervalController.text,
-                orElse: () => Intervals.month,
-              ),
+              name: collectedUser.name!,
+              startDate: collectedUser.startDate!,
+              phone: collectedUser.phoneNumber,
+              price: collectedUser.price!,
+              intervalTime: collectedUser.intervals!,
               imageName: imageName,
-              note: noteController.text,
+              note: collectedUser.notes,
             );
-      context.read<UserCubit>().putUser(newUser: user);
+      await context.read<UserCubit>().putUser(newUser: user);
       Navigator.maybePop(context);
       log("User : ${user.toString()} added");
     }

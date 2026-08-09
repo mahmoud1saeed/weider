@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../sharing_file/presentation/controllers/import_file/import_file_cubit.dart';
+import '../../controllers/import_file/import_file_cubit.dart';
 
 class ImportProgressDialog extends StatelessWidget {
   const ImportProgressDialog({super.key});

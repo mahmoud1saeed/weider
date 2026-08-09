@@ -34,17 +34,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get registerNewAthlete => 'تسجيل لاعب جديد';
 
   @override
-  String get remove => 'إزالة';
+  String get remove => 'حذف العضو';
 
   @override
   String get cancel => 'إلغاء';
 
   @override
-  String get removeUser => 'إزالة المستخدم';
+  String get removeUser => 'حذف حساب المشترك';
 
   @override
   String removeUserConfirmation(Object name) {
-    return 'هل تريد إزالة $name؟';
+    return 'هل تريد إزالة $name؟ سيؤدي هذا إلي حذف  تاريخ اشتراكاتهم وبياناتهم بشكل دائم';
   }
 
   @override

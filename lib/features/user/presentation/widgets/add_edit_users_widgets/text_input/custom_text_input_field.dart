@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:weider/core/constants/language_enum.dart';
+import 'package:weider/core/constants/typedefs/type_defs.dart';
 import 'package:weider/core/extension/locale_on_context.dart';
 import 'package:weider/core/extension/text_style_on_context.dart';
 import 'package:weider/core/theme/app_colors.dart';
@@ -23,6 +24,7 @@ class CustomTextInputField extends StatefulWidget {
     this.isSearch = false,
     this.borderRadius = const BorderRadius.all(Radius.circular(4.0)),
     this.fillColor = AppColors.surface,
+    this.onSaved, 
   });
   final TextEditingController? controller;
   final String label;
@@ -30,7 +32,8 @@ class CustomTextInputField extends StatefulWidget {
   final bool isDate;
   final bool isSearch;
   final bool isModify;
-  final void Function(String)? onChanged;
+  final ValueChanged<String>? onChanged;
+  final OnSaved? onSaved;
   final TextInputType? keyboardType;
   final void Function()? onTap;
   final List<TextInputFormatter>? inputFormatters;
@@ -45,7 +48,6 @@ class CustomTextInputField extends StatefulWidget {
 }
 
 class _CustomTextInputFieldState extends State<CustomTextInputField> {
-
   late bool readOnly;
   late bool modifiedComplete = false;
   bool autofocus = false;
@@ -75,20 +77,22 @@ class _CustomTextInputFieldState extends State<CustomTextInputField> {
           ? TextAlign.right
           : TextAlign.left,
       // minLines: 1,
+      
       controller: widget.controller,
       style: TextStyle(color: AppColors.white),
       onTap: widget.isDate ? widget.onTap : null,
       keyboardType: widget.keyboardType,
       cursorColor: AppColors.primary,
       autofocus: autofocus,
-
       // focusNode: _focusNode,
       readOnly: readOnly,
       validator: widget.validator,
       inputFormatters: widget.inputFormatters,
       onChanged: widget.onChanged,
+      onSaved: widget.onSaved,
       decoration: InputDecoration(
         labelText: widget.label,
+        
         hintText: widget.hint,
         // isDense: true,
         contentPadding: EdgeInsets.all(16),

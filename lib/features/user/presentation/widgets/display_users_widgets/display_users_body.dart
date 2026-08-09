@@ -12,7 +12,7 @@ import 'package:weider/features/user/presentation/widgets/add_edit_users_widgets
 
 import '../../../../../main.dart';
 import '../../../../sharing_file/presentation/controllers/import_file/import_file_cubit.dart';
-import '../dialogs/import_progress_dialog.dart';
+import '../../../../sharing_file/presentation/widgets/dialogs/import_progress_dialog.dart';
 import 'attention_required_section.dart';
 import 'data_list_view.dart';
 import 'summary_section.dart';
@@ -214,6 +214,7 @@ class _SearchBar extends StatelessWidget {
         hint: context.l10n.searchHint,
         borderRadius: BorderRadius.circular(26),
         fillColor: AppColors.surfaceVariant,
+        
       ),
     );
   }

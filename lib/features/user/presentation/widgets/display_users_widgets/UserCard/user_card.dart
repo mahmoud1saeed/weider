@@ -49,7 +49,7 @@ class UserCard extends StatelessWidget {
           Navigator.pushNamed(
             context,
             ScreensName.userInfo,
-            arguments: userModel,
+            arguments: userModel.id,
           );
         },
         child: SizedBox(

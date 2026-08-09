@@ -45,4 +45,10 @@ enum Intervals {
       orElse: () => Intervals.month,
     );
   }
+  static Intervals fromValue(int? value) {
+    return Intervals.values.firstWhere(
+      (e) => e.intervalByMonth == value,
+      orElse: () => Intervals.month,
+    );
+  }
 }

@@ -2,16 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:weider/core/extension/locale_on_context.dart';
 import 'package:weider/core/extension/localization_on_string.dart';
-import 'package:weider/core/extension/text_style_on_context.dart';
-import 'package:weider/core/extension/with_color_on_text_style.dart';
-import 'package:weider/core/routes.dart';
-import 'package:weider/core/theme/app_colors.dart';
 import 'package:weider/core/utils/custom_snack_bar.dart';
-import 'package:weider/core/utils/locale_cubit.dart';
+import 'package:weider/features/user/presentation/widgets/add_new_member_button.dart';
+import 'package:weider/features/user/presentation/widgets/switch_language_button.dart';
 
 import '../../../../core/constants/language_enum.dart';
 import '../../../../core/dependency_injection/di.dart';
-
 import '../../../sharing_file/presentation/controllers/export_file/export_file_cubit.dart';
 import '../../../sharing_file/presentation/widgets/export_icon_button.dart';
 import '../../../sharing_file/presentation/widgets/import_icon_button.dart';
@@ -82,109 +78,31 @@ class HomeScreen extends StatelessWidget {
           //   borderRadius: BorderRadiusGeometry.circular(16),
           // ),
         ),
-        body: BlocListener<ExportFileCubit, ExportFileState>(
-          listener: (context, state) {
-            if (state is ExportFileSuccess) {
-              showCustomSnackBar(
-                context,
-                context.l10n.exportedSuccessfully,
-                status: SnackBarStatus.success,
-              );
-            }
-            if (state is ExportFileCancelled) {
-              showCustomSnackBar(
-                context,
-                context.l10n.exportedCancel,
-                status: SnackBarStatus.info,
-              );
-            }
-          },
+        body: MultiBlocListener(
+          listeners: [
+            BlocListener<ExportFileCubit, ExportFileState>(
+              listener: (context, state) {
+                if (state is ExportFileSuccess) {
+                  showCustomSnackBar(
+                    context,
+                    context.l10n.exportedSuccessfully,
+                    status: SnackBarStatus.success,
+                  );
+                }
+                if (state is ExportFileCancelled) {
+                  showCustomSnackBar(
+                    context,
+                    context.l10n.exportedCancel,
+                    status: SnackBarStatus.info,
+                  );
+                }
+              },
+            ),
+          ],
           child: HomeScreenBody(),
         ),
 
-        floatingActionButton: _AddNewMemberButton(),
-      ),
-    );
-  }
-}
-
-class SwitchLanguageButton extends StatelessWidget {
-  const SwitchLanguageButton({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final locale = context.watch<LocaleCubit>().state;
-
-    return SegmentedButton<AppLanguage>(
-      style: ButtonStyle(
-        padding: WidgetStateProperty.all(const EdgeInsets.all(0)),
-        visualDensity: VisualDensity.compact,
-        shape: WidgetStatePropertyAll(
-          RoundedRectangleBorder(borderRadius: BorderRadiusGeometry.circular(8)),
-        ),
-        backgroundColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected)) {
-            return AppColors.primary;
-          }
-          return Colors.transparent;
-        }),
-      ),
-      multiSelectionEnabled: false,
-      selected: {
-        locale.languageCode == AppLanguage.ar.name
-            ? AppLanguage.ar
-            : AppLanguage.en,
-      },
-      showSelectedIcon: false,
-      segments: [
-        ButtonSegment(
-          value: AppLanguage.en,
-          label: Text(
-            'EN',
-            style: context.med12.withColor(
-              locale.languageCode == AppLanguage.ar.name
-                  ? AppColors.white
-                  : AppColors.surface,
-            ),
-          ),
-        ),
-        ButtonSegment(
-          value: AppLanguage.ar,
-          label: Text(
-            'AR',
-            style: context.med12.withColor(
-              locale.languageCode == AppLanguage.ar.name
-                  ? AppColors.surface
-                  : AppColors.white,
-            ),
-          ),
-        ),
-      ],
-      onSelectionChanged: (value) {
-        context.read<LocaleCubit>().changeLanguage(value.first);
-      },
-    );
-  }
-}
-
-class _AddNewMemberButton extends StatelessWidget {
-  const _AddNewMemberButton();
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8.0, right: 8),
-      child: IconButton(
-        style: ButtonStyle(
-          shadowColor: WidgetStatePropertyAll(AppColors.primary),
-          elevation: WidgetStatePropertyAll(6),
-          padding: WidgetStatePropertyAll(EdgeInsets.all(4)),
-          backgroundColor: WidgetStatePropertyAll(AppColors.primary),
-        ),
-        icon: Icon(Icons.add, size: 48),
-        onPressed: () {
-          Navigator.pushNamed(context, ScreensName.putUser);
-        },
+        floatingActionButton: AddNewMemberButton(),
       ),
     );
   }

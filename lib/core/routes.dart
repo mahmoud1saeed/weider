@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:weider/core/dependency_injection/di.dart';
 import 'package:weider/core/extension/localization_on_string.dart';
 import 'package:weider/features/me/me_screen.dart';
+import 'package:weider/features/user/data/models/user_form_dto.dart';
 import 'package:weider/features/user/data/models/user_model/user_model.dart';
 import 'package:weider/features/user/presentation/view/home_screen.dart';
 import 'package:weider/features/user/presentation/view/put_user_screen.dart';
 import 'package:weider/features/user/presentation/view/user_info_screen.dart';
 
+import '../features/user/presentation/controllers/user_form_cubit/user_form_cubit.dart';
 import '../features/user/presentation/view/users_list_screen.dart';
 
 class ScreensName {
@@ -21,7 +25,6 @@ class ScreensName {
 Route<dynamic>? onGenerateRoute(RouteSettings settings) {
   switch (settings.name) {
     case ScreensName.home:
-
       return MaterialPageRoute(
         settings: RouteSettings(
           name: ScreensName.home,
@@ -40,7 +43,10 @@ Route<dynamic>? onGenerateRoute(RouteSettings settings) {
 
         builder: (context) {
           final user = settings.arguments as UserModel?;
-          return PutUserScreen(userModel: user);
+          return BlocProvider<UserFormCubit>(
+            create: (context) => sl<UserFormCubit>(param1:user != null ? UserFormDto.fromUserModel(user) : UserFormDto()),
+            child: PutUserScreen(userModel: user),
+          );
         },
       );
     case ScreensName.userInfo:
@@ -52,8 +58,8 @@ Route<dynamic>? onGenerateRoute(RouteSettings settings) {
         ),
 
         builder: (context) {
-          final user = settings.arguments as UserModel;
-          return UserInfoScreen(userModel: user);
+          final userId = settings.arguments as String;
+          return UserInfoScreen(userId: userId);
         },
       );
     case ScreensName.meInfo:

@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fpdart/fpdart.dart';
@@ -24,11 +26,10 @@ class UserCubit extends Cubit<UserState> {
   final UserRepoInterface _repo;
   final StoreUserUseCase _storeUserUseCase;
 
-  UserModel? removedUser;
-
   Future<void> putUser({required UserModel newUser}) async {
     if (state.isLoading(ActionType.putUser)) return;
-    removedUser = newUser;
+    final oldUser = state.users[newUser.id];
+
     emit(
       state
           .addUser(newUser)
@@ -42,32 +43,30 @@ class UserCubit extends Cubit<UserState> {
     try {
       await _storeUserUseCase.call(user: newUser);
 
-      /// remove notification depending on user
-      /// add notification again
-
       emit(
         state.updateAction(ActionType.putUser, status: RequestStatus.success),
-
-        ///* add user to state
       );
-
-      removedUser = null;
     } catch (e) {
+      final rollbackState = oldUser == null
+          ? state.removeUser(newUser.id)
+          : state.addUser(oldUser);
+
       emit(
-        state
-            .updateAction(
-              ActionType.putUser,
-              status: RequestStatus.error,
-              error: "Failed To Create New User",
-            )
-            .removeUser(removedUser!.id),
+        rollbackState.updateAction(
+          ActionType.putUser,
+          status: RequestStatus.error,
+          error: 'Failed To Save User',
+        ),
       );
     }
   }
 
   Future<void> removeUser({required String id}) async {
     if (state.isLoading(ActionType.deleteUser)) return;
-    removedUser = state.users[id];
+
+    final oldUser = state.users[id];
+    if (oldUser == null) return;
+
     emit(
       state
           .removeUser(id)
@@ -77,23 +76,22 @@ class UserCubit extends Cubit<UserState> {
             clearError: true,
           ),
     );
+
     try {
       await _repo.removeUser(userId: id);
 
       emit(
         state.updateAction(ActionType.deleteUser, status: RequestStatus.success),
       );
-
-      removedUser = null;
     } catch (e) {
       emit(
         state
+            .addUser(oldUser)
             .updateAction(
               ActionType.deleteUser,
               status: RequestStatus.error,
-              error: "Failed To Remove User",
-            )
-            .addUser(removedUser!),
+              error: 'Failed To Remove User',
+            ),
       );
     }
   }
@@ -173,7 +171,6 @@ class UserCubit extends Cubit<UserState> {
         ? oldUser.endDate.add(const Duration(days: 1))
         : renewDate;
 
-    try {
       final updatedUser = oldUser
           .addSubscription(
             SubscriptionModel(
@@ -184,8 +181,5 @@ class UserCubit extends Cubit<UserState> {
           )
           .copyWith(startDate: newStartDate, intervalTime: interval);
       await putUser(newUser: updatedUser);
-    } catch (e) {
-      emit(state.updateAction(ActionType.putUser, error: e.toString()));
-    }
   }
 }

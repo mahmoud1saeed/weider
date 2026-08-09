@@ -1,5 +1,5 @@
 import 'package:weider/core/utils/at_time_notify.dart';
-import 'package:weider/features/user/data/models/notification/notification_request.dart';
+import 'package:weider/features/user/domain/services/notifications/notification_request.dart';
 import 'package:weider/features/user/data/models/user_model/user_model.dart';
 import 'package:weider/features/user/domain/repo_interface/user_repo_interface.dart';
 import 'package:weider/features/user/domain/services/notifications/notification_service.dart';

@@ -44,7 +44,8 @@ class UserState extends Equatable {
 
   const UserState({
     required this.users,
-    this.actions = const {}, this.filteredUser,
+    this.actions = const {},
+    this.filteredUser,
     // required this.usersState,
   });
 
@@ -101,6 +102,7 @@ class UserState extends Equatable {
   }
 
   UserState addUser(UserModel user) {
+    log("User Added : ${user.toString()}");
     return copyWith(users: {...users, user.id: user});
   }
 
@@ -118,7 +120,7 @@ class UserState extends Equatable {
     return UserState(
       users: users ?? this.users,
       actions: actions ?? this.actions,
-      filteredUser: filteredUser ?? this.filteredUser
+      filteredUser: filteredUser ?? this.filteredUser,
     );
   }
 

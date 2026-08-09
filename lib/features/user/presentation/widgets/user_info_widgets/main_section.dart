@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:weider/core/extension/localization_on_string.dart';
+import 'package:weider/features/user/presentation/widgets/renew_button.dart';
 
 import '../../../../../core/extension/extension_on_date_time.dart';
 import '../../../../../core/extension/text_style_on_context.dart';
 import '../../../../../core/extension/with_color_on_text_style.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../data/models/user_model/user_model.dart';
+import '../../view/user_info_screen.dart';
 import '../add_edit_users_widgets/image_part/image_with_status.dart';
 
 class MainSection extends StatelessWidget {
@@ -58,6 +60,14 @@ class MainSection extends StatelessWidget {
                   (user.startDate.totalDays(user.endDate))),
             ),
           ),
+          if (user.endDate.expireDay <= 3)
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                EditUserInfoButton(userModel: user),
+                Expanded(child: RenewButton(currentUser: user)),
+              ],
+            ),
         ],
       ),
     );

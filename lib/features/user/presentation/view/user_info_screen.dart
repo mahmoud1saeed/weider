@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
+import 'package:weider/core/extension/extension_on_date_time.dart';
 import 'package:weider/core/extension/localization_on_string.dart';
 import 'package:weider/core/extension/text_style_on_context.dart';
 import 'package:weider/core/extension/with_color_on_text_style.dart';
 import 'package:weider/core/routes.dart';
 import 'package:weider/features/user/data/models/user_model/user_model.dart';
+import 'package:weider/features/user/presentation/controllers/user_cubit/user_cubit.dart';
 import 'package:weider/features/user/presentation/widgets/user_info_widgets/subscription_history.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -13,91 +16,109 @@ import '../widgets/user_info_widgets/contact_info.dart';
 import '../widgets/user_info_widgets/main_section.dart';
 
 ///* userModel is a model that i will modify it
-class UserInfoScreen extends StatefulWidget {
-  const UserInfoScreen({super.key, required this.userModel});
-  final UserModel userModel;
-
-  @override
-  State<UserInfoScreen> createState() => _UserInfoScreenState();
-}
-
-class _UserInfoScreenState extends State<UserInfoScreen> {
-  bool isChangable = false;
+class UserInfoScreen extends StatelessWidget {
+  const UserInfoScreen({super.key, required this.userId});
+  final String userId;
 
   @override
   Widget build(BuildContext context) {
-
-    return Scaffold(
-      appBar: AppBar(
-        ///*(text)
-        centerTitle: false,
-        title: Text(
-          context.l10n.commandCenter,
-          style: context.semiB20.copyWith(color: AppColors.white),
-        ),
-        actions: [
-          IconButton(
-            onPressed: () {
-              Navigator.pushReplacementNamed(
-                context,
-                ScreensName.putUser,
-                arguments: widget.userModel,
-              );
-            },
-            style: ButtonStyle(
-              shape: WidgetStatePropertyAll(CircleBorder()),
-              backgroundColor: WidgetStatePropertyAll(AppColors.oliveOpacity30),
+    return BlocSelector<UserCubit, UserState, UserModel?>(
+      selector: (state) => state.users[userId],
+      builder: (context, userModel) {
+        if (userModel == null) {
+           return const Scaffold(
+            body: Center(
+              child: Text('User not found'),
             ),
-            icon: Icon(Icons.edit_outlined, color: AppColors.primary),
-          ),
-        ],
-        actionsPadding: EdgeInsets.only(left: 10, right: 10),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: CustomScrollView(
-          slivers: [
-            SliverToBoxAdapter(child: MainSection(user: widget.userModel)),
-            SliverGap(16),
-            if (widget.userModel.phone != null)
-              SliverToBoxAdapter(
-                child: ContactSection(
-                  phoneNumber: widget.userModel.phone!,
-                  name: widget.userModel.name,
-                ),
+          );
+        }
+          return Scaffold(
+            appBar: AppBar(
+              ///*(text)
+              centerTitle: false,
+              title: Text(
+                context.l10n.commandCenter,
+                style: context.semiB20.copyWith(color: AppColors.white),
               ),
-            SliverGap(16),
-            SliverToBoxAdapter(child: ActivePlan(user: widget.userModel)),
-            SliverGap(16),
-            if (widget.userModel.note != null &&
-                widget.userModel.note!.isNotEmpty)
-              SliverToBoxAdapter(
-                child: CustomContainerData(
-                  title: context.l10n.administrativeNotesSection,
-                  isSectionHeader: true,
-                  children: [
-                    CustomContainerData(
-                      title: context.l10n.notes,
-                      isSectionHeader: false,
-                      children: [
-                        Text(
-                          widget.userModel.note!,
-                          style: context.med14.withColor(AppColors.lightGray),
-                        ),
-                      ],
+              actions: [
+                if (userModel.endDate.expireDay > 3)
+                  EditUserInfoButton(userModel: userModel),
+              ],
+              actionsPadding: EdgeInsets.only(left: 10, right: 10),
+            ),
+            
+            body: Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: CustomScrollView(
+                slivers: [
+                  SliverToBoxAdapter(child: MainSection(user: userModel)),
+                  SliverGap(16),
+                  if (userModel.phone != null)
+                    SliverToBoxAdapter(
+                      child: ContactSection(
+                        phoneNumber: userModel.phone!,
+                        name: userModel.name,
+                      ),
                     ),
-                  ],
-                ),
+                  SliverGap(16),
+                  SliverToBoxAdapter(child: ActivePlan(user: userModel)),
+                  SliverGap(16),
+                  if (userModel.note != null && userModel.note!.isNotEmpty)
+                    SliverToBoxAdapter(
+                      child: CustomContainerData(
+                        title: context.l10n.administrativeNotesSection,
+                        isSectionHeader: true,
+                        children: [
+                          CustomContainerData(
+                            title: context.l10n.notes,
+                            isSectionHeader: false,
+                            children: [
+                              Text(
+                                userModel.note!,
+                                style: context.med14.withColor(
+                                  AppColors.lightGray,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  SliverGap(16),
+                  if (userModel.subscriptions != null &&
+                      userModel.subscriptions!.isNotEmpty)
+                    SliverToBoxAdapter(
+                      child: SubscriptionHistory(user: userModel),
+                    ),
+                ],
               ),
-            SliverGap(16),
-            if (widget.userModel.subscriptions != null &&
-                widget.userModel.subscriptions!.isNotEmpty)
-              SliverToBoxAdapter(
-                child: SubscriptionHistory(user: widget.userModel),
-              ),
-          ],
-        ),
+            ),
+          );
+        }
+    );
+  }
+}
+
+class EditUserInfoButton extends StatelessWidget {
+  const EditUserInfoButton({super.key, required this.userModel});
+
+  final UserModel userModel;
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      onPressed: () {
+        Navigator.pushReplacementNamed(
+          context,
+          ScreensName.putUser,
+          arguments: userModel,
+        );
+      },
+      style: ButtonStyle(
+        shape: WidgetStatePropertyAll(CircleBorder()),
+        backgroundColor: WidgetStatePropertyAll(AppColors.oliveOpacity30),
       ),
+      icon: Icon(Icons.edit_outlined, color: AppColors.primary),
     );
   }
 }

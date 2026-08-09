@@ -8,10 +8,10 @@
     "phoneNumberLabel": "رقم الهاتف",
     "save": "حفظ",
     "registerNewAthlete": "تسجيل لاعب جديد",
-    "remove": "إزالة",
+    "remove": "حذف العضو",
     "cancel": "إلغاء",
-    "removeUser": "إزالة المستخدم",
-    "removeUserConfirmation": "هل تريد إزالة {name}؟",
+    "removeUser": "حذف حساب المشترك",
+    "removeUserConfirmation": "هل تريد إزالة {name}؟ سيؤدي هذا إلي حذف  تاريخ اشتراكاتهم وبياناتهم بشكل دائم",
     "allMembers": "جميع الأعضاء",
     "searchByName": "البحث بالاسم",
     "searchHint": "مثل /'محم/'",
@@ -79,8 +79,8 @@
     "twelveMonthPlan": "12 شهرًا",
     "daysLeft": "يوم متبقي",
     "exportedSuccessfully": "تم تصدير بيانات العملاء بنجاح",
-    "importedSuccessfully":"تم استيراد بيانات العملاء بنجاح",
-    "importedFailed":"فشلت عملية استيراد العملاء ، يرجي المحاولة مرة اخري",
-    "importedCancel":"لم يتم اختيار الملف للاستيراد",
-    "exportedCancel":"لم يتم استكمال عملية التصدير"
+    "importedSuccessfully": "تم استيراد بيانات العملاء بنجاح",
+    "importedFailed": "فشلت عملية استيراد العملاء ، يرجي المحاولة مرة اخري",
+    "importedCancel": "لم يتم اختيار الملف للاستيراد",
+    "exportedCancel": "لم يتم استكمال عملية التصدير"
 }

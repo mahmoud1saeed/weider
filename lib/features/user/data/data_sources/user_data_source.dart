@@ -23,7 +23,7 @@ Future<void> storeUser({required UserModel newUser}) async {
       return;
     }
 
-    if (oldUser.updatedAt!.isBefore(newUser.updatedAt!)) {
+    if (!(oldUser.updatedAt!.isAfter(newUser.updatedAt!))) {
       await _box.put(newUser.id, newUser);
     }
   }

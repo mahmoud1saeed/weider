@@ -2,6 +2,13 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:weider/core/helpers/app_logger.dart';
 
+import '../features/user/data/models/user_model/user_model.dart';
+import '../features/user/presentation/controllers/user_cubit/user_cubit.dart';
+
+// Import the file that contains UserState / UserModel / ActionType.
+// Adjust this import to your project structure.
+// import 'package:weider/features/user/presentation/cubit/user_cubit.dart';
+
 class CubitObserver extends BlocObserver {
   // =========================================================
   // LIFECYCLE
@@ -41,8 +48,8 @@ class CubitObserver extends BlocObserver {
       action: LogAction.emit,
       tag: bloc.runtimeType.toString(),
       message:
-          'EVENT → ${event.runtimeType}'
-          '\nDATA : $event',
+          'EVENT: ${event.runtimeType}\n'
+          'DATA: $event',
     );
   }
 
@@ -58,17 +65,18 @@ class CubitObserver extends BlocObserver {
       action: LogAction.change,
       tag: bloc.runtimeType.toString(),
       message:
+          'TRANSITION\n'
           '${transition.currentState.runtimeType}'
           ' → '
-          '${transition.nextState.runtimeType}'
-          '\nEVENT : ${transition.event.runtimeType}',
+          '${transition.nextState.runtimeType}\n'
+          'EVENT: ${transition.event.runtimeType}',
     );
   }
 
   // =========================================================
   // STATE CHANGES
   // =========================================================
-///* change has a state class
+
   @override
   void onChange(BlocBase bloc, Change change) {
     super.onChange(bloc, change);
@@ -100,78 +108,350 @@ class CubitObserver extends BlocObserver {
   // =========================================================
 
   void _logStateDiff(String tag, dynamic oldState, dynamic newState) {
-    if (oldState is Equatable && newState is Equatable && oldState == newState) {
+    // -------------------------------------------------------
+    // USER STATE
+    // -------------------------------------------------------
+
+    if (oldState is UserState && newState is UserState) {
+      _diffUserState(tag, oldState, newState);
+
       return;
     }
 
-    final oldName = oldState.runtimeType.toString();
+    // -------------------------------------------------------
+    // GENERIC EQUATABLE STATE
+    // -------------------------------------------------------
 
-    final newName = newState.runtimeType.toString();
-
-    AppLogger.log(
-      action: LogAction.change,
-      tag: tag,
-      message: '$oldName → $newName',
-    );
-
-    // if(oldState is UserModel && newState is UserModel){
-    //         _diffWithToString<UserModel>(tag, oldState, newState);
-    // }
-    // else if(oldState is UserState && newState is UserState){
-    //         _diffWithToString<UserState>(tag, oldState, newState);
-    // }
-    // else if(oldState is RequestState && newState is RequestState){
-    //         _diffWithToString<RequestState>(tag, oldState, newState);
-    // }
-
-    // Optional detailed props diff
     if (oldState is Equatable && newState is Equatable) {
+      if (oldState == newState) {
+        return;
+      }
+
       _diffEquatable(tag, oldState, newState);
     }
   }
 
   // =========================================================
-  // EQUATABLE DIFF
+  // USER STATE DIFF
+  // =========================================================
+
+  void _diffUserState(String tag, UserState oldState, UserState newState) {
+    final buffer = StringBuffer();
+
+    // -------------------------------------------------------
+    // USERS
+    // -------------------------------------------------------
+
+    _diffUsers(buffer, oldState.users, newState.users);
+
+    // -------------------------------------------------------
+    // ACTIONS
+    // -------------------------------------------------------
+
+    _diffActions(buffer, oldState.actions, newState.actions);
+
+    // -------------------------------------------------------
+    // NO CHANGES
+    // -------------------------------------------------------
+
+    if (buffer.isEmpty) {
+      return;
+    }
+
+    AppLogger.log(
+      action: LogAction.debug,
+      tag: tag,
+      message:
+          'STATE CHANGED\n'
+          '${buffer.toString()}',
+    );
+  }
+
+  // =========================================================
+  // USERS DIFF
+  // =========================================================
+
+  void _diffUsers(
+    StringBuffer buffer,
+    Map<String, UserModel> oldUsers,
+    Map<String, UserModel> newUsers,
+  ) {
+    final oldIds = oldUsers.keys.toSet();
+    final newIds = newUsers.keys.toSet();
+
+    // -------------------------------------------------------
+    // ADDED USERS
+    // -------------------------------------------------------
+
+    for (final id in newIds.difference(oldIds)) {
+      final user = newUsers[id];
+
+      buffer
+        ..writeln('USER ADDED')
+        ..writeln('  ID: $id')
+        ..writeln('  VALUE: $user')
+        ..writeln();
+    }
+
+    // -------------------------------------------------------
+    // REMOVED USERS
+    // -------------------------------------------------------
+
+    for (final id in oldIds.difference(newIds)) {
+      final user = oldUsers[id];
+
+      buffer
+        ..writeln('USER REMOVED')
+        ..writeln('  ID: $id')
+        ..writeln('  VALUE: $user')
+        ..writeln();
+    }
+
+    // -------------------------------------------------------
+    // UPDATED USERS
+    // -------------------------------------------------------
+
+    for (final id in oldIds.intersection(newIds)) {
+      final oldUser = oldUsers[id];
+      final newUser = newUsers[id];
+
+      if (oldUser == null || newUser == null) {
+        continue;
+      }
+
+      if (oldUser == newUser) {
+        continue;
+      }
+
+      final userDiff = StringBuffer();
+
+      _diffUser(userDiff, oldUser, newUser);
+
+      if (userDiff.isEmpty) {
+        continue;
+      }
+
+      buffer
+        ..writeln('USER UPDATED')
+        ..writeln('  ID: $id')
+        ..write(userDiff)
+        ..writeln();
+    }
+  }
+
+  // =========================================================
+  // USER MODEL DIFF
+  // =========================================================
+
+  void _diffUser(StringBuffer buffer, UserModel oldUser, UserModel newUser) {
+    // -------------------------------------------------------
+    // NAME
+    // -------------------------------------------------------
+
+    if (oldUser.name != newUser.name) {
+      _writeChange(buffer, 'name', oldUser.name, newUser.name);
+    }
+
+    // -------------------------------------------------------
+    // INTERVAL
+    // -------------------------------------------------------
+
+    if (oldUser.intervalTime != newUser.intervalTime) {
+      _writeChange(
+        buffer,
+        'interval',
+        oldUser.intervalTime,
+        newUser.intervalTime,
+      );
+    }
+
+    // -------------------------------------------------------
+    // PRICE
+    // -------------------------------------------------------
+
+    if (oldUser.price != newUser.price) {
+      _writeChange(buffer, 'price', oldUser.price, newUser.price);
+    }
+
+    // -------------------------------------------------------
+    // PHONE
+    // -------------------------------------------------------
+
+    if (oldUser.phone != newUser.phone) {
+      _writeChange(buffer, 'phone', oldUser.phone, newUser.phone);
+    }
+
+    // -------------------------------------------------------
+    // START DATE
+    // -------------------------------------------------------
+
+    if (oldUser.startDate != newUser.startDate) {
+      _writeChange(buffer, 'startDate', oldUser.startDate, newUser.startDate);
+    }
+
+    // -------------------------------------------------------
+    // END DATE
+    // -------------------------------------------------------
+
+    if (oldUser.endDate != newUser.endDate) {
+      _writeChange(buffer, 'endDate', oldUser.endDate, newUser.endDate);
+    }
+
+    // -------------------------------------------------------
+    // NOTE
+    // -------------------------------------------------------
+
+    if (oldUser.note != newUser.note) {
+      _writeChange(buffer, 'note', oldUser.note, newUser.note);
+    }
+
+    // -------------------------------------------------------
+    // IMAGE
+    // -------------------------------------------------------
+
+    if (oldUser.imagePath != newUser.imagePath) {
+      _writeChange(buffer, 'imagePath', oldUser.imagePath, newUser.imagePath);
+    }
+
+    // -------------------------------------------------------
+    // UPDATED AT
+    // -------------------------------------------------------
+
+    if (oldUser.updatedAt != newUser.updatedAt) {
+      _writeChange(buffer, 'updatedAt', oldUser.updatedAt, newUser.updatedAt);
+    }
+  }
+
+  // =========================================================
+  // ACTIONS DIFF
+  // =========================================================
+
+  void _diffActions(
+    StringBuffer buffer,
+    Map<ActionType, RequestState> oldActions,
+    Map<ActionType, RequestState> newActions,
+  ) {
+    final keys = {...oldActions.keys, ...newActions.keys};
+
+    for (final type in keys) {
+      final oldAction = oldActions[type];
+      final newAction = newActions[type];
+
+      if (oldAction == newAction) {
+        continue;
+      }
+
+      buffer
+        ..writeln('ACTION UPDATED')
+        ..writeln('  TYPE: ${type.name}');
+
+      // -----------------------------------------------------
+      // STATUS
+      // -----------------------------------------------------
+
+      final oldStatus = oldAction?.status.name ?? 'none';
+
+      final newStatus = newAction?.status.name ?? 'none';
+
+      if (oldStatus != newStatus) {
+        _writeChange(buffer, 'status', oldStatus, newStatus, indent: '  ');
+      }
+
+      // -----------------------------------------------------
+      // ERROR
+      // -----------------------------------------------------
+
+      if (oldAction?.error != newAction?.error) {
+        _writeChange(
+          buffer,
+          'error',
+          oldAction?.error,
+          newAction?.error,
+          indent: '  ',
+        );
+      }
+
+      buffer.writeln();
+    }
+  }
+
+  // =========================================================
+  // GENERIC EQUATABLE DIFF
   // =========================================================
 
   void _diffEquatable(String tag, Equatable oldState, Equatable newState) {
     final oldProps = oldState.props;
     final newProps = newState.props;
 
-    final max = oldProps.length > newProps.length
+    final maxLength = oldProps.length > newProps.length
         ? oldProps.length
         : newProps.length;
 
-    for (int i = 0; i < max; i++) {
-      final oldVal = i < oldProps.length ? oldProps[i] : null;
+    final buffer = StringBuffer();
 
-      final newVal = i < newProps.length ? newProps[i] : null;
+    for (var i = 0; i < maxLength; i++) {
+      final oldValue = i < oldProps.length ? oldProps[i] : null;
 
-      if (oldVal != newVal) {
-        AppLogger.log(
-          action: LogAction.debug,
-          tag: tag,
-          message:
-              'prop[$i]'
-              '\nOLD : $oldVal'
-              '\nNEW : $newVal',
-        );
+      final newValue = i < newProps.length ? newProps[i] : null;
+
+      if (oldValue == newValue) {
+        continue;
       }
-    }
-  }
-  // void _diffWithToString<T>(String tag, T oldState, T newState) {
-  //   final oldVal = oldState.toString();
-  //   final newVal = newState.toString();
 
-  //   if (oldVal != newVal) {
-  //     AppLogger.log(
-  //       action: LogAction.debug,
-  //       tag: tag,
-  //       message:
-  //           '\nOLD : \n$oldVal'
-  //           '\nNEW : \n$newVal',
-  //     );
-  //   }
-  // }
-  
+      buffer
+        ..writeln('PROPERTY UPDATED')
+        ..writeln('  INDEX: $i')
+        ..writeln('  OLD: $oldValue')
+        ..writeln('  NEW: $newValue')
+        ..writeln();
+    }
+
+    if (buffer.isEmpty) {
+      return;
+    }
+
+    AppLogger.log(
+      action: LogAction.debug,
+      tag: tag,
+      message:
+          'STATE CHANGED\n'
+          '$buffer',
+    );
+  }
+
+  // =========================================================
+  // VALUE CHANGE
+  // =========================================================
+
+  void _writeChange(
+    StringBuffer buffer,
+    String field,
+    dynamic oldValue,
+    dynamic newValue, {
+    String indent = '  ',
+  }) {
+    buffer.writeln(
+      '$indent$field: '
+      '${_formatValue(oldValue)}'
+      ' → '
+      '${_formatValue(newValue)}',
+    );
+  }
+
+  // =========================================================
+  // VALUE FORMAT
+  // =========================================================
+
+  String _formatValue(dynamic value) {
+    if (value == null) {
+      return 'null';
+    }
+
+    // Enums
+    if (value is Enum) {
+      return value.name;
+    }
+
+    return value.toString();
+  }
 }
