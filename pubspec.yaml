@@ -93,17 +93,6 @@ flutter:
   # "family" key with the font family name, and a "fonts" key with a
   # list giving the asset and other descriptors for the font. For
   # example:
-  fonts:
-    - family: Cairo
-      fonts:
-        - asset: assets/fonts/Cairo-ExtraLight.ttf
-        - asset: assets/fonts/Cairo-Light.ttf
-        - asset: assets/fonts/Cairo-Regular.ttf
-        - asset: assets/fonts/Cairo-Medium.ttf
-        - asset: assets/fonts/Cairo-SemiBold.ttf
-        - asset: assets/fonts/Cairo-Bold.ttf
-        - asset: assets/fonts/Cairo-ExtraBold.ttf
-        - asset: assets/fonts/Cairo-Black.ttf
   #         style: italic
   #   - family: Trajan Pro
   #     fonts:
