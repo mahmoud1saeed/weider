@@ -607,6 +607,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Extracting backup...\nPlease wait'**
   String get extractBackup;
+
+  /// No description provided for @noMembersYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No members yet'**
+  String get noMembersYet;
+
+  /// No description provided for @noMembersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap + to register your first athlete.'**
+  String get noMembersHint;
+
+  /// No description provided for @noMatchingMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching members'**
+  String get noMatchingMembers;
+
+  /// No description provided for @clearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get clearFilters;
 }
 
 class _AppLocalizationsDelegate

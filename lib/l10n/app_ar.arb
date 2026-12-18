@@ -84,5 +84,9 @@
     "importedCancel": "لم يتم اختيار الملف للاستيراد",
     "exportedCancel": "لم يتم استكمال عملية التصدير",
     "importing": "تصدير",
-    "extractBackup": "استخراج الملفات...\nلحظات من فضلك"
+    "extractBackup": "استخراج الملفات...\nلحظات من فضلك",
+    "noMembersYet": "لا يوجد أعضاء بعد",
+    "noMembersHint": "اضغط على + لتسجيل أول متدرب.",
+    "noMatchingMembers": "لا يوجد أعضاء مطابقون",
+    "clearFilters": "مسح الفلاتر"
 }

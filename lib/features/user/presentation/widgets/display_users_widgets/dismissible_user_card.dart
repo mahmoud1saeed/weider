@@ -4,6 +4,7 @@ import 'package:weider/core/extension/localization_on_string.dart';
 import 'package:weider/core/extension/text_style_on_context.dart';
 import 'package:weider/core/extension/with_color_on_text_style.dart';
 import 'package:weider/core/theme/app_colors.dart';
+import 'package:weider/core/theme/app_layout.dart';
 import 'package:weider/features/user/data/models/user_model/user_model.dart';
 import 'package:weider/features/user/presentation/controllers/user_cubit/user_cubit.dart';
 import 'package:weider/features/user/presentation/widgets/display_users_widgets/UserCard/user_card.dart';
@@ -13,25 +14,25 @@ class DismissibleUserCard extends StatelessWidget {
     super.key,
     required this.users,
     required this.index,
+    this.margin = const EdgeInsets.only(bottom: AppLayout.lg),
   });
   final List<UserModel> users;
   final int index;
+  final EdgeInsetsGeometry margin;
   @override
   Widget build(BuildContext context) {
     return Dismissible(
       key: ValueKey(users[index].id),
-      dismissThresholds: {DismissDirection.endToStart: 0.3},
-      onUpdate: (details) {
-        if (details.progress == .33) {}
-      },
+      dismissThresholds: const {DismissDirection.endToStart: 0.3},
       background: Container(
-        margin: EdgeInsets.only(bottom: 16),
+        margin: margin,
+        padding: const EdgeInsetsDirectional.only(end: AppLayout.lg),
         decoration: BoxDecoration(
-          color: Colors.red,
-          borderRadius: BorderRadius.circular(16),
+          color: AppColors.errorDark,
+          borderRadius: BorderRadius.circular(AppLayout.radiusLg),
         ),
-        alignment: Alignment(.8, 0),
-        child: Icon(Icons.delete),
+        alignment: AlignmentDirectional.centerEnd,
+        child: const Icon(Icons.delete_outline, color: AppColors.white),
       ),
       direction: DismissDirection.endToStart,
 
@@ -76,7 +77,6 @@ class DismissibleUserCard extends StatelessWidget {
 
                   shadowColor: WidgetStatePropertyAll(AppColors.errorLight),
                   elevation: WidgetStatePropertyAll(2),
-                  
                 ),
                 onPressed: () {
                   Navigator.pop(context, true);
@@ -106,7 +106,7 @@ class DismissibleUserCard extends StatelessWidget {
       },
       behavior: HitTestBehavior.opaque,
 
-      child: UserCard(userModel: users[index]),
+      child: UserCard(userModel: users[index], margin: margin),
     );
   }
 }

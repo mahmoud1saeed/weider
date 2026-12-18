@@ -174,3 +174,10 @@
    - Move `local_notification_adapter.dart`, `phone_call_service.dart`, and `whatsapp_chat_service.dart` implementations to `data/` or `core/services/`, keeping pure interfaces in `domain/`.
    - Move notification strings out of `StoreUserUseCase` into presentation/l10n or an injected formatter.
    - Migrate `lib/core/routes.dart` + `lib/main.dart` to `go_router` (when ready for routing refactor) and use `PositionedDirectional` / directional padding consistently for RTL.
+
+
+### Phase 5A: UI/UX & Responsiveness (Small → Medium)
+- [x] **9. Layout & Visual Polish:**
+  - Created `lib/core/theme/app_layout.dart` with standard spacing, radii, and `600dp` breakpoint helpers (`isCompact` / `isExpanded` / `isWidthExpanded`).
+  - Upgraded `HomeScreen`, `SummarySection`, `AttentionRequiredSection`, `SearchBar`, `CustomTextInputField`, `DayRemaingingContainer`, `PhoneWithContacts`, `UserCard`, `DismissibleUserCard`, `UserCardList`, `DataListView`, and `HomeScreenBody` for overflow resistance (`FittedBox.scaleDown`, `Flexible`, `TextOverflow.ellipsis`), RTL-safe directional geometry, clear (`X`) search button, status filter chips (`All` / `Active` / `Inactive`), localized empty state (`lib/l10n/*.arb`), and a 2-column member grid at `>= 600dp`.
+  - Upgraded `PutUserScreen`, `DetailsList`, `IntervalSelection`, and `RenewMembershipDialog` with `SafeArea`, `MediaQuery.viewInsetsOf` keyboard padding, `600dp` max width constraint, and `TextInputAction.next` keyboard flow.

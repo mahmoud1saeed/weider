@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:weider/core/extension/locale_on_context.dart';
 import 'package:weider/core/extension/localization_on_string.dart';
+import 'package:weider/core/theme/app_layout.dart';
 import 'package:weider/core/utils/custom_snack_bar.dart';
 import 'package:weider/features/user/presentation/widgets/add_new_member_button.dart';
 import 'package:weider/features/user/presentation/widgets/switch_language_button.dart';
 
-import '../../../../core/constants/language_enum.dart';
 import '../../../../core/dependency_injection/di.dart';
 import '../../../../core/extension/text_style_on_context.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -29,64 +28,28 @@ class HomeScreen extends StatelessWidget {
       ],
       child: Scaffold(
         appBar: AppBar(
-          leadingWidth: 126,
-
-          leading: Padding(
-            padding: EdgeInsets.only(
-              left: context.langCode == AppLanguage.ar ? 16 : 0,
-              right: context.langCode == AppLanguage.en ? 16 : 0,
-            ),
+          leadingWidth: 112,
+          leading: const Padding(
+            padding: EdgeInsetsDirectional.only(start: AppLayout.sm),
             child: Row(
               mainAxisSize: MainAxisSize.min,
-
-              children: [
-                // IconButton(
-                //   onPressed: () {
-                //     Navigator.pushNamed(context, ScreensName.meInfo);
-                //   },
-                //   icon: Icon(Icons.info_outline),
-                // ),
-                ExportIconButton(),
-                ImportIconButton(),
-              ],
+              children: [ExportIconButton(), ImportIconButton()],
             ),
           ),
           titleSpacing: 0,
-
-          ///*(text)
-          title:
-              // IconButton(
-              //   onPressed: () async {
-              //     // await AppUserAuthDataSource.signInWithGoogle();
-              //   },
-              //   icon: Icon(Icons.login),
-              // ),
-              Text(
-                context.l10n.commandCenter,
-                style: context.semiB18.copyWith(color: AppColors.white),
-              ),
-          actionsPadding: EdgeInsets.only(left: 10),
-          actions: [
+          title: Text(
+            context.l10n.commandCenter,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: context.semiB18.copyWith(color: AppColors.white),
+          ),
+          actionsPadding: const EdgeInsetsDirectional.only(end: AppLayout.sm),
+          actions: const [
             Padding(
-              padding: EdgeInsets.only(
-                left: context.langCode == AppLanguage.ar ? 16 : 0,
-                right: context.langCode == AppLanguage.en ? 16 : 0,
-              ),
+              padding: EdgeInsetsDirectional.only(end: AppLayout.sm),
               child: SwitchLanguageButton(),
             ),
-
-            // Image.asset(
-            //   "assets/images/wing.png",
-            //   width: 40,
-            //   height: 40,
-            //   cacheHeight: 40,
-            //   cacheWidth: 40,
-            // ),
           ],
-
-          // shape: RoundedRectangleBorder(
-          //   borderRadius: BorderRadiusGeometry.circular(16),
-          // ),
         ),
         body: RefreshIndicator(
           onRefresh: () async {
@@ -113,11 +76,11 @@ class HomeScreen extends StatelessWidget {
                 },
               ),
             ],
-            child: HomeScreenBody(),
+            child: const HomeScreenBody(),
           ),
         ),
 
-        floatingActionButton: AddNewMemberButton(),
+        floatingActionButton: const AddNewMemberButton(),
       ),
     );
   }

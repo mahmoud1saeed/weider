@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:weider/core/constants/intervals/intervals.dart';
 import 'package:weider/core/dependency_injection/di.dart';
+import 'package:weider/core/theme/app_layout.dart';
 import 'package:weider/core/extension/localization_on_string.dart';
 import 'package:weider/core/extension/text_style_on_context.dart';
 import 'package:weider/features/user/data/models/user_model/user_model.dart';
@@ -52,9 +53,13 @@ class _PutUserScreenState extends State<PutUserScreen> {
               centerTitle: false,
               title: Text(
                 context.l10n.registerNewAthlete,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: context.semiB20.copyWith(color: AppColors.white),
               ),
-              actionsPadding: EdgeInsets.only(left: 10, right: 10),
+              actionsPadding: const EdgeInsetsDirectional.symmetric(
+                horizontal: AppLayout.md,
+              ),
               actions: [
                 BlocListener<UserImageCubit, String?>(
                   listener: (context, state) {
@@ -63,16 +68,17 @@ class _PutUserScreenState extends State<PutUserScreen> {
                   },
                   child: ElevatedButton(
                     style: ButtonStyle(
-                      foregroundColor: WidgetStatePropertyAll(
+                      foregroundColor: const WidgetStatePropertyAll(
                         AppColors.primaryDark,
                       ),
                       shape: WidgetStatePropertyAll(
                         RoundedRectangleBorder(
-                          borderRadius: BorderRadiusGeometry.circular(16),
+                          borderRadius: BorderRadius.circular(
+                            AppLayout.radiusLg,
+                          ),
                         ),
                       ),
                     ),
-
                     onPressed: () async {
                       saveUser(context);
                     },
@@ -84,9 +90,24 @@ class _PutUserScreenState extends State<PutUserScreen> {
               elevation: .25,
               scrolledUnderElevation: 0,
             ),
-            body: UserBodyInputs(
-              userModel: widget.userModel,
-              formState: formState,
+            body: SafeArea(
+              child: Padding(
+                padding: EdgeInsets.only(
+                  bottom: MediaQuery.viewInsetsOf(context).bottom,
+                ),
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: AppLayout.maxContentWidth,
+                    ),
+                    child: UserBodyInputs(
+                      userModel: widget.userModel,
+                      formState: formState,
+                    ),
+                  ),
+                ),
+              ),
             ),
           );
         },

@@ -275,4 +275,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get extractBackup => 'Extracting backup...\nPlease wait';
+
+  @override
+  String get noMembersYet => 'No members yet';
+
+  @override
+  String get noMembersHint => 'Tap + to register your first athlete.';
+
+  @override
+  String get noMatchingMembers => 'No matching members';
+
+  @override
+  String get clearFilters => 'Clear filters';
 }

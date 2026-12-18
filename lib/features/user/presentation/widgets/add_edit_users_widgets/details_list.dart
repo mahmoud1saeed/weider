@@ -9,6 +9,7 @@ import 'package:weider/core/extension/localization_on_string.dart';
 import 'package:weider/core/extension/text_style_on_context.dart';
 import 'package:weider/core/extension/with_color_on_text_style.dart';
 import 'package:weider/core/theme/app_colors.dart';
+import 'package:weider/core/theme/app_layout.dart';
 import 'package:weider/features/user/data/models/user_form_dto.dart';
 import 'package:weider/features/user/data/models/user_model/user_model.dart';
 import 'package:weider/features/user/presentation/controllers/user_form_cubit/user_form_cubit.dart';
@@ -137,33 +138,39 @@ class _DetailsListState extends State<DetailsList> {
         ),
       ],
       child: Container(
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(12)),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(AppLayout.radiusMd),
+        ),
         child: Form(
           key: widget.formState,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 24,
+            spacing: AppLayout.xl,
             children: [
               Container(
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppLayout.radiusMd),
                   color: AppColors.surfaceVariant,
                 ),
-                padding: const EdgeInsets.all(24),
+                padding: const EdgeInsetsDirectional.all(AppLayout.xl),
                 child: Column(
-                  spacing: 24,
+                  spacing: AppLayout.xl,
                   children: [
                     Row(
-                      spacing: 12,
+                      spacing: AppLayout.md,
                       children: [
                         Container(
                           width: 4,
                           height: 25,
                           color: AppColors.primary,
                         ),
-                        Text(
-                          context.l10n.personalDetails,
-                          style: context.semiB20.withColor(AppColors.white),
+                        Expanded(
+                          child: Text(
+                            context.l10n.personalDetails,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: context.semiB20.withColor(AppColors.white),
+                          ),
                         ),
                       ],
                     ),
@@ -173,6 +180,9 @@ class _DetailsListState extends State<DetailsList> {
                       controller: _nameController,
                       label: context.l10n.fullName,
                       hint: 'John Doe',
+                      textInputAction: TextInputAction.next,
+                      onFieldSubmitted: (_) =>
+                          FocusScope.of(context).nextFocus(),
                       isModify: widget.userModel == null,
                       validator: (input) {
                         if (input == null || input.isEmpty) {
@@ -193,6 +203,9 @@ class _DetailsListState extends State<DetailsList> {
                     CustomTextInputField(
                       controller: _phoneController,
                       keyboardType: TextInputType.phone,
+                      textInputAction: TextInputAction.next,
+                      onFieldSubmitted: (_) =>
+                          FocusScope.of(context).nextFocus(),
                       label: context.l10n.phoneNumberInput,
                       hint: '+20 155 248 3586',
                       isModify: widget.userModel == null,
@@ -221,24 +234,28 @@ class _DetailsListState extends State<DetailsList> {
 
               Container(
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppLayout.radiusMd),
                   color: AppColors.surfaceVariant,
                 ),
-                padding: const EdgeInsets.all(24),
+                padding: const EdgeInsetsDirectional.all(AppLayout.xl),
                 child: Column(
-                  spacing: 24,
+                  spacing: AppLayout.xl,
                   children: [
                     Row(
-                      spacing: 12,
+                      spacing: AppLayout.md,
                       children: [
                         Container(
                           width: 4,
                           height: 25,
                           color: AppColors.primary,
                         ),
-                        Text(
-                          context.l10n.subscriptionPlan,
-                          style: context.semiB20.withColor(AppColors.white),
+                        Expanded(
+                          child: Text(
+                            context.l10n.subscriptionPlan,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: context.semiB20.withColor(AppColors.white),
+                          ),
                         ),
                       ],
                     ),
@@ -249,6 +266,7 @@ class _DetailsListState extends State<DetailsList> {
                     CustomTextInputField(
                       controller: _startDateController,
                       isDate: true,
+                      textInputAction: TextInputAction.next,
                       isModify: widget.userModel == null,
                       onTap: () async {
                         final date = await _showDatePicker();
@@ -272,6 +290,14 @@ class _DetailsListState extends State<DetailsList> {
                     CustomTextInputField(
                       controller: _priceController,
                       keyboardType: TextInputType.number,
+                      textInputAction: addNote
+                          ? TextInputAction.done
+                          : TextInputAction.next,
+                      onFieldSubmitted: (_) {
+                        if (!addNote) {
+                          FocusScope.of(context).nextFocus();
+                        }
+                      },
                       label: context.l10n.price,
                       hint: '200 EGP',
                       isModify: widget.userModel == null,
@@ -301,24 +327,28 @@ class _DetailsListState extends State<DetailsList> {
 
               Container(
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppLayout.radiusMd),
                   color: AppColors.surfaceVariant,
                 ),
-                padding: const EdgeInsets.all(24),
+                padding: const EdgeInsetsDirectional.all(AppLayout.xl),
                 child: Column(
-                  spacing: 16,
+                  spacing: AppLayout.lg,
                   children: [
                     Row(
-                      spacing: 12,
+                      spacing: AppLayout.md,
                       children: [
                         Container(
                           width: 4,
                           height: 25,
                           color: AppColors.primary,
                         ),
-                        Text(
-                          context.l10n.administrativeNotes,
-                          style: context.semiB20.withColor(AppColors.white),
+                        Expanded(
+                          child: Text(
+                            context.l10n.administrativeNotes,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: context.semiB20.withColor(AppColors.white),
+                          ),
                         ),
                       ],
                     ),
@@ -326,6 +356,7 @@ class _DetailsListState extends State<DetailsList> {
                     if (!addNote)
                       CustomTextInputField(
                         controller: _notesController,
+                        textInputAction: TextInputAction.done,
                         label: context.l10n.internalRemarks,
                         hint: '''
 Injuries, goals, or specific dietary

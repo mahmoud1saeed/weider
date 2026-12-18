@@ -6,6 +6,7 @@ import 'package:weider/core/extension/localization_on_string.dart';
 import 'package:weider/core/extension/text_style_on_context.dart';
 import 'package:weider/core/extension/with_color_on_text_style.dart';
 import 'package:weider/core/theme/app_colors.dart';
+import 'package:weider/core/theme/app_layout.dart';
 import 'package:weider/core/utils/custom_snack_bar.dart';
 import 'package:weider/features/user/presentation/controllers/user_cubit/user_cubit.dart';
 import 'package:weider/features/user/presentation/widgets/user_cubit_listener.dart';
@@ -29,6 +30,7 @@ class _DisplayUsersBodyState extends State<HomeScreenBody> with RouteAware {
   // int _total;
   // int _filteredNumber;
   bool _isImportDialogOpen = false;
+  MemberFilter _statusFilter = MemberFilter.all;
   late TextEditingController _searchController;
   @override
   void didChangeDependencies() {
@@ -157,7 +159,22 @@ class _DisplayUsersBodyState extends State<HomeScreenBody> with RouteAware {
                 },
               ),
 
-              _SearchAndMemberList(searchController: _searchController),
+              _SearchAndMemberList(
+                searchController: _searchController,
+                statusFilter: _statusFilter,
+                onFilterChanged: (filter) {
+                  setState(() {
+                    _statusFilter = filter;
+                  });
+                },
+                onClearFilters: () {
+                  _searchController.clear();
+                  setState(() {
+                    _statusFilter = MemberFilter.all;
+                  });
+                  context.read<UserCubit>().filterUsers(userName: '');
+                },
+              ),
             ],
           ),
         ),
@@ -175,9 +192,17 @@ class _DisplayUsersBodyState extends State<HomeScreenBody> with RouteAware {
 }
 
 class _SearchAndMemberList extends StatelessWidget {
-  const _SearchAndMemberList({required this.searchController});
+  const _SearchAndMemberList({
+    required this.searchController,
+    required this.statusFilter,
+    required this.onFilterChanged,
+    required this.onClearFilters,
+  });
 
   final TextEditingController searchController;
+  final MemberFilter statusFilter;
+  final ValueChanged<MemberFilter> onFilterChanged;
+  final VoidCallback onClearFilters;
 
   @override
   Widget build(BuildContext context) {
@@ -186,15 +211,87 @@ class _SearchAndMemberList extends StatelessWidget {
         SliverToBoxAdapter(
           child: Text(
             context.l10n.allMembers,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: context.semiB20.withColor(AppColors.white),
           ),
         ),
-        const SliverGap(8),
+        const SliverGap(AppLayout.sm),
         SliverToBoxAdapter(child: sb.SearchBar(controller: searchController)),
-        const SliverGap(16),
-        const DataListView(),
-        const SliverGap(24),
+        const SliverGap(AppLayout.md),
+        SliverToBoxAdapter(
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              spacing: AppLayout.sm,
+              children: [
+                _StatusFilterChip(
+                  label: context.l10n.all,
+                  selected: statusFilter == MemberFilter.all,
+                  onSelected: () => onFilterChanged(MemberFilter.all),
+                ),
+                _StatusFilterChip(
+                  label: context.l10n.activeStatus,
+                  selected: statusFilter == MemberFilter.active,
+                  onSelected: () => onFilterChanged(MemberFilter.active),
+                ),
+                _StatusFilterChip(
+                  label: context.l10n.inactiveStatus,
+                  selected: statusFilter == MemberFilter.inactive,
+                  onSelected: () => onFilterChanged(MemberFilter.inactive),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SliverGap(AppLayout.lg),
+        ValueListenableBuilder<TextEditingValue>(
+          valueListenable: searchController,
+          builder: (context, searchValue, _) {
+            return DataListView(
+              statusFilter: statusFilter,
+              hasSearchQuery: searchValue.text.trim().isNotEmpty,
+              onClearFilters: onClearFilters,
+            );
+          },
+        ),
+        const SliverGap(AppLayout.xl),
       ],
+    );
+  }
+}
+
+class _StatusFilterChip extends StatelessWidget {
+  const _StatusFilterChip({
+    required this.label,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    return FilterChip(
+      label: Text(
+        label,
+        style: context.med14.withColor(
+          selected ? AppColors.primaryDark : AppColors.lightGray,
+        ),
+      ),
+      selected: selected,
+      showCheckmark: false,
+      backgroundColor: AppColors.surfaceVariant,
+      selectedColor: AppColors.primary,
+      side: BorderSide(
+        color: selected ? AppColors.primary : AppColors.neutralBorder,
+      ),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppLayout.radiusPill),
+      ),
+      onSelected: (_) => onSelected(),
     );
   }
 }

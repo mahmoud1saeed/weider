@@ -275,4 +275,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get extractBackup => 'استخراج الملفات...\nلحظات من فضلك';
+
+  @override
+  String get noMembersYet => 'لا يوجد أعضاء بعد';
+
+  @override
+  String get noMembersHint => 'اضغط على + لتسجيل أول متدرب.';
+
+  @override
+  String get noMatchingMembers => 'لا يوجد أعضاء مطابقون';
+
+  @override
+  String get clearFilters => 'مسح الفلاتر';
 }

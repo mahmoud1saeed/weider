@@ -84,6 +84,10 @@
     "importedCancel":"No File Selected to import from",
     "exportedCancel":"Export file operation was cancelled",
     "importing":"Importing...",
-    "extractBackup":"Extracting backup...\nPlease wait"
+    "extractBackup":"Extracting backup...\nPlease wait",
+    "noMembersYet": "No members yet",
+    "noMembersHint": "Tap + to register your first athlete.",
+    "noMatchingMembers": "No matching members",
+    "clearFilters": "Clear filters"
 
 }
