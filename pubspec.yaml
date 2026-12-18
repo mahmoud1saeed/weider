@@ -30,7 +30,6 @@ environment:
 dependencies:
   archive: ^4.0.7
   cupertino_icons: ^1.0.8
-  dio: ^5.9.2
   dotted_border: ^3.1.0
   equatable: ^2.0.8
   file_picker: ^10.3.3
@@ -53,15 +52,10 @@ dependencies:
   timezone: ^0.10.1
   uuid: ^4.5.1
   url_launcher: ^6.3.2
-  flutter_dotenv: ^6.0.1
   json_annotation: 4.9.0
-  firebase_core: ^4.11.0
-  cloud_firestore: ^6.7.1
   path: ^1.9.1
   csv: ^8.0.0
   share_handler: ^0.0.25
-  google_sign_in: ^7.2.0
-  firebase_auth: ^6.5.7
 
 
 dev_dependencies:
@@ -89,8 +83,6 @@ flutter:
     - assets/images/
     - assets/images/svgs/
     - assets/images/png/
-
-    - .env
   #   - images/a_dot_ham.jpeg
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

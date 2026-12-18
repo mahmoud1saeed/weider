@@ -1,8 +1,5 @@
 import 'dart:io';
 
-import 'package:dio/dio.dart';
-import 'package:firebase_core/firebase_core.dart';
-import 'package:google_sign_in/google_sign_in.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
 import 'apis_helper/errors/app_error_model.dart';
@@ -28,19 +25,6 @@ class AppException implements Exception {
   }
 }
 
-class CloudinaryException implements Exception {
-  final String message;
-  final int? statusCode;
-
-  CloudinaryException(this.message, this.statusCode);
-}
-class FirestoreException implements Exception {
-  final String message;
-  final String code;
-
-  FirestoreException(this.message, this.code);
-}
-
 class CsvStructureException implements Exception {
   final String message;
 
@@ -64,17 +48,12 @@ extension ErrorExtension on Object {
     final error = switch (this) {
       HiveError hive => AppErrorModel.fromHiveError(hive),
       TypeError type => AppErrorModel.fromTypeError(type),
-
-      DioException d => AppErrorModel.fromDioException(d),
-      FirebaseException fb => AppErrorModel.fromFirebaseException(fb),
       CsvStructureException csvSt => AppErrorModel.fromCSVStructureException(
         csvSt,
       ),
       FieldException fi => AppErrorModel.fromFieldException(fi),
       FormatException f => AppErrorModel.fromFormatException(f),
       FileSystemException fs => AppErrorModel.fromfileSystemException(fs),
-      GoogleSignInException goo => AppErrorModel.fromGoogleSignInException(goo),
-      CloudinaryException cl => AppErrorModel.fromCloudinaryException(cl),
       _ => AppErrorModel(
         code: AppErrorCode.unknown,
         source: ErrorSource.unknown,

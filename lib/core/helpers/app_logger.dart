@@ -1,7 +1,5 @@
-import 'dart:convert';
 import 'dart:developer' as developer;
 
-import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
 enum LogAction {
@@ -88,57 +86,6 @@ class AppLogger {
     }
   }
 
-  static void request(RequestOptions o) {
-    final id = DateTime.now().millisecondsSinceEpoch;
-
-    o.extra['requestId'] = id;
-    o.extra['startTime'] = DateTime.now();
-
-    log(
-      action: LogAction.request,
-      tag: _green('API'),
-      message:
-          '${_red(o.method)} ${o.path}'
-          '\nparameters: ${_json(o.queryParameters)}'
-          '\ndata: ${_json(o.data)}',
-    );
-  }
-
-  static void response(Response r) {
-    final start = r.requestOptions.extra['startTime'] as DateTime?;
-
-    final ms = start != null
-        ? DateTime.now().difference(start).inMilliseconds
-        : 0;
-
-    log(
-      action: LogAction.response,
-      tag: _green('API'),
-      message:
-          '[${r.statusCode}] ${_red(r.requestOptions.method)} ${r.requestOptions.path} (${ms}ms)'
-          '\ndata: ${_json(r.data)}',
-    );
-  }
-
-  static void error(DioException e) {
-    final start = e.requestOptions.extra['startTime'] as DateTime?;
-
-    final ms = start != null
-        ? DateTime.now().difference(start).inMilliseconds
-        : 0;
-
-    log(
-      action: LogAction.error,
-      tag: _green('API'),
-      message:
-          '[${e.response?.statusCode ?? 0}] '
-          '${_red(e.requestOptions.method)} ${e.requestOptions.path} (${ms}ms)'
-          '\nTYPE: ${e.type}'
-          '\nMSG : ${e.message}'
-          '\nRES : ${_json(e.response?.data)}',
-    );
-  }
-
   /// ============================
   /// EXCEPTION
   /// ============================
@@ -161,10 +108,6 @@ class AppLogger {
   /// ============================
   /// HELPERS
   /// ============================
-  static String _red(String text) => '\x1B[31m$text\x1B[0m';
-  static String _green(String text) => '\x1B[32m$text\x1B[0m';
-  // static String _blue(String text) => '\x1B[34m$text\x1B[0m';
-  // static String _reset(String text) => '\x1B[0m$text';
   static String _icon(LogAction action) {
     switch (action) {
       case LogAction.create:
@@ -332,81 +275,4 @@ class AppLogger {
         return '95'; // Bright purple
     }
   }
-
-  static String _json(dynamic data) {
-    try {
-      if (data == null) return '{}';
-      if (data is FormData) {
-        final map = <String, dynamic>{};
-
-        // Regular fields
-        for (final entry in data.fields) {
-          map[entry.key] = entry.value;
-        }
-
-        // Files
-        for (final entry in data.files) {
-          final file = entry.value;
-          map[entry.key] = {
-            'filename': file.filename ?? 'unknown',
-            'length': file.length,
-            'contentType': file.contentType?.mimeType,
-          };
-        }
-
-        return const JsonEncoder.withIndent('  ').convert(map);
-      }
-      dynamic process(dynamic value) {
-        // Handle Map
-        if (value is Map) {
-          final map = Map<String, dynamic>.from(value);
-
-          // Limit ONLY content list
-          if (map['content'] is List) {
-            final list = map['content'] as List;
-
-            // take first 3 FULL objects (no modification inside)
-            map['content'] = list.take(3).map((e) => _clone(e)).toList();
-          }
-
-          return map.map((key, val) {
-            return MapEntry(key, process(val));
-          });
-        }
-
-        // Handle List (normal case)
-        if (value is List) {
-          return value.map((e) => process(e)).toList();
-        }
-
-        return value;
-      }
-
-      final processed = process(data);
-
-      return const JsonEncoder.withIndent('  ').convert(processed);
-    } catch (_) {
-      return data.toString();
-    }
-  }
-
-  static dynamic _clone(dynamic value) {
-    if (value is Map) {
-      return Map<String, dynamic>.from(value);
-    }
-    if (value is List) {
-      return List.from(value);
-    }
-    return value;
-  }
-
-  // static dynamic _deepCopy(dynamic value) {
-  //   if (value is Map) {
-  //     return Map<String, dynamic>.from(value);
-  //   }
-  //   if (value is List) {
-  //     return List.from(value);
-  //   }
-  //   return value;
-  // }
 }

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:weider/core/dependency_injection/di.dart';
 import 'package:weider/core/extension/localization_on_string.dart';
-import 'package:weider/features/Authentication/presentation/view/welcome_screen.dart';
 import 'package:weider/features/me/me_screen.dart';
 import 'package:weider/features/user/data/models/user_form_dto.dart';
 import 'package:weider/features/user/data/models/user_model/user_model.dart';
@@ -21,7 +20,6 @@ class ScreensName {
   static const String meInfo = 'meInfo';
   static const String userInfo = 'userInfo';
   static const String membersList = 'membersList';
-  static const String welcome = 'welcome';
 }
 
 Route<dynamic>? onGenerateRoute(RouteSettings settings) {
@@ -46,7 +44,11 @@ Route<dynamic>? onGenerateRoute(RouteSettings settings) {
         builder: (context) {
           final user = settings.arguments as UserModel?;
           return BlocProvider<UserFormCubit>(
-            create: (context) => sl<UserFormCubit>(param1:user != null ? UserFormDto.fromUserModel(user) : UserFormDto()),
+            create: (context) => sl<UserFormCubit>(
+              param1: user != null
+                  ? UserFormDto.fromUserModel(user)
+                  : UserFormDto(),
+            ),
             child: PutUserScreen(userModel: user),
           );
         },
@@ -87,15 +89,6 @@ Route<dynamic>? onGenerateRoute(RouteSettings settings) {
           arguments: settings.arguments,
         ),
         builder: (context) => UsersListScreen(initOption: initOption),
-      );
-
-    case ScreensName.welcome:
-      return MaterialPageRoute(
-        settings: RouteSettings(
-          name: ScreensName.welcome,
-          arguments: settings.arguments,
-        ),
-        builder: (context) => const WelcomeScreen(),
       );
 
     default:
