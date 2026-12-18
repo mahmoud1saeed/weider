@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:weider/core/constants/intervals/intervals.dart';
 import 'package:weider/core/extension/extension_on_date_time.dart';
+import 'package:weider/core/managers/image_manager.dart';
 import 'package:weider/features/user/data/models/subscription_model/subscription_model.dart';
 import 'package:weider/features/user/data/models/user_model/user_model.dart';
 import 'package:weider/features/user/domain/repo_interface/user_repo_interface.dart';
@@ -16,16 +17,28 @@ import '../../../../../core/helpers/normalize_arabic.dart';
 
 part 'user_state.dart';
 
+typedef DeleteImageCallback = Future<void> Function(String imageName);
+typedef CleanupOrphanedImagesCallback =
+    Future<int> Function(Set<String> activeImageNames);
+
 class UserCubit extends Cubit<UserState> {
   UserCubit({
     required UserRepoInterface repo,
     required StoreUserUseCase storeUserUseCase,
+    DeleteImageCallback? deleteImage,
+    CleanupOrphanedImagesCallback? cleanupOrphanedImages,
   }) : _storeUserUseCase = storeUserUseCase,
        _repo = repo,
+       _deleteImage = deleteImage ?? ImageManager.delete,
+       _cleanupOrphanedImages =
+           cleanupOrphanedImages ?? ImageManager.cleanupOrphanedImages,
        super(UserState(users: {}));
 
   final UserRepoInterface _repo;
   final StoreUserUseCase _storeUserUseCase;
+  final DeleteImageCallback _deleteImage;
+  final CleanupOrphanedImagesCallback _cleanupOrphanedImages;
+  bool _hasCleanedOrphans = false;
 
   Future<bool> putUser({required UserModel newUser}) async {
     if (state.isLoading(ActionType.putUser)) return false;
@@ -44,32 +57,32 @@ class UserCubit extends Cubit<UserState> {
     try {
       final result = await _storeUserUseCase.call(user: updatedUser);
 
-      final isSaved = result.match<bool>(
-        (error) {
-          final rollbackState = oldUser == null
-              ? state.removeUser(updatedUser.id)
-              : state.addUser(oldUser);
-          emit(
-            rollbackState.updateAction(
-              ActionType.putUser,
-              status: RequestStatus.error,
-              error: error.message ?? 'Failed To Save User',
-            ),
-          );
-          return false;
-        },
-        (_) {
-          emit(
-            state.updateAction(
-              ActionType.putUser,
-              status: RequestStatus.success,
-            ),
-          );
-          unawaited(_storeUserUseCase.syncDailySummary(state.users.values));
-          return true;
-        },
+      if (result.isLeft()) {
+        final error = result.getLeft().toNullable()!;
+        final rollbackState = oldUser == null
+            ? state.removeUser(updatedUser.id)
+            : state.addUser(oldUser);
+        emit(
+          rollbackState.updateAction(
+            ActionType.putUser,
+            status: RequestStatus.error,
+            error: error.message ?? 'Failed To Save User',
+          ),
+        );
+        return false;
+      }
+
+      emit(
+        state.updateAction(ActionType.putUser, status: RequestStatus.success),
       );
-      return isSaved;
+      final oldImageName = oldUser?.imageName;
+      if (oldImageName != null &&
+          oldImageName.isNotEmpty &&
+          oldImageName != updatedUser.imageName) {
+        await _deleteImage(oldImageName);
+      }
+      unawaited(_storeUserUseCase.syncDailySummary(state.users.values));
+      return true;
     } catch (e) {
       final rollbackState = oldUser == null
           ? state.removeUser(updatedUser.id)
@@ -105,8 +118,9 @@ class UserCubit extends Cubit<UserState> {
     try {
       final result = await _repo.removeUser(userId: id);
 
-      result.match(
-        (error) => emit(
+      if (result.isLeft()) {
+        final error = result.getLeft().toNullable()!;
+        emit(
           state
               .addUser(oldUser)
               .updateAction(
@@ -114,17 +128,21 @@ class UserCubit extends Cubit<UserState> {
                 status: RequestStatus.error,
                 error: error.message ?? 'Failed To Remove User',
               ),
+        );
+        return;
+      }
+
+      emit(
+        state.updateAction(
+          ActionType.deleteUser,
+          status: RequestStatus.success,
         ),
-        (_) {
-          emit(
-            state.updateAction(
-              ActionType.deleteUser,
-              status: RequestStatus.success,
-            ),
-          );
-          unawaited(_cancelAndSyncAfterDelete(id));
-        },
       );
+      final oldImageName = oldUser.imageName;
+      if (oldImageName != null && oldImageName.isNotEmpty) {
+        await _deleteImage(oldImageName);
+      }
+      unawaited(_cancelAndSyncAfterDelete(id));
     } catch (e) {
       emit(
         state
@@ -169,6 +187,15 @@ class UserCubit extends Cubit<UserState> {
               ),
         );
         unawaited(_storeUserUseCase.syncDailySummary(usersMap.values));
+        if (!_hasCleanedOrphans) {
+          _hasCleanedOrphans = true;
+          final activeImages = usersMap.values
+              .map((u) => u.imageName)
+              .whereType<String>()
+              .where((name) => name.isNotEmpty)
+              .toSet();
+          unawaited(_cleanupOrphanedImages(activeImages));
+        }
       },
     );
   }

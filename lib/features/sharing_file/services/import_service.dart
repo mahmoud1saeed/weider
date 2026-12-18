@@ -82,6 +82,7 @@ class ImportService {
       }
     }
   }
+
   ///* zip file picker
   Future<File?> pickZipFile({String? dialogTitle}) async {
     final result = await FilePicker.platform.pickFiles(
@@ -123,7 +124,6 @@ class ImportService {
     if (!await usersCsv.exists()) {
       throw Exception('users.csv not found');
     }
-
 
     return ImportedFiles(userCSV: usersCsv, imagesDirectory: imagesDir);
   }
@@ -188,6 +188,16 @@ class ImportService {
       );
       userNumber++;
     }
+    final allUsersResult = await _userLocalDatasource.getAllUsers();
+    await allUsersResult.match((_) async {}, (users) async {
+      final activeImages = users
+          .map((u) => u.imageName)
+          .whereType<String>()
+          .where((name) => name.isNotEmpty)
+          .toSet();
+      await ImageManager.cleanupOrphanedImages(activeImages);
+    });
+
     AppLogger.log(
       message: "Successfully finished stored users and images locally",
       action: LogAction.success,

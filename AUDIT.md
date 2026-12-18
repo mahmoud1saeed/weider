@@ -189,3 +189,10 @@
   - Hardened `lib/features/user/domain/services/notifications/local_notification_adapter.dart` with `canScheduleExactNotifications()` checks, `AndroidScheduleMode.inexactAllowWhileIdle` fallback on `PlatformException`, future-date guards, terminated-app launch routing, and `repeatDaily` (`DateTimeComponents.time`) support.
   - Added persisted reminder time (`9:00 AM` default) & daily summary toggle in `lib/core/managers/shared_pref_manager.dart`, localized notification copy in `lib/l10n/app_{en,ar}.arb`, `ReminderSettingsSheet` in `lib/features/user/presentation/widgets/reminder_settings_sheet.dart`, and smart cancellation/rescheduling in `StoreUserUseCase` & `UserCubit`.
   - Added `test/features/user/domain/store_user_use_case_test.dart` (all 51 tests passing, 0 analyzer issues).
+
+### Phase 5C: Image Storage Compression & Orphaned Image Cleanup
+- [x] **11. Lightweight Captures & Orphaned File Cleanup:**
+  - Updated `lib/core/services/image_picker_service.dart` (`maxWidth: 800`, `maxHeight: 800`, `imageQuality: 75`) so captured/picked member photos are stored resized and compressed.
+  - Added `ImageManager.cleanupOrphanedImages(Set<String> activeImageNames)` and error-safe `ImageManager.delete` in `lib/core/managers/image_manager.dart`.
+  - Updated `UserCubit` (`lib/features/user/presentation/controllers/user_cubit/user_cubit.dart`) to delete old images after successful delete/photo replacement, run `cleanupOrphanedImages` once after `getAllUsers` succeeds, and run `cleanupOrphanedImages` after ZIP import in `lib/features/sharing_file/services/import_service.dart`.
+  - Added `test/core/managers/image_manager_test.dart` covering orphan cleanup, delete/replace behavior, and failure guards.
