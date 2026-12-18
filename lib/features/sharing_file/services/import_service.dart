@@ -14,7 +14,7 @@ import 'package:weider/core/helpers/app_logger.dart';
 import 'package:weider/core/managers/image_manager.dart';
 import 'package:weider/features/sharing_file/data/helper/users_from_csv.dart';
 import 'package:weider/features/sharing_file/services/zip_service.dart';
-import 'package:weider/features/user/data/data_sources/user_data_source.dart';
+import 'package:weider/features/user/data/data_sources/user_local_data_source.dart';
 
 import '../../../core/dtos/import_progress.dart';
 
@@ -43,46 +43,45 @@ class ImportService {
     required OnProgress onprogress,
     required File zipFilePicked,
   }) async {
-    // /data/user/0/com.example.weider/cache/file_picker/1785010921110/weider_exports.zip
-    ///* 1- picked zip file
-
-    ///* 2. create temp/import
     final extractDir = await tempImportDirectory;
+
     try {
-      //TODO (kaizen) whole file be in ram so if it will be bigger in future , use stream , input file stream
-      ///* 3. extract zip in extractDir
+      // Extraction started
+      onprogress(
+        ImportProgress(
+          message: "استخراج الملفات...\nلحظات من فضلك",
+          current: 0,
+          total: 0,
+        ),
+      );
+
       await compute(
         ZipService.extractZip,
         ExtractData(zipFile: zipFilePicked, extractDir: extractDir),
       );
 
+      // Extraction finished
+      onprogress(
+        ImportProgress(message: "جاري قراءة الملفات...", current: 0, total: 0),
+      );
+
       final importedFiles = await validate(extractDir);
 
       await importData(importedFiles: importedFiles, onProgress: onprogress);
-
-      /// from `temp/import/images/`
-      /// to   `document/images/`
-      // await ImageManager.importImages(importedFiles.imagesDirectory);
-    } on AppException catch (_) {
+    } on AppException {
       rethrow;
     } on Exception catch (e) {
       throw e.toAppException();
     } finally {
-      await extractDir.delete(recursive: true);
-      await zipFilePicked.delete(recursive: true);
+      if (await extractDir.exists()) {
+        await extractDir.delete(recursive: true);
+      }
+
+      if (await zipFilePicked.exists()) {
+        await zipFilePicked.delete();
+      }
     }
-
-    // بعدين
-    // await userImporter.importCsv(importFiles.userCSV);
-
-    /*
-      extractDir => users.csv, images
-      
-       */
-    /// add data exist in `extractDir` to database
-    log('✅ Zip extracted successfully');
   }
-
   ///* zip file picker
   Future<File?> pickZipFile({String? dialogTitle}) async {
     final result = await FilePicker.platform.pickFiles(
@@ -125,9 +124,6 @@ class ImportService {
       throw Exception('users.csv not found');
     }
 
-    if (!await imagesDir.exists()) {
-      throw Exception('images folder not found');
-    }
 
     return ImportedFiles(userCSV: usersCsv, imagesDirectory: imagesDir);
   }
@@ -175,7 +171,7 @@ class ImportService {
       );
 
       /// Merge user with Hive
-      await _userLocalDatasource.storeUser(newUser: user);
+      await _userLocalDatasource.storeUser(user: user);
       AppLogger.log(
         message: "Successfully add `user` in `hive`",
         action: LogAction.success,

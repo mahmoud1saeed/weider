@@ -84,8 +84,8 @@ class LocalNotificationAdapter implements NotificationService {
       android: AndroidNotificationDetails(
         _channelId,
         _channelName,
-        importance: Importance.high,
-        priority: Priority.high,
+        importance: Importance.max,
+        priority: Priority.max,
         category: AndroidNotificationCategory.reminder,
       ),
     );
@@ -99,6 +99,7 @@ class LocalNotificationAdapter implements NotificationService {
       request.body,
       _notificationDetails,
       payload: request.payload,
+
     );
   }
 

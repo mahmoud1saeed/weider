@@ -18,7 +18,7 @@ part 'user_state.dart';
 class UserCubit extends Cubit<UserState> {
   UserCubit({
     required UserRepoInterface repo,
-     required StoreUserUseCase storeUserUseCase,
+    required StoreUserUseCase storeUserUseCase,
   }) : _storeUserUseCase = storeUserUseCase,
        _repo = repo,
        super(UserState(users: {}));
@@ -29,10 +29,10 @@ class UserCubit extends Cubit<UserState> {
   Future<void> putUser({required UserModel newUser}) async {
     if (state.isLoading(ActionType.putUser)) return;
     final oldUser = state.users[newUser.id];
-
+    final updatedUser = oldUser == null ? newUser : newUser.updateVersion();
     emit(
       state
-          .addUser(newUser)
+          .addUser(updatedUser)
           .updateAction(
             ActionType.putUser,
             status: RequestStatus.loading,
@@ -41,14 +41,14 @@ class UserCubit extends Cubit<UserState> {
     );
 
     try {
-      await _storeUserUseCase.call(user: newUser);
+      await _storeUserUseCase.call(user: updatedUser);
 
       emit(
         state.updateAction(ActionType.putUser, status: RequestStatus.success),
       );
     } catch (e) {
       final rollbackState = oldUser == null
-          ? state.removeUser(newUser.id)
+          ? state.removeUser(updatedUser.id)
           : state.addUser(oldUser);
 
       emit(
@@ -102,29 +102,32 @@ class UserCubit extends Cubit<UserState> {
     emit(
       state.updateAction(ActionType.fetchUsers, status: RequestStatus.loading),
     );
-    try {
-      final users = await _repo.getUsers();
-
-      final usersMap = Map.fromEntries(
-        users
-            .sortWith((user) => user.endDate.expireDay, Order.orderInt)
-            .map((user) => MapEntry(user.id, user)),
-      );
-      emit(
-        state
-            // .copyWith(users: usersMap, usersState: _seperateUsersState(users))
-            .copyWith(users: usersMap)
-            .updateAction(ActionType.fetchUsers, status: RequestStatus.success),
-      );
-    } catch (e) {
-      emit(
+    final users = await _repo.getUsers();
+    users.match(
+      (l) => emit(
         state.updateAction(
           ActionType.fetchUsers,
           status: RequestStatus.error,
           error: "Failed To fetch Users",
         ),
-      );
-    }
+      ),
+      (r) {
+        final usersMap = Map.fromEntries(
+          r
+              .sortWith((user) => user.endDate.expireDay, Order.orderInt)
+              .map((user) => MapEntry(user.id, user)),
+        );
+        emit(
+          state
+              // .copyWith(users: usersMap, usersState: _seperateUsersState(users))
+              .copyWith(users: usersMap)
+              .updateAction(
+                ActionType.fetchUsers,
+                status: RequestStatus.success,
+              ),
+        );
+      },
+    );
   }
 
   Future<void> filterUsers({required String userName}) async {
@@ -171,15 +174,19 @@ class UserCubit extends Cubit<UserState> {
         ? oldUser.endDate.add(const Duration(days: 1))
         : renewDate;
 
-      final updatedUser = oldUser
-          .addSubscription(
-            SubscriptionModel(
-              startDate: oldUser.startDate,
-              intervalMonths: oldUser.intervalTime!,
-              price: oldUser.price,
-            ),
-          )
-          .copyWith(startDate: newStartDate, intervalTime: interval);
-      await putUser(newUser: updatedUser);
+    final updatedUser = oldUser
+        .addSubscription(
+          SubscriptionModel(
+            startDate: oldUser.startDate,
+            intervalMonths: oldUser.intervalTime!,
+            price: oldUser.price,
+          ),
+        )
+        .copyWith(startDate: newStartDate, intervalTime: interval);
+    await putUser(newUser: updatedUser);
+  }
+
+  void resetAction(ActionType action) {
+    emit(state.resetAction(action));
   }
 }

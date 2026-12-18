@@ -1,12 +1,10 @@
 import 'package:dio/dio.dart';
-import 'api_constants.dart';
 
 abstract class DioGeneric {
   final Dio dio;
   final List<InterceptorsWrapper> dioInterceptors;
 
   DioGeneric({required this.dio, required this.dioInterceptors}) {
-    dio.options.baseUrl = ApiConstants.baseUrl;
     dio.options.connectTimeout = const Duration(seconds: 30);
     dio.options.receiveTimeout = const Duration(seconds: 30);
     dio.options.responseType = ResponseType.json;

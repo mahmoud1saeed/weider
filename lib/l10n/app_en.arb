@@ -82,6 +82,8 @@
     "importedFailed": "Failed to import users, please try again",
     "importedSuccessfully" : "Imported User Successfully",
     "importedCancel":"No File Selected to import from",
-    "exportedCancel":"Export file operation was cancelled"
+    "exportedCancel":"Export file operation was cancelled",
+    "importing":"Importing...",
+    "extractBackup":"Extracting backup...\nPlease wait"
 
 }

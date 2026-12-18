@@ -16,11 +16,7 @@ class _DataListViewState extends State<DataListView> {
     return BlocBuilder<UserCubit, UserState>(
       builder: (context, state) {
         return UserCardList(
-          users:
-              state.isLoading(ActionType.filteredUsers) ||
-                  state.isSuccess(ActionType.filteredUsers)
-              ? state.filteredUser ?? state.users.values.toList()
-              : state.users.values.toList(),
+          users: state.filteredUser ?? state.users.values.toList()
         );
       },
     );

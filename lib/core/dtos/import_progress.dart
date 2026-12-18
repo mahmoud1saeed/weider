@@ -9,5 +9,11 @@ class ImportProgress {
     required this.total,
   });
 
-  double get value => current / total;
+  bool get isIndeterminate => total <= 0;
+
+  double? get value {
+    if (isIndeterminate) return null;
+
+    return current / total;
+  }
 }

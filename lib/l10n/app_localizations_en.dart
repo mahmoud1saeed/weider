@@ -269,4 +269,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exportedCancel => 'Export file operation was cancelled';
+
+  @override
+  String get importing => 'Importing...';
+
+  @override
+  String get extractBackup => 'Extracting backup...\nPlease wait';
 }

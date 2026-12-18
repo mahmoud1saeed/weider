@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:firebase_core/firebase_core.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 import 'enums/app_error_code.dart';
 
@@ -34,8 +34,8 @@ class ApiErrorHandler {
     };
   }
 
-  static AppErrorCode handleFirebaseException(FirebaseException e) {
-    return switch (e.code) {
+  static AppErrorCode handleFirebaseException(String firebaseExceptionCode) {
+    return switch (firebaseExceptionCode) {
       'permission-denied' => AppErrorCode.forbidden,
       'unauthenticated' => AppErrorCode.unauthorized,
       'not-found' => AppErrorCode.notFound,
@@ -45,6 +45,17 @@ class ApiErrorHandler {
       'aborted' => AppErrorCode.server,
       'resource-exhausted' => AppErrorCode.server,
       'failed-precondition' => AppErrorCode.validation,
+      _ => AppErrorCode.unknown,
+    };
+  }
+  static AppErrorCode handleGoogleSignInExceptionCode(GoogleSignInException e) {
+    return switch (e.code) {
+      GoogleSignInExceptionCode.canceled => AppErrorCode.cancelled,
+      GoogleSignInExceptionCode.interrupted  => AppErrorCode.forbidden,
+      GoogleSignInExceptionCode.userMismatch  => AppErrorCode.unauthorized,
+      GoogleSignInExceptionCode .uiUnavailable => AppErrorCode.network,
+      GoogleSignInExceptionCode .clientConfigurationError => AppErrorCode.clientConfigurationError,
+      GoogleSignInExceptionCode.providerConfigurationError => AppErrorCode.serverConfigurationError,
       _ => AppErrorCode.unknown,
     };
   }

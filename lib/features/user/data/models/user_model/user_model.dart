@@ -67,6 +67,22 @@ class UserModel extends Equatable {
   @JsonKey(name: 'createdAt')
   final DateTime? createdAt;
 
+  @HiveField(13, defaultValue: false)
+  final bool isImageUploaded;
+
+  @HiveField(14, defaultValue: false)
+  final bool isUserUploaded;
+
+  @HiveField(15)
+  @JsonKey(name: 'imagePublicId')
+  final String? imagePublicId;
+
+  @HiveField(16,defaultValue: 0)
+  @JsonKey(name: 'version', defaultValue: 0)
+  final int version;
+
+  
+
   const UserModel({
     required this.id,
     this.imagePath,
@@ -80,6 +96,8 @@ class UserModel extends Equatable {
     this.imageName,
     this.updatedAt,
     this.createdAt,
+    this.isImageUploaded = false,
+    this.isUserUploaded = false, this.imagePublicId, required this.version,
   });
 
   factory UserModel.fromJson(Map<String, dynamic> json) =>
@@ -101,6 +119,10 @@ class UserModel extends Equatable {
     List<SubscriptionModel>? subscriptions,
     DateTime? createdAt,
     DateTime? updatedAt,
+    bool? isImageUploaded,
+    bool? isUserUploaded,
+    String? imagePublicId,
+    int? version,
   }) {
     final subscriptionList = (subscriptions ?? this.subscriptions) ?? [];
 
@@ -116,8 +138,20 @@ class UserModel extends Equatable {
       subscriptions: List<SubscriptionModel>.from(subscriptionList),
       imageName: imageName ?? this.imageName,
       createdAt: createdAt ?? this.createdAt,
-      updatedAt: updatedAt ?? DateTime.now().toYYYYMMDDdate,
+      updatedAt: updatedAt ?? this.updatedAt,
+      isImageUploaded: isImageUploaded ?? this.isImageUploaded,
+      isUserUploaded: isUserUploaded ?? this.isUserUploaded,
+      imagePublicId: imagePublicId ?? this.imagePublicId, 
+      version: version ?? this.version
     );
+  }
+
+  UserModel updateVersion() {
+    return copyWith(updatedAt: DateTime.now().toYYYYMMDDdate, version: version + 1);
+  }
+
+  UserModel isUpload(bool value) {
+    return copyWith(isUserUploaded: value, isImageUploaded: value);
   }
 
   UserModel addSubscription(SubscriptionModel subscription) {
@@ -126,8 +160,9 @@ class UserModel extends Equatable {
         ..add(subscription),
     );
   }
+//  'id, name, imageName, imageUrl, startDate, endDate, phone, intervalTime, price, note, createdAt, updatedAt, isImageUploaded, isUserUploaded, imagePublicId, version';
 
-  //      'id, name, imageName, startDate, endDate, phone, intervalTime, price, note, createdAt, updatedAt',
+//  'id, name, imageName, startDate, endDate, phone, intervalTime, price, note, createdAt, updatedAt, isImageUploaded',
 
   factory UserModel.fromCsv(Map<String, dynamic> row) {
     return UserModel(
@@ -154,6 +189,16 @@ class UserModel extends Equatable {
         row['updatedAt'],
         fieldName: "updatedAt",
       ),
+      isImageUploaded: CsvParser.parseBool(
+        row['isImageUploaded'],
+        fieldName: 'isImageUploaded',
+      ),
+      isUserUploaded: CsvParser.parseBool(
+        row['isUserUploaded'],
+        fieldName: 'isUserUploaded',
+      ),
+      imagePublicId: row['imagePublicId'] as String?, 
+      version: CsvParser.parseInt(row['version'], fieldName: 'version'),
     );
   }
 
@@ -173,13 +218,14 @@ class UserModel extends Equatable {
       name: name,
       startDate: startDate,
       imageName: imageName,
-
       phone: phone,
       intervalTime: intervalTime,
       price: price,
       note: note,
       createdAt: now,
       updatedAt: now,
+version: 0
+      
     );
   }
 
@@ -197,6 +243,10 @@ class UserModel extends Equatable {
     imageName,
     createdAt,
     updatedAt,
+    isImageUploaded,
+    isUserUploaded,
+    imagePublicId,
+    version
   ];
 }
 
@@ -218,4 +268,6 @@ extension UserModelExtensions on UserModel {
     intervalMonths: intervalTime!,
     price: price,
   );
+
+  bool get isUploaded => isUserUploaded && isImageUploaded;
 }

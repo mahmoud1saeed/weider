@@ -1,7 +1,9 @@
 import 'dart:io';
 
 import 'package:dio/dio.dart';
-import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+import 'package:hive_flutter/adapters.dart';
 import 'package:weider/core/exceptions.dart';
 
 import 'api_error_handler.dart';
@@ -46,9 +48,25 @@ exception: res
       exception: res
     );
   }
+  factory AppErrorModel.fromFirebaseAuthException(FirebaseAuthException e) {
+    return AppErrorModel(
+      code: ApiErrorHandler.handleFirebaseException(e.code),
+      message: e.message,
+      source: ErrorSource.firebase,
+      exception: e
+    );
+  }
+  factory AppErrorModel.fromFireStoreException(FirestoreException e) {
+    return AppErrorModel(
+      code: ApiErrorHandler.handleFirebaseException(e.code),
+      message: e.message,
+      source: ErrorSource.firebase,
+      exception: e
+    );
+  }
   factory AppErrorModel.fromFirebaseException(FirebaseException e) {
     return AppErrorModel(
-      code: ApiErrorHandler.handleFirebaseException(e),
+      code: ApiErrorHandler.handleFirebaseException(e.code),
       message: e.message,
       source: ErrorSource.firebase,
       exception: e
@@ -82,5 +100,46 @@ exception: res
       exception: e
     );
   }
+  factory AppErrorModel.fromGoogleSignInException(GoogleSignInException e) {
+    return AppErrorModel(
+      code:  ApiErrorHandler.handleGoogleSignInExceptionCode(e),
+      message: e.description,
+      source: ErrorSource.firebase,
+
+      exception: e.details
+    );
+  }
+  factory AppErrorModel.fromCloudinaryException(
+    CloudinaryException e) {
+    return AppErrorModel(
+      code:  AppErrorCode.unknown,
+      message: e.message,
+      source: ErrorSource.cloudinary,
+
+      exception: e
+    );
+  }
+
+
+
+  factory AppErrorModel.fromHiveError(HiveError e) {
+    return AppErrorModel(
+      code: AppErrorCode.storage,
+      message: e.message,
+      source: ErrorSource.storage,
+
+      exception: e
+    );
+  }
+  factory AppErrorModel.fromTypeError(TypeError e) {
+    return AppErrorModel(
+      code: AppErrorCode.invalidFormat,
+      message: e.toString(),
+      source: ErrorSource.parser,
+      exception: e,
+    );
+  }
+
+  
 
 }

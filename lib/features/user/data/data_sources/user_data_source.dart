@@ -1,47 +1,30 @@
-import 'package:hive_flutter/hive_flutter.dart';
-import 'package:weider/features/user/data/models/user_model/user_model.dart';
+import 'package:fpdart/fpdart.dart';
 
-class UserLocalDataSource {
-  final Box<UserModel> _box;
-  // final Dio _dio;
+import '../../../../core/exceptions.dart';
+import '../models/user_model/user_model.dart';
 
-  UserLocalDataSource({required Box<UserModel> box}) : _box = box;
+abstract class UserDataSource {
+  Future<Either<AppException, Unit>> storeUser({
+    required UserModel user,
+  });
 
-  Future<void> importUsers({required List<UserModel> users}) async {
-    final Map<String, UserModel> entries = {
-      for (var user in users) user.id: user,
-    };
+  Future<Either<AppException, Unit>> storeUsers({
+    required List<UserModel> users,
+  });
 
-    await _box.putAll(entries);
-  }
+  Future<Either<AppException, List<UserModel?>>> getAllUsers();
 
-Future<void> storeUser({required UserModel newUser}) async {
-    final oldUser = _box.get(newUser.id);
+  Future<Either<AppException, UserModel?>> getOneUser(
+    String userId,
+  );
 
-    if (oldUser == null) {
-      await _box.put(newUser.id, newUser);
-      return;
-    }
+  Future<Either<AppException, List<UserModel?>>> getFilteredUsers(
+    {required String userName,}
+  );
 
-    if (!(oldUser.updatedAt!.isAfter(newUser.updatedAt!))) {
-      await _box.put(newUser.id, newUser);
-    }
-  }
+  Future<Either<AppException, Unit>> removeOneUser(
+    String userId,
+  );
 
-  List<UserModel> getUsers() {
-    return _box.values.toList();
-  }
-
-  List<UserModel> filterUsers({required String userName}) {
-    return _box.values.where((user) => user.name.contains(userName)).toList();
-  }
-
-  Future<void> removeUser({required String userId}) async {
-    await _box.delete(userId);
-  }
-
-  // Future<void> syncUsers({required List<UserModel> users}) {
-
-  //   final
-  // }
+  Future<Either<AppException,Unit>> removeAllUsers();
 }

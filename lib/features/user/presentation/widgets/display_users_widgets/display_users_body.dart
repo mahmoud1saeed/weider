@@ -8,7 +8,7 @@ import 'package:weider/core/extension/with_color_on_text_style.dart';
 import 'package:weider/core/theme/app_colors.dart';
 import 'package:weider/core/utils/custom_snack_bar.dart';
 import 'package:weider/features/user/presentation/controllers/user_cubit/user_cubit.dart';
-import 'package:weider/features/user/presentation/widgets/add_edit_users_widgets/text_input/custom_text_input_field.dart';
+import 'package:weider/features/user/presentation/widgets/user_cubit_listener.dart';
 
 import '../../../../../main.dart';
 import '../../../../sharing_file/presentation/controllers/import_file/import_file_cubit.dart';
@@ -16,6 +16,7 @@ import '../../../../sharing_file/presentation/widgets/dialogs/import_progress_di
 import 'attention_required_section.dart';
 import 'data_list_view.dart';
 import 'summary_section.dart';
+import 'search_bar.dart' as sb;
 
 class HomeScreenBody extends StatefulWidget {
   const HomeScreenBody({super.key});
@@ -42,13 +43,6 @@ class _DisplayUsersBodyState extends State<HomeScreenBody> with RouteAware {
   void didPopNext() {
     context.read<UserCubit>().getAllUsers();
     super.didPopNext();
-  }
-
-  @override
-  void didPush() {
-    context.read<UserCubit>().getAllUsers();
-
-    super.didPush();
   }
 
   @override
@@ -128,42 +122,38 @@ class _DisplayUsersBodyState extends State<HomeScreenBody> with RouteAware {
         onTap: () {
           FocusScope.of(context).unfocus();
         },
-        child: RefreshIndicator(
-          onRefresh: () async {
-            context.read<UserCubit>().getAllUsers();
-          },
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              vertical: 5.sp(context),
-              horizontal: 5.sp(context),
-            ),
-            child: CustomScrollView(
-              slivers: [
-                BlocBuilder<UserCubit, UserState>(
-                  builder: (context, state) {
-                    return SliverMainAxisGroup(
-                      slivers: [
-                        SummarySection(
-                          totalMembers: state.usersCount,
-                          activeMembers: state.activeUsers.length,
-                          expiredMembers: state.inActiveUsers.length,
-                          monthRevenue: state.totalMonthPrice,
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            vertical: 5.sp(context),
+            horizontal: 5.sp(context),
+          ),
+          child: CustomScrollView(
+            slivers: [
+              BlocConsumer<UserCubit, UserState>(
+                listener: UserCubitListener.listen,
+                builder: (context, state) {
+                  return SliverMainAxisGroup(
+                    slivers: [
+                      SummarySection(
+                        totalMembers: state.usersCount,
+                        activeMembers: state.activeUsers.length,
+                        expiredMembers: state.inActiveUsers.length,
+                        monthRevenue: state.totalMonthPrice,
+                      ),
+                      SliverGap(24),
+                      SliverToBoxAdapter(
+                        child: AttentionRequiredSection(
+                          activeUsers: state.activeUsers,
                         ),
-                        SliverGap(24),
-                        SliverToBoxAdapter(
-                          child: AttentionRequiredSection(
-                            activeUsers: state.activeUsers,
-                          ),
-                        ),
-                        SliverGap(24),
-                      ],
-                    );
-                  },
-                ),
+                      ),
+                      SliverGap(24),
+                    ],
+                  );
+                },
+              ),
 
-                _SearchAndMemberList(),
-              ],
-            ),
+              _SearchAndMemberList(),
+            ],
           ),
         ),
       ),
@@ -191,31 +181,11 @@ class _SearchAndMemberList extends StatelessWidget {
           ),
         ),
         SliverGap(8),
-        _SearchBar(),
+        SliverToBoxAdapter(child: sb.SearchBar() ),
         SliverGap(16),
         DataListView(),
         SliverGap(24),
       ],
-    );
-  }
-}
-
-class _SearchBar extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return SliverToBoxAdapter(
-      child: CustomTextInputField(
-        isSearch: true,
-        maxLines: 1,
-        onChanged: (input) {
-          context.read<UserCubit>().filterUsers(userName: input);
-        },
-        label: context.l10n.searchByName,
-        hint: context.l10n.searchHint,
-        borderRadius: BorderRadius.circular(26),
-        fillColor: AppColors.surfaceVariant,
-        
-      ),
     );
   }
 }

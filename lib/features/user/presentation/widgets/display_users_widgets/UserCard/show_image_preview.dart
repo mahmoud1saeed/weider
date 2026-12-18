@@ -12,9 +12,15 @@ void showImagePreview(BuildContext context, {required String imageName}) {
         child: InteractiveViewer(
           minScale: 1,
           maxScale: 5,
+          
           child: ClipRRect(
             borderRadius: BorderRadius.circular(16),
-            child: Image.file(ImageManager.getImageFile(imageName), fit: BoxFit.contain),
+            child: Image.file(
+              ImageManager.getImageFile(imageName),
+              fit: BoxFit.contain,
+              cacheHeight: 600,
+              cacheWidth: 600,
+            ),
           ),
         ),
       );

@@ -20,7 +20,7 @@ class BeforeImportIcon extends StatelessWidget {
       onPressed: () async {
         await context.read<ImportFileCubit>().importZipFile();
       },
-      icon: Icon(Icons.import_contacts),
+      icon: Icon(Icons.download_outlined),
     );
   }
 }
