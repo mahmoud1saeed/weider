@@ -196,3 +196,10 @@
   - Added `ImageManager.cleanupOrphanedImages(Set<String> activeImageNames)` and error-safe `ImageManager.delete` in `lib/core/managers/image_manager.dart`.
   - Updated `UserCubit` (`lib/features/user/presentation/controllers/user_cubit/user_cubit.dart`) to delete old images after successful delete/photo replacement, run `cleanupOrphanedImages` once after `getAllUsers` succeeds, and run `cleanupOrphanedImages` after ZIP import in `lib/features/sharing_file/services/import_service.dart`.
   - Added `test/core/managers/image_manager_test.dart` covering orphan cleanup, delete/replace behavior, and failure guards.
+
+### Phase 6A: Nearby Sync Data Foundation & Two-Way Merge Engine
+- [x] **12. Soft-Delete Model & Pure LWW Merge Engine:**
+  - Appended backward-compatible `@HiveField(17)` `bool isDeleted` (default `false`) and `@HiveField(18)` `DateTime? deletedAt` to `lib/features/user/data/models/user_model/user_model.dart` and `user_model.g.dart` without altering existing indices, and updated `UserModel.create` / `updateVersion` to emit UTC timestamps.
+  - Updated `lib/features/user/data/data_sources/user_local_data_source.dart` (`UserDataSource` interface aligned) so `removeOneUser` performs a soft delete (`isDeleted: true`, `deletedAt: nowUtc`, `updatedAt: nowUtc`), UI reads (`getAllUsers`, `getFilteredUsers`, `getOneUser`) filter out soft-deleted records, `getAllUsersIncludingDeleted()` exposes all records for sync, and `storeUser` / `storeUsers` stamp UTC `updatedAt` unless `preserveUpdatedAt: true` (used by sync and `ImportService` CSV merges).
+  - Created pure-Dart sync domain models & engine under `lib/features/sync/domain/`: `SyncManifest` / `SyncPayload` (`models/sync_manifest.dart`), `SyncMergeResult` (`models/sync_merge_result.dart`), and `SyncMergeEngine` (`services/sync_merge_engine.dart`) with UTC Last-Write-Wins (`updatedAt` → `createdAt` → `startDate`), soft-delete/revival resolution, and missing image detection.
+  - Added unit tests in `test/features/sync/sync_merge_engine_test.dart` and `test/features/user/data/user_local_data_source_test.dart` (74 passing tests, 0 analyzer issues).

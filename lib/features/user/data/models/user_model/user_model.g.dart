@@ -33,13 +33,15 @@ class UserModelAdapter extends TypeAdapter<UserModel> {
       isUserUploaded: fields[14] == null ? false : fields[14] as bool,
       imagePublicId: fields[15] as String?,
       version: fields[16] == null ? 0 : fields[16] as int,
+      isDeleted: fields[17] == null ? false : fields[17] as bool,
+      deletedAt: fields[18] as DateTime?,
     );
   }
 
   @override
   void write(BinaryWriter writer, UserModel obj) {
     writer
-      ..writeByte(16)
+      ..writeByte(18)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -71,7 +73,11 @@ class UserModelAdapter extends TypeAdapter<UserModel> {
       ..writeByte(15)
       ..write(obj.imagePublicId)
       ..writeByte(16)
-      ..write(obj.version);
+      ..write(obj.version)
+      ..writeByte(17)
+      ..write(obj.isDeleted)
+      ..writeByte(18)
+      ..write(obj.deletedAt);
   }
 
   @override
@@ -116,6 +122,10 @@ UserModel _$UserModelFromJson(Map<String, dynamic> json) => UserModel(
       isUserUploaded: json['isUserUploaded'] as bool? ?? false,
       imagePublicId: json['imagePublicId'] as String?,
       version: (json['version'] as num?)?.toInt() ?? 0,
+      isDeleted: json['isDeleted'] as bool? ?? false,
+      deletedAt: json['deletedAt'] == null
+          ? null
+          : DateTime.parse(json['deletedAt'] as String),
     );
 
 Map<String, dynamic> _$UserModelToJson(UserModel instance) => <String, dynamic>{
@@ -135,6 +145,8 @@ Map<String, dynamic> _$UserModelToJson(UserModel instance) => <String, dynamic>{
       'isUserUploaded': instance.isUserUploaded,
       'imagePublicId': instance.imagePublicId,
       'version': instance.version,
+      'isDeleted': instance.isDeleted,
+      'deletedAt': instance.deletedAt?.toIso8601String(),
     };
 
 const _$IntervalsEnumMap = {

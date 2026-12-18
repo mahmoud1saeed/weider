@@ -81,6 +81,14 @@ class UserModel extends Equatable {
   @JsonKey(name: 'version', defaultValue: 0)
   final int version;
 
+  @HiveField(17, defaultValue: false)
+  @JsonKey(name: 'isDeleted', defaultValue: false)
+  final bool isDeleted;
+
+  @HiveField(18)
+  @JsonKey(name: 'deletedAt')
+  final DateTime? deletedAt;
+
   const UserModel({
     required this.id,
     this.imagePath,
@@ -98,6 +106,8 @@ class UserModel extends Equatable {
     this.isUserUploaded = false,
     this.imagePublicId,
     required this.version,
+    this.isDeleted = false,
+    this.deletedAt,
   });
 
   factory UserModel.fromJson(Map<String, dynamic> json) =>
@@ -123,6 +133,9 @@ class UserModel extends Equatable {
     bool? isUserUploaded,
     String? imagePublicId,
     int? version,
+    bool? isDeleted,
+    DateTime? deletedAt,
+    bool clearDeletedAt = false,
   }) {
     final subscriptionList = (subscriptions ?? this.subscriptions) ?? [];
 
@@ -143,14 +156,13 @@ class UserModel extends Equatable {
       isUserUploaded: isUserUploaded ?? this.isUserUploaded,
       imagePublicId: imagePublicId ?? this.imagePublicId,
       version: version ?? this.version,
+      isDeleted: isDeleted ?? this.isDeleted,
+      deletedAt: clearDeletedAt ? null : (deletedAt ?? this.deletedAt),
     );
   }
 
   UserModel updateVersion() {
-    return copyWith(
-      updatedAt: DateTime.now().toYYYYMMDDdate,
-      version: version + 1,
-    );
+    return copyWith(updatedAt: DateTime.now().toUtc(), version: version + 1);
   }
 
   UserModel isUpload(bool value) {
@@ -234,7 +246,7 @@ class UserModel extends Equatable {
     required double price,
     String? note,
   }) {
-    final now = DateTime.now().toYYYYMMDDdate;
+    final now = DateTime.now().toUtc();
     return UserModel(
       id: const Uuid().v1(),
       name: name,
@@ -268,6 +280,8 @@ class UserModel extends Equatable {
     isUserUploaded,
     imagePublicId,
     version,
+    isDeleted,
+    deletedAt,
   ];
 }
 

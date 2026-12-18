@@ -171,7 +171,10 @@ class ImportService {
       );
 
       /// Merge user with Hive
-      await _userLocalDatasource.storeUser(user: user);
+      await _userLocalDatasource.storeUser(
+        user: user,
+        preserveUpdatedAt: user.updatedAt != null,
+      );
       AppLogger.log(
         message: "Successfully add `user` in `hive`",
         action: LogAction.success,
