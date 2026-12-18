@@ -1,0 +1,169 @@
+# Weider Codebase Audit (Read-Only)
+
+**Scope:** `pubspec.yaml`, `lib/main.dart`, DI/routing, `lib/core/`, `lib/features/`, `assets/`, and `test/` (168 Dart files, ~9,717 LOC).  
+**Status:** Zero code modified.
+
+---
+
+## 1. Current Stack & Structure
+
+### Actual Stack
+| Concern | Current Implementation | Notes |
+|---|---|---|
+| **State Management** | `flutter_bloc` (`Cubit`) + `bloc` | `UserCubit`, `UserFormCubit`, `UserImageCubit`, `LocaleCubit`, `ImportFileCubit`, `ExportFileCubit` |
+| **DI** | `get_it` (`sl` in `lib/core/dependency_injection/di.dart`) | Centralized `initDI()`, registers `Hive.box<UserModel>`, `DioGeneric`, services, datasources, repos, usecases, cubits |
+| **Routing** | `MaterialApp.onGenerateRoute` (`lib/core/routes.dart`) | Imperative `Navigator 1.0` (`ScreensName`); `go_router` is not used |
+| **Local Storage** | `hive_flutter` + `shared_preferences` + local file storage (`ImageManager`) | `UserModel` & `SubscriptionModel` Hive adapters; `SharedPrefManager` for migration flag |
+| **Remote / Sync** | `cloud_firestore` + `firebase_auth` + `google_sign_in` + `dio` (Cloudinary) | Auth flow (`WelcomeScreen`) is currently bypassed in `lib/main.dart` (`initialRoute: ScreensName.home`) |
+| **Backup / Sharing** | `csv` + `archive` + `file_picker` + `share_plus` + `share_handler` | ZIP (`users.csv` + `images/`) export/import and incoming ZIP share receiver |
+| **Notifications & L10n** | `flutter_local_notifications` + `timezone`, `flutter_localizations` + `intl` (`lib/l10n/*.arb`) | Arabic/English supported |
+
+### Feature & Clean Architecture Boundary Violations
+- **Presentation importing `data/` models & `core/services/` directly:**
+  - `lib/features/user/presentation/controllers/user_cubit/user_cubit.dart` and `user_form_cubit.dart` import `UserModel`, `SubscriptionModel`, and `UserFormDto` directly instead of domain entities.
+  - 15+ screens/widgets import `UserModel` / `UserFormDto` directly (e.g., `put_user_screen.dart`, `users_list_screen.dart`, `user_info_screen.dart`, `details_list.dart`, `user_card.dart`, `renew_membership_dialog.dart`).
+  - `lib/features/Authentication/presentation/view/welcome_screen.dart` calls `FirebaseAuthenticationService.signInWithGoogle()` directly from the widget.
+- **Domain importing `data/` models & Flutter/platform plugins:**
+  - `lib/features/user/domain/repo_interface/user_repo_interface.dart`, `lib/features/user/domain/usecases/store_user_use_case.dart`, `lib/features/user/domain/services/income_calculator.dart`, `lib/features/sharing_file/domain/repos/file_repo_interface.dart`, and `export_file_use_case.dart` all import `UserModel` from `data/models/`.
+  - `lib/features/user/domain/services/phone_call_service.dart` and `whatsapp_chat_service.dart` import `package:url_launcher/url_launcher.dart`.
+  - `lib/features/user/domain/services/notifications/local_notification_adapter.dart` lives in `domain/` while importing `flutter_local_notifications`, `lib/main.dart` (`navigatorKey`), and `lib/core/routes.dart`.
+  - `lib/features/user/domain/usecases/store_user_use_case.dart` hardcodes Arabic notification copy directly in the use case.
+- **Inconsistent feature structure:**
+  - `lib/features/me/` (`me_screen.dart`, `my_animated_name.dart`) has no `presentation/domain/data` split.
+  - Stray files at feature root: `lib/features/colors.dart` (`MyColorPage`) and `lib/features/test.dart` (commented out).
+  - `lib/features/user/data/models/user_model/user_json.json` sits inside `lib/`.
+
+---
+
+## 2. Lightness (Bloat)
+
+### Unused / Misplaced Dependencies in `pubspec.yaml`
+- **Completely unreferenced in `lib/` (9 packages):**
+  - `device_preview`, `flutter_image_compress`, `network_info_plus`, `qr_flutter`, `shelf`, `shelf_router`, `shelf_static`, `cloudinary_flutter`, `cloudinary_url_gen`, `cloudinary_api`, `connectivity_plus` *(11 packages total — none imported in `lib/`)*.
+- **Build/CLI tools under `dependencies:` instead of `dev_dependencies:`:**
+  - `flutter_launcher_icons`, `flutter_native_splash`.
+- **Direct `bloc` dependency:** Only imported once in `user_form_cubit.dart` (`flutter_bloc` already re-exports `Cubit`).
+
+### Unreferenced / Dead Code & Commented-Out Files
+- **Dead / unreferenced Dart files (16+):**
+  - `lib/features/test.dart` (all commented out), `lib/features/colors.dart` (`MyColorPage`, unused).
+  - `lib/features/user/domain/entities/user_entity.dart` and `lib/features/user/domain/usecases/get_all_users_usecase.dart` (all commented out).
+  - `lib/features/user/presentation/widgets/renew_dialog.dart` (commented-out duplicate of `renew_fom_widget/renew_membership_dialog.dart`).
+  - `lib/features/Authentication/data/` (`app_user_auth_data_source.dart`, `app_user_credential.dart`, `login_request_dto.dart`, `login_response_dto.dart`) and `domain/entities/app_user.dart` (unused).
+  - `lib/core/utils/select_and_save_image.dart` (duplicated by `lib/core/services/image_picker_service.dart`).
+  - `lib/core/services/notification_prepared.dart`, `lib/core/helpers/parse_field.dart`, `lib/core/apis_helper/api_result.dart`, `lib/core/extension/text_extension.dart`, `lib/core/theme/theme_extensions/text_theme_extension.dart`, `lib/core/utils/widgets/rounded_container.dart`, `lib/features/user/domain/services/notifications/notification_payload.dart`.
+- **Commented-out blocks** in `lib/main.dart`, `home_screen.dart`, `user_repo_impl.dart`, `user_state.dart`, `custom_text_input_field.dart`, `zip_service.dart`, `file_data_source.dart`, `device_info.dart`.
+
+### Heavy & Unreferenced Assets (`assets/`)
+- `assets/images/wing.png` (**1,293,441 bytes / ~1.29 MB**) — only referenced in a commented-out line in `home_screen.dart`.
+- `assets/images/weider.png` (**566,195 bytes / ~566 KB**) — only used in unreachable `welcome_screen.dart`.
+- `assets/images/unkown_person.png` (1,863 bytes) — duplicate of `assets/images/png/unkown_person.png`; unreferenced (`AssetsOnString.png` resolves to `assets/images/png/`).
+- `assets/images/svgs/coach.svg` (4,000 bytes) — defined in `AppVectorImages.coach`, never used.
+- `assets/i18n/ar.json` & `assets/i18n/en.json` — unreferenced (app uses `lib/l10n/*.arb`).
+- `assets/fonts/Cairo-*.ttf` (8 font files, **~753 KB total**) — `fontFamily: 'Cairo'` is commented out in `lib/core/theme/app_theme.dart` and unused in `TextStyles`.
+
+---
+
+## 3. Speed (Performance)
+
+- **Blocking startup sequence in `lib/main.dart`:**
+  - `init()` awaits `HiveManager.init()`, `ImageManager.init()`, `MigrationService.migrate()`, `dotenv.load()`, `notificationService.requestPermission()`, `notificationService.init()`, `Firebase.initializeApp()`, and `FirebaseAuthenticationService.init()` sequentially before `runApp()`.
+  - `tz.initializeTimeZones()` runs synchronously *after* `init()` (even though `notificationService.init()` already ran).
+  - Non-critical startup work (Firebase/GoogleSignIn init, notification permission prompt) delays first frame.
+- **Broad rebuilds & redundant recomputation in `UserCubit` UI:**
+  - `HomeScreenBody` (`lib/features/user/presentation/widgets/display_users_widgets/display_users_body.dart`) uses `BlocConsumer<UserCubit, UserState>` without `buildWhen`, wrapping `SummarySection` and `AttentionRequiredSection`.
+  - `DataListView` (`data_list_view.dart`) uses `BlocBuilder<UserCubit, UserState>` without `buildWhen`, rebuilding the entire member list on `filteredUsers`, `putUser`, or `deleteUser` loading/reset actions.
+  - `UserState` getters (`activeUsers`, `inActiveUsers`, `totalMonthPrice` in `user_state.dart`) filter, sort, and calculate `IncomeCalculator.monthlyIncome` on every getter call. `HomeScreenBody.build` invokes `state.activeUsers` twice, `state.inActiveUsers` once, and `state.totalMonthPrice` once per rebuild.
+  - `AttentionRequiredSection` (`attention_required_section.dart`) iterates `activeUsers` three separate times with `.where(...)` inside `build()`.
+  - `UsersListScreen` (`users_list_screen.dart`) calls `setInitValue(currentChoice, state)` directly inside `build()`, mutating `usersList` and copying lists on every rebuild.
+- **Theme rebuilt & `UserCubit` scoped inside `MaterialApp.builder` (`lib/main.dart`):**
+  - `LightTheme(context: context).themeData` and `DarkTheme(context: context).themeData` are constructed inside `BlocBuilder<LocaleCubit, Locale>`, and `UserCubit` is provided inside `MaterialApp.builder` rather than the root `MultiBlocProvider`.
+- **Uncached/unbounded `FileImage` decoding:**
+  - `ImageWithStatus` (`image_with_status.dart`) and `MemberCard` (`member_card.dart`) use `FileImage(ImageManager.getImageFile(...))` without `ResizeImage` or `cacheWidth`/`cacheHeight` (unlike `ImageReview` which sets `600x600`).
+- **Missing `const` constructors:** Widely omitted across padding, icons, `Gap`, `SliverGap`, `BoxDecoration`, and widget leaves.
+
+---
+
+## 4. Reliability & Safety
+
+### Critical Runtime Bugs & Data-Safety Risks
+1. **Cloudinary exception throws a Dart `Record` instead of `CloudinaryException`:**
+   - `lib/core/services/cloudinary_service.dart:41-46` has `throw (CloudinaryException(...),);` (extra parentheses + trailing comma), throwing a `(CloudinaryException,)` record. `toAppException()` falls through to `AppErrorCode.unknown` / `ErrorSource.unknown`.
+2. **Background sync can overwrite local Cloudinary URL/publicId on Firestore failure:**
+   - `UserDataSourceWithFirestore.storeUser` (`user_remote_data_source.dart:33-41`) saves `imagePath`/`imagePublicId` locally then writes to Firestore. When Firestore fails (currently *always*, because `FirebaseAuth.currentUser == null` in `_ensureAuthenticated`), `UserRepoImpl._syncUser` (`user_repo_impl.dart:69-71`) stores the *original* `user` (`isUserUploaded: false, isImageUploaded: true`) back to Hive with the same `updatedAt`, overwriting the saved `imagePath`/`imagePublicId`.
+3. **Unawaited image save race condition:**
+   - `ImagePickerService.call` (`lib/core/services/image_picker_service.dart:21`) calls `ImageManager.save(image: picked, imageName: imageName)` without `await`, returning `imageName` before the file exists on disk.
+4. **Null crash when saving a new user without entering price:**
+   - `DetailsList` (`details_list.dart:281-287`) price `validator` always returns `null`, `UserFormDto.price` defaults to `null`, and `PutUserScreen.saveUser` (`put_user_screen.dart:113`) force-unwraps `collectedUser.price!`.
+5. **CSV export/import corruption & crash risks:**
+   - `UserToCsvRow` (`user_to_csv_row.dart:10,15`) builds CSV with raw string interpolation instead of `csv` encoder. Commas/newlines in `name` or `note` corrupt columns; `null` fields serialize as literal `"null"`.
+   - `UsersFromCSV.readUsers` (`users_from_csv.dart:32`) accesses `rows.first` even though `_extractRows` returns `[]` for empty files (`RangeError`).
+6. **`MigrationV1` bug:**
+   - `MigrationV1.run()` (`migration_v1.dart:58`) passes `imagePath: null` to `user.copyWith(...)`, which ignores `null` (`imagePath ?? this.imagePath`) and never clears `imagePath`, while resetting `createdAt`/`updatedAt` to `startDate` for all existing users.
+7. **Division by zero risk:**
+   - `UserModelExtensions.dailyPrice` (`user_model.dart:259`) divides `price / startDate.totalDays(endDate)` without guarding `<= 0` days.
+8. **Silent/ignored storage errors in `StoreUserUseCase` & `UserCubit`:**
+   - `StoreUserUseCase.call` (`store_user_use_case.dart:31`) ignores the `Either` returned by `_repo.storeUser`.
+   - `UserCubit.removeUser` (`user_cubit.dart:81`) ignores the `Either` returned by `_repo.removeUser`. Both emit `RequestStatus.success` even if Hive fails.
+9. **`PutUserScreen.saveUser` pops without `mounted` check or failure check:**
+   - `put_user_screen.dart:118-119` awaits `putUser` then calls `Navigator.maybePop(context)` unconditionally.
+10. **`RenewMembershipDialog` shadow typo:**
+    - `renew_membership_dialog.dart:42` uses `Colors.black..withValues(alpha: .5)` (cascade discards result, leaving solid black).
+
+### Lifecycle / Dispose / Stream Leaks
+- `HomeScreenBody` (`display_users_body.dart:38,56`) subscribes to `routeObserver` in `didChangeDependencies()` but **never** calls `routeObserver.unsubscribe(this)` in `dispose()`. It also allocates `_searchController` (`line 52`) and never passes it to `sb.SearchBar()` (`line 184`).
+- `MyAnimatedName` (`lib/features/me/my_animated_name.dart:19-21`) calls `setState` inside `Future.delayed` without checking `if (!mounted)`.
+- `ZipService.extractZip` (`zip_service.dart:68,75`) calls `inputStream.close()` twice in `finally`.
+
+### Catch Blocks & Unsafe Null Assertions (`!`)
+- **Broad / unlogged catches:** `welcome_screen.dart:23` logs only `e.runtimeType`; `share_service.dart:31` catches and returns `false` without surfacing error; `file_data_source.dart:28,55` only catches `on AppException`, letting `Error`/`FormatException` escape; `user_local_data_source.dart:32,94` misses `on Error` in `storeUser` and misses `on Exception` in `removeOneUser`.
+- **Unsafe `!` hotspots:** `user_local_data_source.dart:28` (`oldUser.updatedAt!`, `user.updatedAt!`), `user_repo_impl.dart:66` (`error!`), `user_cubit.dart:171,181` (`state.users[userId]!`, `oldUser.intervalTime!`), `put_user_screen.dart:110-114`, `user_to_csv_row.dart:10` (`user.intervalTime!`), `active_plan.dart:29`, `subscription_history.dart:21-22`, `firebase_authentication_service.dart:40` (`user.user!.uid`).
+- **Missing image `errorBuilder`:** `ImageWithStatus` (`image_with_status.dart:44`) and `MemberCard` (`member_card.dart:35`) crash if `imageName` is set in Hive/CSV but the image file is missing on disk.
+
+### Untested Critical Domain & Data Logic (`test/` is empty — 0 tests)
+- `calcSubscriptonEndDate` (`lib/core/utils/end_date_calc.dart`) — month-end clamping (`Jan 31 + 1m -> Feb 28/29`).
+- `DateRangeUtils.overlapDays` (`lib/core/utils/date_range_utils.dart`) & `IncomeCalculator.monthlyIncome` (`lib/features/user/domain/services/income_calculator.dart`).
+- `ExtensionOnDateTime` (`expireDay`, `totalDays`) & `UserModelExtensions` (`isActive`, `dailyPrice`, `endDate`).
+- `normalizeArabic` (`lib/core/helpers/normalize_arabic.dart`).
+- `NotificationIdGenerator` (`lib/core/services/notification_generator.dart`) & `StoreUserUseCase` scheduling rules.
+- `CsvParser`, `UserToCsvRow`, `UsersFromCSV` round-trip & malformed CSV handling.
+- `UserCubit` optimistic add/remove/rollback & `renew` logic.
+
+---
+
+## 5. Action Plan (Prioritized Incremental Tasks)
+
+### Phase 1: Cleanup (Small)
+- [x] 1. **Prune unused packages in `pubspec.yaml`:** Removed the 11 unreferenced dependencies (`device_preview`, `flutter_image_compress`, `network_info_plus`, `qr_flutter`, `shelf`, `shelf_router`, `shelf_static`, `cloudinary_flutter`, `cloudinary_url_gen`, `cloudinary_api`, `connectivity_plus`), moved `flutter_launcher_icons` & `flutter_native_splash` to `dev_dependencies`, replaced direct `bloc` import in `lib/features/user/presentation/controllers/user_form_cubit/user_form_cubit.dart` with `flutter_bloc`, and removed `bloc` from `pubspec.yaml`.
+- [x] 2. **Remove dead files & unused assets:**
+   - Deleted dead Dart files: `lib/features/test.dart`, `lib/features/colors.dart`, `lib/features/user/domain/entities/user_entity.dart`, `lib/features/user/domain/usecases/get_all_users_usecase.dart`, `lib/features/user/presentation/widgets/renew_dialog.dart`, `lib/core/utils/select_and_save_image.dart`, `lib/core/services/notification_prepared.dart`, `lib/core/helpers/parse_field.dart`, `lib/core/apis_helper/api_result.dart`, `lib/core/extension/text_extension.dart`, `lib/core/theme/theme_extensions/text_theme_extension.dart`, `lib/core/utils/widgets/rounded_container.dart`, `lib/features/user/domain/services/notifications/notification_payload.dart` (deferred `lib/features/Authentication/{data,domain}/`).
+   - Removed unused assets: `assets/images/wing.png` (1.29 MB), `assets/images/unkown_person.png`, `assets/images/svgs/coach.svg` (+ `AppVectorImages.coach` in `lib/core/utils/images/app_images.dart`), and `assets/i18n/` (deferred `Cairo` fonts and `assets/images/weider.png`).
+
+### Phase 2: Reliability & Tests (Small → Medium)
+3. **Add core domain/helper unit tests first (`test/`):**
+   - `test/core/utils/end_date_calc_test.dart`, `test/core/utils/date_range_utils_test.dart`, `test/features/user/domain/income_calculator_test.dart`, `test/core/helpers/normalize_arabic_test.dart`, `test/features/sharing_file/csv_roundtrip_test.dart`, `test/features/user/presentation/user_cubit_test.dart`.
+4. **Fix critical runtime & data-integrity bugs:**
+   - `lib/core/services/cloudinary_service.dart`: Fix `throw (CloudinaryException(...),)` record typo.
+   - `lib/core/services/image_picker_service.dart`: `await ImageManager.save(...)`.
+   - `lib/features/user/presentation/widgets/add_edit_users_widgets/details_list.dart` & `lib/features/user/presentation/view/put_user_screen.dart`: Enforce non-empty/valid price (or default `0.0`), check `context.mounted`, and only pop on `putUser` success.
+   - `lib/features/user/domain/usecases/store_user_use_case.dart`, `lib/features/user/data/repos/user_repo_impl.dart`, `lib/features/user/presentation/controllers/user_cubit/user_cubit.dart`: Propagate `Either` failures instead of ignoring them; fix `_syncUser` overwriting `imagePath`/`imagePublicId`; guard `updatedAt`, `intervalTime`, `state.users[userId]`, and `dailyPrice` division by zero.
+   - `lib/features/sharing_file/data/helper/user_to_csv_row.dart`, `users_from_csv.dart`, `lib/features/sharing_file/data/data_sources/file_data_source.dart`, `lib/features/sharing_file/services/zip_service.dart`: Use `csv` encoder (`ListToCsvConverter`), guard empty CSV rows, catch `Exception`/`Error` cleanly in `FileDataSource`, remove duplicate `inputStream.close()`.
+5. **Fix lifecycle & UI safety:**
+   - `lib/features/user/presentation/widgets/display_users_widgets/display_users_body.dart`: Unsubscribe `routeObserver` in `dispose()`, wire or remove unused `_searchController`.
+   - `lib/features/me/my_animated_name.dart`: Guard `setState` with `if (!mounted) return;`.
+   - `lib/features/user/presentation/widgets/add_edit_users_widgets/image_part/image_with_status.dart` & `lib/features/user/presentation/widgets/renew_fom_widget/member_card.dart`: Add `errorBuilder`, `ResizeImage`/cache dimensions, null-safe phone display, and fix `Colors.black..withValues` in `renew_membership_dialog.dart`.
+
+### Phase 3: Performance (Small → Medium)
+6. **Unblock startup in `lib/main.dart`:**
+   - Move `tz.initializeTimeZones()` before `notificationService.init()` (or run off critical UI path), defer `notificationService.requestPermission()`, `Firebase.initializeApp()`, and `FirebaseAuthenticationService.init()` until after `runApp()` (or run non-dependent async inits in parallel via `Future.wait`), and hoist `UserCubit` into root `MultiBlocProvider` + cache `ThemeData`.
+7. **Scope rebuilds & memoize derived state:**
+   - `lib/features/user/presentation/controllers/user_cubit/user_state.dart`: Compute/cache `activeUsers`, `inActiveUsers`, and `totalMonthPrice` when `users` changes instead of on every getter read.
+   - `lib/features/user/presentation/widgets/display_users_widgets/display_users_body.dart`, `data_list_view.dart`, `attention_required_section.dart`: Add `buildWhen` / `BlocSelector`, collapse 3 `.where()` passes into 1 single pass in `AttentionRequiredSection`, and remove `build()`-time state mutation in `lib/features/user/presentation/view/users_list_screen.dart`.
+   - Add `const` constructors across leaf widgets and `SliverGap`/`EdgeInsets`.
+
+### Phase 4: Architecture Polish (Medium)
+8. **Restore Clean Architecture boundaries:**
+   - Introduce pure domain `UserEntity` & `SubscriptionEntity` (with mappers in `data/`), removing `data/models/` imports from `domain/` (`user_repo_interface.dart`, `store_user_use_case.dart`, `income_calculator.dart`, `file_repo_interface.dart`, `export_file_use_case.dart`) and `presentation/`.
+   - Move `local_notification_adapter.dart`, `phone_call_service.dart`, and `whatsapp_chat_service.dart` implementations to `data/` or `core/services/`, keeping pure interfaces in `domain/`.
+   - Move notification strings out of `StoreUserUseCase` into presentation/l10n or an injected formatter.
+   - Migrate `lib/core/routes.dart` + `lib/main.dart` to `go_router` (when ready for routing refactor) and use `PositionedDirectional` / directional padding consistently for RTL.
