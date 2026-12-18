@@ -147,8 +147,8 @@
   - Deleted `android/app/google-services.json`, `.firebaserc`, `firebase.json`, `firestore.indexes.json`, and `firestore.rules` (left `.env` untouched).
 
 ### Phase 2: Reliability & Tests (Small → Medium)
-3. **Add core domain/helper unit tests first (`test/`):**
-   - `test/core/utils/end_date_calc_test.dart`, `test/core/utils/date_range_utils_test.dart`, `test/features/user/domain/income_calculator_test.dart`, `test/core/helpers/normalize_arabic_test.dart`, `test/features/sharing_file/csv_roundtrip_test.dart`, `test/features/user/presentation/user_cubit_test.dart`.
+- [x] **3. Add core domain/helper unit tests first (`test/`):**
+   - Created `test/core/utils/end_date_calc_test.dart`, `test/core/utils/date_range_utils_test.dart`, `test/features/user/domain/income_calculator_test.dart`, `test/core/helpers/normalize_arabic_test.dart`, `test/features/sharing_file/csv_roundtrip_test.dart`, and `test/features/user/presentation/user_cubit_test.dart` (39 passing unit tests).
 4. **Fix critical runtime & data-integrity bugs:**
    - `lib/core/services/cloudinary_service.dart`: Fix `throw (CloudinaryException(...),)` record typo.
    - `lib/core/services/image_picker_service.dart`: `await ImageManager.save(...)`.
