@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:weider/core/constants/intervals/intervals.dart';
 import 'package:weider/core/extension/localization_on_string.dart';
 import 'package:weider/core/extension/with_color_on_text_style.dart';
 import 'package:weider/core/theme/app_colors.dart';
@@ -26,7 +27,7 @@ class ActivePlan extends StatelessWidget {
                 isSectionHeader: false,
                 children: [
                   Text(
-                    user.intervalTime!.label(context.l10n),
+                    (user.intervalTime ?? Intervals.month).label(context.l10n),
                     style: context.semiB16.withColor(AppColors.white),
                   ),
                 ],

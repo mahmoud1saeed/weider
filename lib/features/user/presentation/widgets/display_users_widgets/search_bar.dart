@@ -6,11 +6,14 @@ import 'package:weider/features/user/presentation/controllers/user_cubit/user_cu
 import 'package:weider/features/user/presentation/widgets/add_edit_users_widgets/text_input/custom_text_input_field.dart';
 
 class SearchBar extends StatelessWidget {
-  const SearchBar({super.key});
+  const SearchBar({super.key, this.controller});
+
+  final TextEditingController? controller;
 
   @override
   Widget build(BuildContext context) {
     return CustomTextInputField(
+      controller: controller,
       isSearch: true,
       maxLines: 1,
       onChanged: (input) {

@@ -18,7 +18,7 @@ class ImagePickerService {
     if (picked == null) return null;
     final extension = p.extension(picked.path);
     final imageName = ImageManager.createImageName(extension);
-    ImageManager.save(image: picked,imageName: imageName);
+    await ImageManager.save(image: picked, imageName: imageName);
 
     return imageName;
   }

@@ -1,3 +1,5 @@
+import 'package:fpdart/fpdart.dart';
+import 'package:weider/core/apis_helper/errors/app_error_model.dart';
 import 'package:weider/core/utils/at_time_notify.dart';
 import 'package:weider/features/user/domain/services/notifications/notification_request.dart';
 import 'package:weider/features/user/data/models/user_model/user_model.dart';
@@ -18,21 +20,25 @@ class StoreUserUseCase {
 
   /// TODO (seperate notification content on usecase)
   ///
-  /// remove notification for this user if exist
-  ///
   /// store user in database
   ///
+  /// remove notification for this user if exist
+  ///
   /// schedule new notification for reminder
-  Future<void> call({required UserModel user}) async {
+  Future<Either<AppErrorModel, Unit>> call({required UserModel user}) async {
+    final storeResult = await _repo.storeUser(newUser: user);
+    if (storeResult.isLeft()) {
+      return storeResult;
+    }
+
     int reminderId = NotificationIdGenerator.reminderId(user.id);
     int expiredId = NotificationIdGenerator.expiredId(user.id);
 
     await _cancelNotification(reminderId, expiredId);
-    await _repo.storeUser(newUser: user);
 
     final now = DateTime.now();
 
-    final alarmDate = user.endDate.subtract(Duration(days: 3));
+    final alarmDate = user.endDate.subtract(const Duration(days: 3));
 
     final expiredDate = user.endDate.add(const Duration(days: 1));
 
@@ -53,7 +59,7 @@ class StoreUserUseCase {
 
     if (!user.isActive) {
       await _notificationService.showNow(request: expired);
-      return;
+      return right(unit);
     }
 
     if (alarmDate.isAfter(now)) {
@@ -61,6 +67,7 @@ class StoreUserUseCase {
     }
 
     await _notificationService.schedule(request: expired);
+    return right(unit);
   }
 
   Future<void> _cancelNotification(int reminderId, int expiredId) async {

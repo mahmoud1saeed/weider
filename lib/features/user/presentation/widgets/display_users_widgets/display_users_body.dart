@@ -54,8 +54,9 @@ class _DisplayUsersBodyState extends State<HomeScreenBody> with RouteAware {
 
   @override
   void dispose() {
-    super.dispose();
+    routeObserver.unsubscribe(this);
     _searchController.dispose();
+    super.dispose();
   }
 
   @override
@@ -152,7 +153,7 @@ class _DisplayUsersBodyState extends State<HomeScreenBody> with RouteAware {
                 },
               ),
 
-              _SearchAndMemberList(),
+              _SearchAndMemberList(searchController: _searchController),
             ],
           ),
         ),
@@ -170,6 +171,10 @@ class _DisplayUsersBodyState extends State<HomeScreenBody> with RouteAware {
 }
 
 class _SearchAndMemberList extends StatelessWidget {
+  const _SearchAndMemberList({required this.searchController});
+
+  final TextEditingController searchController;
+
   @override
   Widget build(BuildContext context) {
     return SliverMainAxisGroup(
@@ -180,11 +185,11 @@ class _SearchAndMemberList extends StatelessWidget {
             style: context.semiB20.withColor(AppColors.white),
           ),
         ),
-        SliverGap(8),
-        SliverToBoxAdapter(child: sb.SearchBar() ),
-        SliverGap(16),
-        DataListView(),
-        SliverGap(24),
+        const SliverGap(8),
+        SliverToBoxAdapter(child: sb.SearchBar(controller: searchController)),
+        const SliverGap(16),
+        const DataListView(),
+        const SliverGap(24),
       ],
     );
   }

@@ -48,6 +48,12 @@ class ImageWithStatus extends StatelessWidget {
           fit: BoxFit.cover,
           width: width,
           height: width,
+          errorBuilder: (_, _, _) => Image.asset(
+            AppPngImages.unkownPerson,
+            fit: BoxFit.cover,
+            width: width,
+            height: width,
+          ),
         ),
       ),
     );

@@ -39,7 +39,7 @@ class _RenewMembershipDialogState extends State<RenewMembershipDialog> {
           border: Border.all(color: AppColors.white, width: .1),
           boxShadow: [
             BoxShadow(
-              color: Colors.black..withValues(alpha: .5),
+              color: Colors.black.withValues(alpha: .5),
               blurRadius: 30,
               spreadRadius: 5,
             ),

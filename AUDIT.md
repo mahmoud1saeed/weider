@@ -149,16 +149,16 @@
 ### Phase 2: Reliability & Tests (Small → Medium)
 - [x] **3. Add core domain/helper unit tests first (`test/`):**
    - Created `test/core/utils/end_date_calc_test.dart`, `test/core/utils/date_range_utils_test.dart`, `test/features/user/domain/income_calculator_test.dart`, `test/core/helpers/normalize_arabic_test.dart`, `test/features/sharing_file/csv_roundtrip_test.dart`, and `test/features/user/presentation/user_cubit_test.dart` (39 passing unit tests).
-4. **Fix critical runtime & data-integrity bugs:**
-   - `lib/core/services/cloudinary_service.dart`: Fix `throw (CloudinaryException(...),)` record typo.
-   - `lib/core/services/image_picker_service.dart`: `await ImageManager.save(...)`.
-   - `lib/features/user/presentation/widgets/add_edit_users_widgets/details_list.dart` & `lib/features/user/presentation/view/put_user_screen.dart`: Enforce non-empty/valid price (or default `0.0`), check `context.mounted`, and only pop on `putUser` success.
-   - `lib/features/user/domain/usecases/store_user_use_case.dart`, `lib/features/user/data/repos/user_repo_impl.dart`, `lib/features/user/presentation/controllers/user_cubit/user_cubit.dart`: Propagate `Either` failures instead of ignoring them; fix `_syncUser` overwriting `imagePath`/`imagePublicId`; guard `updatedAt`, `intervalTime`, `state.users[userId]`, and `dailyPrice` division by zero.
-   - `lib/features/sharing_file/data/helper/user_to_csv_row.dart`, `users_from_csv.dart`, `lib/features/sharing_file/data/data_sources/file_data_source.dart`, `lib/features/sharing_file/services/zip_service.dart`: Use `csv` encoder (`ListToCsvConverter`), guard empty CSV rows, catch `Exception`/`Error` cleanly in `FileDataSource`, remove duplicate `inputStream.close()`.
-5. **Fix lifecycle & UI safety:**
-   - `lib/features/user/presentation/widgets/display_users_widgets/display_users_body.dart`: Unsubscribe `routeObserver` in `dispose()`, wire or remove unused `_searchController`.
-   - `lib/features/me/my_animated_name.dart`: Guard `setState` with `if (!mounted) return;`.
-   - `lib/features/user/presentation/widgets/add_edit_users_widgets/image_part/image_with_status.dart` & `lib/features/user/presentation/widgets/renew_fom_widget/member_card.dart`: Add `errorBuilder`, `ResizeImage`/cache dimensions, null-safe phone display, and fix `Colors.black..withValues` in `renew_membership_dialog.dart`.
+- [x] **4. Fix critical runtime & data-integrity bugs:**
+   - `lib/core/services/cloudinary_service.dart`: Resolved via removal in Phase 1B.
+   - `lib/core/services/image_picker_service.dart`: Awaited `ImageManager.save(...)`.
+   - `lib/features/user/presentation/widgets/add_edit_users_widgets/details_list.dart` & `lib/features/user/presentation/view/put_user_screen.dart`: Guarded numeric price / null fallbacks, fixed `use_build_context_synchronously`, and popped only when `putUser` succeeds.
+   - `lib/features/user/domain/usecases/store_user_use_case.dart`, `lib/features/user/data/data_sources/user_local_data_source.dart`, `lib/features/user/data/models/user_model/user_model.dart`, `lib/features/user/presentation/controllers/user_cubit/user_cubit.dart`: Propagated `Either` failures, guarded null `updatedAt`/`intervalTime`/`state.users[userId]` and `dailyPrice` division by zero.
+   - `lib/features/sharing_file/data/helper/user_to_csv_row.dart`, `users_from_csv.dart`, `lib/features/sharing_file/data/data_sources/file_data_source.dart`, `lib/features/sharing_file/services/zip_service.dart`: Switched to `csv.encode`, serialized nulls cleanly while staying backward-compatible with `"null"`, guarded empty CSV rows, caught non-`AppException` errors in `FileDataSource`, and removed duplicate `inputStream.close()`.
+- [x] **5. Fix lifecycle & UI safety:**
+   - `lib/features/user/presentation/widgets/display_users_widgets/display_users_body.dart` & `search_bar.dart`: Unsubscribed `routeObserver` in `dispose()` and wired `_searchController` to `sb.SearchBar`.
+   - `lib/features/me/my_animated_name.dart`: Guarded `setState` with `if (!mounted) return;`.
+   - `lib/features/user/presentation/widgets/add_edit_users_widgets/image_part/image_with_status.dart`, `member_card.dart`, `renew_membership_dialog.dart`, `active_plan.dart`, `subscription_history.dart`: Added `errorBuilder` fallbacks, null-safe phone/interval/subscriptions guards, and fixed `Colors.black.withValues(alpha: .5)`.
 
 ### Phase 3: Performance (Small → Medium)
 6. **Unblock startup in `lib/main.dart`:**

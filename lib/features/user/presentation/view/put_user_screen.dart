@@ -2,6 +2,7 @@ import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:weider/core/constants/intervals/intervals.dart';
 import 'package:weider/core/dependency_injection/di.dart';
 import 'package:weider/core/extension/localization_on_string.dart';
 import 'package:weider/core/extension/text_style_on_context.dart';
@@ -93,29 +94,36 @@ class _PutUserScreenState extends State<PutUserScreen> {
     );
   }
 
-  void saveUser(BuildContext context) async {
-    if (formState.currentState!.validate()) {
-      final collectedUser = context.read<UserFormCubit>().state;
-      UserModel user = widget.userModel != null
-          ? widget.userModel!.copyWith(
-              name: collectedUser.name,
-              startDate: collectedUser.startDate,
-              phone: collectedUser.phoneNumber,
-              price: collectedUser.price,
-              note: collectedUser.notes,
-              intervalTime: collectedUser.intervals,
-              imageName: imageName,
-            )
-          : UserModel.create(
-              name: collectedUser.name!,
-              startDate: collectedUser.startDate!,
-              phone: collectedUser.phoneNumber,
-              price: collectedUser.price!,
-              intervalTime: collectedUser.intervals!,
-              imageName: imageName,
-              note: collectedUser.notes,
-            );
-      await context.read<UserCubit>().putUser(newUser: user);
+  Future<void> saveUser(BuildContext context) async {
+    if (!(formState.currentState?.validate() ?? false)) return;
+
+    final collectedUser = context.read<UserFormCubit>().state;
+    final userCubit = context.read<UserCubit>();
+    final existingUser = widget.userModel;
+
+    final UserModel user = existingUser != null
+        ? existingUser.copyWith(
+            name: collectedUser.name,
+            startDate: collectedUser.startDate,
+            phone: collectedUser.phoneNumber,
+            price: collectedUser.price,
+            note: collectedUser.notes,
+            intervalTime: collectedUser.intervals,
+            imageName: imageName,
+          )
+        : UserModel.create(
+            name: collectedUser.name ?? '',
+            startDate: collectedUser.startDate ?? DateTime.now(),
+            phone: collectedUser.phoneNumber,
+            price: collectedUser.price ?? 0.0,
+            intervalTime: collectedUser.intervals ?? Intervals.month,
+            imageName: imageName,
+            note: collectedUser.notes,
+          );
+
+    final saved = await userCubit.putUser(newUser: user);
+    if (!context.mounted) return;
+    if (saved) {
       Navigator.maybePop(context);
       log("User : ${user.toString()} added");
     }

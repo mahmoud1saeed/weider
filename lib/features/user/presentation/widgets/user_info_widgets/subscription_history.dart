@@ -14,12 +14,13 @@ class SubscriptionHistory extends StatelessWidget {
   final UserModel user;
   @override
   Widget build(BuildContext context) {
+    final subscriptions = user.subscriptions ?? const <SubscriptionModel>[];
     return CustomContainerData(
       title: context.l10n.subscriptionHistory,
       isSectionHeader: true,
       children: List.generate(
-        user.subscriptions!.length,
-        (index) => SubscriptionCard(subscription: user.subscriptions![index]),
+        subscriptions.length,
+        (index) => SubscriptionCard(subscription: subscriptions[index]),
       ),
     );
   }

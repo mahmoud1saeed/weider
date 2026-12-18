@@ -27,7 +27,7 @@ void main() {
     return file;
   }
 
-  group('CSV export/import baseline', () {
+  group('CSV export/import round-trip', () {
     test('round-trips a clean user with subscription history', () async {
       final user = UserModel(
         id: 'u-1',
@@ -73,45 +73,60 @@ void main() {
       expect(parsed.subscriptions!.first.price, 250);
       expect(parsed.subscriptions!.first.intervalMonths, Intervals.month);
     });
-  });
 
-  group('Current CSV edge-case limitations (pre-Phase 2B fix)', () {
-    test('empty CSV currently throws StateError on rows.first', () async {
+    test('empty CSV returns empty map safely', () async {
       final file = await writeCsv('');
 
-      await expectLater(
-        UsersFromCSV.readUsers(file),
-        throwsA(isA<StateError>()),
-      );
-    });
-
-    test('null phone and note currently serialize as literal "null"', () async {
-      final user = UserModel(
-        id: 'u-null',
-        name: 'No Notes',
-        startDate: DateTime(2026, 4, 1),
-        phone: null,
-        intervalTime: Intervals.month,
-        price: 200,
-        note: null,
-        createdAt: DateTime(2026, 4, 1),
-        updatedAt: DateTime(2026, 4, 1),
-        version: 0,
-      );
-
-      final csvText = UserToCsvRow.toCSVFile([user]);
-      final file = await writeCsv(csvText);
       final imported = await UsersFromCSV.readUsers(file);
-
-      // Characterizes current raw string interpolation bug:
-      expect(imported['u-null']!.phone, 'null');
-      expect(imported['u-null']!.note, 'null');
+      expect(imported, isEmpty);
     });
 
-    test('unquoted comma in note shifts columns and fails parsing', () async {
+    test(
+      'null phone and note serialize cleanly as empty and round-trip as null',
+      () async {
+        final user = UserModel(
+          id: 'u-null',
+          name: 'No Notes',
+          startDate: DateTime(2026, 4, 1),
+          phone: null,
+          intervalTime: Intervals.month,
+          price: 200,
+          note: null,
+          createdAt: DateTime(2026, 4, 1),
+          updatedAt: DateTime(2026, 4, 1),
+          version: 0,
+        );
+
+        final csvText = UserToCsvRow.toCSVFile([user]);
+        expect(csvText.contains(',null,'), isFalse);
+
+        final file = await writeCsv(csvText);
+        final imported = await UsersFromCSV.readUsers(file);
+
+        expect(imported['u-null']!.phone, isNull);
+        expect(imported['u-null']!.note, isNull);
+      },
+    );
+
+    test('round-trips legacy "null" strings from older backups as null', () async {
+      final file = await writeCsv(
+        'id, name, imageName, imageUrl, startDate, endDate, phone, intervalTime, price, note, createdAt, updatedAt, isImageUploaded, isUserUploaded, imagePublicId, version\n'
+        'u-legacy, Legacy, null, null, 2026-04-01, 2026-05-01, null, 1, 200, null, 2026-04-01, 2026-04-01, false, false, null, 0\n',
+      );
+
+      final imported = await UsersFromCSV.readUsers(file);
+      final parsed = imported['u-legacy']!;
+      expect(parsed.imageName, isNull);
+      expect(parsed.imagePath, isNull);
+      expect(parsed.phone, isNull);
+      expect(parsed.note, isNull);
+      expect(parsed.imagePublicId, isNull);
+    });
+
+    test('round-trips commas in name and note', () async {
       final user = UserModel(
         id: 'u-comma',
-        name: 'Tariq',
+        name: 'Tariq, Jr.',
         startDate: DateTime(2026, 4, 1),
         phone: '01000000000',
         intervalTime: Intervals.month,
@@ -124,16 +139,13 @@ void main() {
 
       final csvText = UserToCsvRow.toCSVFile([user]);
       final file = await writeCsv(csvText);
+      final imported = await UsersFromCSV.readUsers(file);
 
-      // Characterizes current bug: unescaped comma shifts `createdAt` to the
-      // second half of `note`, causing FormatException during date parsing.
-      await expectLater(
-        UsersFromCSV.readUsers(file),
-        throwsA(isA<FormatException>()),
-      );
+      expect(imported['u-comma']!.name, 'Tariq, Jr.');
+      expect(imported['u-comma']!.note, 'knee injury, light cardio');
     });
 
-    test('unquoted newline in note splits row and fails parsing', () async {
+    test('round-trips newlines in note', () async {
       final user = UserModel(
         id: 'u-newline',
         name: 'Karim',
@@ -149,40 +161,33 @@ void main() {
 
       final csvText = UserToCsvRow.toCSVFile([user]);
       final file = await writeCsv(csvText);
+      final imported = await UsersFromCSV.readUsers(file);
 
-      await expectLater(
-        UsersFromCSV.readUsers(file),
-        throwsA(isA<FormatException>()),
-      );
+      expect(imported['u-newline']!.note, 'line one\nline two');
     });
 
-    test(
-      'quotes inside note without CSV escaping cause parse failure',
-      () async {
-        final user = UserModel(
-          id: 'u-quote',
-          name: 'Omar',
-          startDate: DateTime(2026, 4, 1),
-          phone: '01000000000',
-          intervalTime: Intervals.month,
-          price: 200,
-          note: 'Prefers "morning" slot',
-          createdAt: DateTime(2026, 4, 1),
-          updatedAt: DateTime(2026, 4, 1),
-          version: 0,
-        );
+    test('round-trips double quotes in note', () async {
+      final user = UserModel(
+        id: 'u-quote',
+        name: 'Omar',
+        startDate: DateTime(2026, 4, 1),
+        phone: '01000000000',
+        intervalTime: Intervals.month,
+        price: 200,
+        note: 'Prefers "morning" slot',
+        createdAt: DateTime(2026, 4, 1),
+        updatedAt: DateTime(2026, 4, 1),
+        version: 0,
+      );
 
-        final csvText = UserToCsvRow.toCSVFile([user]);
-        final file = await writeCsv(csvText);
+      final csvText = UserToCsvRow.toCSVFile([user]);
+      final file = await writeCsv(csvText);
+      final imported = await UsersFromCSV.readUsers(file);
 
-        // Quote mid-field in raw CSV is preserved literally when valid or breaks
-        // if unclosed; verify current round-trip or AppException behavior.
-        final imported = await UsersFromCSV.readUsers(file);
-        expect(imported['u-quote']!.note, 'Prefers "morning" slot');
-      },
-    );
+      expect(imported['u-quote']!.note, 'Prefers "morning" slot');
+    });
 
-    test('header-only CSV throws no users and returns empty map', () async {
+    test('header-only CSV returns empty map', () async {
       final csvText = UserToCsvRow.toCSVFile([]);
       final file = await writeCsv(csvText);
 

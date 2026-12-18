@@ -33,10 +33,17 @@ class MemberCard extends StatelessWidget {
                   child: ClipRRect(
                     borderRadius: BorderRadiusGeometry.circular(34),
                     child: Image(
-                      image: user.imageName != null && user.imageName!.isNotEmpty
-                          ? FileImage(ImageManager.getImageFile(user.imageName!))
+                      image:
+                          user.imageName != null && user.imageName!.isNotEmpty
+                          ? FileImage(
+                              ImageManager.getImageFile(user.imageName!),
+                            )
                           : AssetImage(AppPngImages.unkownPerson),
                       fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => Image.asset(
+                        AppPngImages.unkownPerson,
+                        fit: BoxFit.cover,
+                      ),
                     ),
                   ),
                 ),
@@ -72,12 +79,13 @@ class MemberCard extends StatelessWidget {
                   user.name,
                   style: context.semiB20.withColor(AppColors.white),
                 ),
-                SizedBox(height: 4),
-
-                Text(
-                  "${user.phone}",
-                  style: context.med14.withColor(AppColors.gray),
-                ),
+                if (user.phone != null && user.phone!.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    user.phone!,
+                    style: context.med14.withColor(AppColors.gray),
+                  ),
+                ],
               ],
             ),
           ),

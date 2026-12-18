@@ -87,5 +87,16 @@ void main() {
       ], DateTime(2026, 6, 1));
       expect(total, closeTo(500.0, 0.0001));
     });
+
+    test('computes finite dailyPrice cleanly', () {
+      final user = _makeUser(
+        id: 'guard',
+        startDate: DateTime(2026, 6, 1),
+        interval: Intervals.month,
+        price: 310,
+      );
+      expect(user.dailyPrice.isFinite, isTrue);
+      expect(user.dailyPrice, closeTo(10.0, 0.0001));
+    });
   });
 }

@@ -68,15 +68,16 @@ class _DetailsListState extends State<DetailsList> {
 
   Future<DateTime> _showDatePicker() async {
     final currDate = DateTime.now();
+    final initialDate =
+        context.read<UserFormCubit>().state.startDate ?? currDate;
 
     return await showDatePicker(
           context: context,
           firstDate: currDate.subtract(const Duration(days: 2 * 365)),
           lastDate: currDate.add(const Duration(days: 365)),
-          initialDate: context.read<UserFormCubit>().state.startDate ?? currDate,
+          initialDate: initialDate,
         ) ??
-        context.read<UserFormCubit>().state.startDate ??
-        currDate;
+        initialDate;
   }
 
   @override
@@ -282,7 +283,9 @@ class _DetailsListState extends State<DetailsList> {
                         if (input == null || input.isEmpty) {
                           return null;
                         }
-
+                        if (double.tryParse(input) == null) {
+                          return context.l10n.price;
+                        }
                         return null;
                       },
                       onChanged: (value) {

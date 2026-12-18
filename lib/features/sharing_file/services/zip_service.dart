@@ -71,8 +71,6 @@ class ZipService {
           '📦 ZIP extraction completed in '
           '${stopwatch.elapsedMilliseconds} ms',
         );
-
-        inputStream.close();
       }
     } on Exception catch (e, s) {
       Error.throwWithStackTrace(e.toAppException(), s);

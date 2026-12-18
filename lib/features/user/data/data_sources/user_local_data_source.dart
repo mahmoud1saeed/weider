@@ -11,25 +11,30 @@ class UserLocalDataSource extends UserDataSource {
 
   UserLocalDataSource({required Box<UserModel> box}) : _box = box;
 
-  Future<void> importUsers({required List<UserModel> users}) async {
-    
-  }
+  Future<void> importUsers({required List<UserModel> users}) async {}
 
   @override
-  Future<Either<AppException, Unit>> storeUser({required UserModel user}) async {
-    final oldUser = _box.get(user.id);
-
+  Future<Either<AppException, Unit>> storeUser({
+    required UserModel user,
+  }) async {
     try {
+      final oldUser = _box.get(user.id);
       if (oldUser == null) {
         await _box.put(user.id, user);
         return right(unit);
       }
 
-      if (!(oldUser.updatedAt!.isAfter(user.updatedAt!))) {
+      final oldUpdatedAt = oldUser.updatedAt;
+      final newUpdatedAt = user.updatedAt;
+      if (oldUpdatedAt == null ||
+          newUpdatedAt == null ||
+          !oldUpdatedAt.isAfter(newUpdatedAt)) {
         await _box.put(user.id, user);
       }
       return right(unit);
     } on Exception catch (e) {
+      return left(e.toAppException());
+    } on Error catch (e) {
       return left(e.toAppException());
     }
   }
@@ -73,13 +78,12 @@ class UserLocalDataSource extends UserDataSource {
   }
 
   @override
-  Future<Either<AppException, Unit>> removeAllUsers() async{
+  Future<Either<AppException, Unit>> removeAllUsers() async {
     try {
-      
-        await _box.clear();
-    
+      await _box.clear();
+
       return right(unit);
-    }  on Exception catch (e) {
+    } on Exception catch (e) {
       return left(e.toAppException());
     } on Error catch (e) {
       return left(e.toAppException());
@@ -89,8 +93,10 @@ class UserLocalDataSource extends UserDataSource {
   @override
   Future<Either<AppException, Unit>> removeOneUser(String userId) async {
     try {
-        await _box.delete(userId);
+      await _box.delete(userId);
       return right(unit);
+    } on Exception catch (e) {
+      return left(e.toAppException());
     } on Error catch (e) {
       return left(e.toAppException());
     }
@@ -99,7 +105,7 @@ class UserLocalDataSource extends UserDataSource {
   @override
   Future<Either<AppException, Unit>> storeUsers({
     required List<UserModel> users,
-  }) async{
+  }) async {
     final Map<String, UserModel> entries = {
       for (var user in users) user.id: user,
     };

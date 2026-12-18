@@ -15,6 +15,8 @@ import 'package:weider/features/user/presentation/controllers/user_cubit/user_cu
 class FakeUserRepo implements UserRepoInterface {
   final Map<String, UserModel> store = {};
   bool failGetUsers = false;
+  bool failStore = false;
+  bool failRemove = false;
   bool throwOnStore = false;
   bool throwOnRemove = false;
 
@@ -36,6 +38,15 @@ class FakeUserRepo implements UserRepoInterface {
   Future<Either<AppErrorModel, Unit>> storeUser({
     required UserModel newUser,
   }) async {
+    if (failStore) {
+      return left(
+        AppErrorModel(
+          code: AppErrorCode.storage,
+          source: ErrorSource.storage,
+          message: 'store failed',
+        ),
+      );
+    }
     if (throwOnStore) {
       throw Exception('disk full');
     }
@@ -47,6 +58,15 @@ class FakeUserRepo implements UserRepoInterface {
   Future<Either<AppErrorModel, Unit>> removeUser({
     required String userId,
   }) async {
+    if (failRemove) {
+      return left(
+        AppErrorModel(
+          code: AppErrorCode.storage,
+          source: ErrorSource.storage,
+          message: 'remove failed',
+        ),
+      );
+    }
     if (throwOnRemove) {
       throw Exception('delete failed');
     }
@@ -195,6 +215,22 @@ void main() {
       expect(cubit.state.users.containsKey('u-fail'), isFalse);
     });
 
+    test(
+      'rolls back added user and returns false when repo returns Left',
+      () async {
+        final newUser = _user(id: 'u-left', name: 'Left Failure');
+        repo.failStore = true;
+
+        final ok = await cubit.putUser(newUser: newUser);
+
+        expect(ok, isFalse);
+        expect(cubit.state.isError(ActionType.putUser), isTrue);
+        expect(cubit.state.actionError(ActionType.putUser), 'store failed');
+        expect(cubit.state.users.containsKey('u-left'), isFalse);
+        expect(notifications.scheduled, isEmpty);
+      },
+    );
+
     test('rolls back edited user to previous version on failure', () async {
       final initial = _user(id: 'u1', name: 'Original', version: 0);
       await cubit.putUser(newUser: initial);
@@ -228,6 +264,18 @@ void main() {
       await cubit.removeUser(id: 'u1');
 
       expect(cubit.state.isError(ActionType.deleteUser), isTrue);
+      expect(cubit.state.users['u1'], user);
+    });
+
+    test('rolls back removed user when repository returns Left', () async {
+      final user = _user(id: 'u1', name: 'Keep Me Left');
+      await cubit.putUser(newUser: user);
+
+      repo.failRemove = true;
+      await cubit.removeUser(id: 'u1');
+
+      expect(cubit.state.isError(ActionType.deleteUser), isTrue);
+      expect(cubit.state.actionError(ActionType.deleteUser), 'remove failed');
       expect(cubit.state.users['u1'], user);
     });
   });
@@ -287,6 +335,16 @@ void main() {
         expect(renewed.subscriptions!.first.price, 250);
       },
     );
+
+    test('ignores renew when userId does not exist', () async {
+      await cubit.renew(
+        userId: 'missing-id',
+        interval: Intervals.month,
+        renewDate: DateTime(2026, 5, 1),
+      );
+
+      expect(cubit.state.users, isEmpty);
+    });
   });
 
   group('UserCubit.filterUsers', () {
