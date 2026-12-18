@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -25,11 +27,9 @@ final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 Future<void> init() async {
   final sw = Stopwatch()..start();
-  await HiveManager.init();
-  AppLogger.log(message: 'Hive init : ${sw.elapsed}', action: LogAction.info);
-  await ImageManager.init();
+  await Future.wait([HiveManager.init(), ImageManager.init()]);
   AppLogger.log(
-    message: 'image manager init: ${sw.elapsed}',
+    message: 'Hive & ImageManager init : ${sw.elapsed}',
     action: LogAction.info,
   );
   await MigrationService.migrate();
@@ -38,8 +38,9 @@ Future<void> init() async {
 
   initDI();
   AppLogger.log(message: 'initDi : ${sw.elapsed}', action: LogAction.info);
+
+  tz.initializeTimeZones();
   final notificationService = sl<NotificationService>();
-  await notificationService.requestPermission();
   await notificationService.init();
   AppLogger.log(
     message: 'notificationService : ${sw.elapsed}',
@@ -60,13 +61,13 @@ void main() async {
     action: LogAction.info,
   );
   sw.stop();
-  tz.initializeTimeZones();
 
   runApp(
     MultiBlocProvider(
       providers: [
         BlocProvider(create: (context) => sl<LocaleCubit>()),
         BlocProvider(create: (context) => sl<ImportFileCubit>()),
+        BlocProvider(create: (context) => sl<UserCubit>()),
       ],
       child: const MyApp(),
     ),
@@ -81,10 +82,16 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
+  late final ThemeData _lightTheme = LightTheme(context: context).themeData;
+  late final ThemeData _darkTheme = DarkTheme(context: context).themeData;
+
   @override
   void initState() {
     super.initState();
     ShareReceiver.start(context);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      unawaited(sl<NotificationService>().requestPermission());
+    });
   }
 
   @override
@@ -98,8 +105,8 @@ class _MyAppState extends State<MyApp> {
     return BlocBuilder<LocaleCubit, Locale>(
       builder: (context, locale) {
         return MaterialApp(
-          theme: LightTheme(context: context).themeData,
-          darkTheme: DarkTheme(context: context).themeData,
+          theme: _lightTheme,
+          darkTheme: _darkTheme,
           locale: locale,
           localizationsDelegates: const [
             AppLocalizations.delegate,
@@ -129,10 +136,7 @@ class _MyAppState extends State<MyApp> {
               textDirection: context.langCode == AppLanguage.ar
                   ? TextDirection.rtl
                   : TextDirection.ltr,
-              child: BlocProvider(
-                create: (context) => sl<UserCubit>(),
-                child: child!,
-              ),
+              child: child!,
             );
           },
         );

@@ -32,25 +32,27 @@ class MemberCard extends StatelessWidget {
                   radius: 34,
                   child: ClipRRect(
                     borderRadius: BorderRadiusGeometry.circular(34),
-                    child: Image(
-                      image:
-                          user.imageName != null && user.imageName!.isNotEmpty
-                          ? FileImage(
-                              ImageManager.getImageFile(user.imageName!),
-                            )
-                          : AssetImage(AppPngImages.unkownPerson),
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => Image.asset(
-                        AppPngImages.unkownPerson,
-                        fit: BoxFit.cover,
-                      ),
-                    ),
+                    child: user.imageName != null && user.imageName!.isNotEmpty
+                        ? Image.file(
+                            ImageManager.getImageFile(user.imageName!),
+                            cacheWidth: 256,
+                            cacheHeight: 256,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, _, _) => Image.asset(
+                              AppPngImages.unkownPerson,
+                              fit: BoxFit.cover,
+                            ),
+                          )
+                        : Image.asset(
+                            AppPngImages.unkownPerson,
+                            fit: BoxFit.cover,
+                          ),
                   ),
                 ),
               ),
 
-              Positioned(
-                right: 0,
+              PositionedDirectional(
+                end: 0,
                 bottom: 0,
                 child: Container(
                   height: 24,

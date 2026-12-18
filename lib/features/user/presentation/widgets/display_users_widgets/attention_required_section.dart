@@ -15,6 +15,22 @@ class AttentionRequiredSection extends StatelessWidget {
   final List<UserModel> activeUsers;
   @override
   Widget build(BuildContext context) {
+    int expiringToday = 0;
+    int expiring3Days = 0;
+    int expiring7Days = 0;
+    for (final user in activeUsers) {
+      final days = user.endDate.expireDay;
+      if (days == 0) {
+        expiringToday++;
+      }
+      if (days <= 3) {
+        expiring3Days++;
+      }
+      if (days <= 7) {
+        expiring7Days++;
+      }
+    }
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -36,9 +52,7 @@ class AttentionRequiredSection extends StatelessWidget {
               secondaryColor: AppColors.expireColor,
               fillColor: AppColors.expireColor.withValues(alpha: 0.2),
               icon: SvgPicture.asset(AppVectorImages.expireToday),
-              value: activeUsers
-                  .where((user) => user.endDate.expireDay == 0)
-                  .length,
+              value: expiringToday,
               expiredin: context.l10n.expiringToday,
             ),
             _CustomContainer(
@@ -46,9 +60,7 @@ class AttentionRequiredSection extends StatelessWidget {
               secondaryColor: AppColors.statusOrange.withValues(alpha: .2),
               fillColor: AppColors.surfaceVariant,
               icon: SvgPicture.asset(AppVectorImages.expire3),
-              value: activeUsers
-                  .where((user) => user.endDate.expireDay <= 3)
-                  .length,
+              value: expiring3Days,
               expiredin: context.l10n.expiring3Days,
             ),
             _CustomContainer(
@@ -56,9 +68,7 @@ class AttentionRequiredSection extends StatelessWidget {
               secondaryColor: AppColors.statusBlue,
               fillColor: AppColors.surfaceVariant,
               icon: SvgPicture.asset(AppVectorImages.expire7),
-              value: activeUsers
-                  .where((user) => user.endDate.expireDay <= 7)
-                  .length,
+              value: expiring7Days,
               expiredin: context.l10n.expiring7Days,
             ),
           ],
@@ -91,7 +101,7 @@ class _CustomContainer extends StatelessWidget {
         color: fillColor,
       ),
 
-      padding: EdgeInsets.all(16),
+      padding: const EdgeInsets.all(16),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.start,
         spacing: 12,

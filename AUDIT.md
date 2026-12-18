@@ -161,12 +161,12 @@
    - `lib/features/user/presentation/widgets/add_edit_users_widgets/image_part/image_with_status.dart`, `member_card.dart`, `renew_membership_dialog.dart`, `active_plan.dart`, `subscription_history.dart`: Added `errorBuilder` fallbacks, null-safe phone/interval/subscriptions guards, and fixed `Colors.black.withValues(alpha: .5)`.
 
 ### Phase 3: Performance (Small → Medium)
-6. **Unblock startup in `lib/main.dart`:**
-   - Move `tz.initializeTimeZones()` before `notificationService.init()` (or run off critical UI path), defer `notificationService.requestPermission()`, `Firebase.initializeApp()`, and `FirebaseAuthenticationService.init()` until after `runApp()` (or run non-dependent async inits in parallel via `Future.wait`), and hoist `UserCubit` into root `MultiBlocProvider` + cache `ThemeData`.
-7. **Scope rebuilds & memoize derived state:**
-   - `lib/features/user/presentation/controllers/user_cubit/user_state.dart`: Compute/cache `activeUsers`, `inActiveUsers`, and `totalMonthPrice` when `users` changes instead of on every getter read.
-   - `lib/features/user/presentation/widgets/display_users_widgets/display_users_body.dart`, `data_list_view.dart`, `attention_required_section.dart`: Add `buildWhen` / `BlocSelector`, collapse 3 `.where()` passes into 1 single pass in `AttentionRequiredSection`, and remove `build()`-time state mutation in `lib/features/user/presentation/view/users_list_screen.dart`.
-   - Add `const` constructors across leaf widgets and `SliverGap`/`EdgeInsets`.
+- [x] **6. Unblock startup in `lib/main.dart`:**
+   - Moved `tz.initializeTimeZones()` before `notificationService.init()`, parallelized `HiveManager.init()` & `ImageManager.init()` via `Future.wait` before `MigrationService.migrate()`, deferred `notificationService.requestPermission()` post-frame after `runApp()`, hoisted `UserCubit` into root `MultiBlocProvider`, and cached `_lightTheme` / `_darkTheme` in `_MyAppState`.
+- [x] **7. Scope rebuilds & memoize derived state:**
+   - `lib/features/user/presentation/controllers/user_cubit/user_state.dart`: Memoized `activeUsers`, `inActiveUsers`, and `totalMonthPrice` via `late final` fields and included `filteredUser` in `props`.
+   - `lib/features/user/presentation/widgets/display_users_widgets/display_users_body.dart`, `data_list_view.dart`, `attention_required_section.dart`: Added `listenWhen`/`buildWhen`, collapsed 3 `.where()` passes into 1 single loop in `AttentionRequiredSection`, and eliminated `build()`-time state mutation in `lib/features/user/presentation/view/users_list_screen.dart`.
+   - Bounded `FileImage` decoding with `cacheWidth`/`cacheHeight` (`400x400` in `image_with_status.dart`, `256x256` in `member_card.dart`), switched badge positioning to `PositionedDirectional`, and added `const` constructors across touched widgets/gaps/paddings.
 
 ### Phase 4: Architecture Polish (Medium)
 8. **Restore Clean Architecture boundaries:**

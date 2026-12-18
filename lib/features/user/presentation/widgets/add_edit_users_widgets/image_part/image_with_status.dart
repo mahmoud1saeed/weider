@@ -41,20 +41,27 @@ class ImageWithStatus extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: BorderRadiusGeometry.circular(12),
-        child: Image(
-          image: imageName != null && imageName.isNotEmpty
-              ? FileImage(ImageManager.getImageFile(imageName))
-              : AssetImage(AppPngImages.unkownPerson),
-          fit: BoxFit.cover,
-          width: width,
-          height: width,
-          errorBuilder: (_, _, _) => Image.asset(
-            AppPngImages.unkownPerson,
-            fit: BoxFit.cover,
-            width: width,
-            height: width,
-          ),
-        ),
+        child: imageName != null && imageName.isNotEmpty
+            ? Image.file(
+                ImageManager.getImageFile(imageName),
+                cacheWidth: 400,
+                cacheHeight: 400,
+                fit: BoxFit.cover,
+                width: width,
+                height: width,
+                errorBuilder: (_, _, _) => Image.asset(
+                  AppPngImages.unkownPerson,
+                  fit: BoxFit.cover,
+                  width: width,
+                  height: width,
+                ),
+              )
+            : Image.asset(
+                AppPngImages.unkownPerson,
+                fit: BoxFit.cover,
+                width: width,
+                height: width,
+              ),
       ),
     );
   }
@@ -72,15 +79,17 @@ class ImageWithStatus extends StatelessWidget {
           child: imageFile(imageName, size),
         ),
 
-        Positioned(
+        PositionedDirectional(
           top: 0,
-          right: 0,
+          end: 0,
           child: Container(
             decoration: BoxDecoration(
               color: isActive ? AppColors.primary : AppColors.errorDark,
-              borderRadius: BorderRadius.only(bottomLeft: Radius.circular(24)),
+              borderRadius: const BorderRadiusDirectional.only(
+                bottomStart: Radius.circular(24),
+              ),
             ),
-            padding: EdgeInsets.fromLTRB(10, 4, 4, 10),
+            padding: const EdgeInsetsDirectional.fromSTEB(10, 4, 4, 10),
             child: Text(
               isActive ? context.l10n.active : context.l10n.expired,
               style: context.med14.copyWith(letterSpacing: 1),

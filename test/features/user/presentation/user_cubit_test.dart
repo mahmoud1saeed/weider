@@ -364,5 +364,23 @@ void main() {
       await cubit.filterUsers(userName: 'علي');
       expect(cubit.state.filteredUser?.map((u) => u.id).toList(), ['2']);
     });
+
+    test('memoizes activeUsers and inActiveUsers per UserState instance', () {
+      final state = UserState(
+        users: {
+          '1': _user(id: '1', name: 'Active', startDate: DateTime.now()),
+          '2': _user(
+            id: '2',
+            name: 'Expired',
+            startDate: DateTime.now().subtract(const Duration(days: 90)),
+          ),
+        },
+      );
+
+      expect(identical(state.activeUsers, state.activeUsers), isTrue);
+      expect(identical(state.inActiveUsers, state.inActiveUsers), isTrue);
+      expect(state.activeUsers.map((u) => u.id).toList(), ['1']);
+      expect(state.inActiveUsers.map((u) => u.id).toList(), ['2']);
+    });
   });
 }

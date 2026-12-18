@@ -131,7 +131,11 @@ class _DisplayUsersBodyState extends State<HomeScreenBody> with RouteAware {
           child: CustomScrollView(
             slivers: [
               BlocConsumer<UserCubit, UserState>(
+                listenWhen: (previous, current) =>
+                    previous.actions != current.actions,
                 listener: UserCubitListener.listen,
+                buildWhen: (previous, current) =>
+                    previous.users != current.users,
                 builder: (context, state) {
                   return SliverMainAxisGroup(
                     slivers: [
@@ -141,13 +145,13 @@ class _DisplayUsersBodyState extends State<HomeScreenBody> with RouteAware {
                         expiredMembers: state.inActiveUsers.length,
                         monthRevenue: state.totalMonthPrice,
                       ),
-                      SliverGap(24),
+                      const SliverGap(24),
                       SliverToBoxAdapter(
                         child: AttentionRequiredSection(
                           activeUsers: state.activeUsers,
                         ),
                       ),
-                      SliverGap(24),
+                      const SliverGap(24),
                     ],
                   );
                 },
