@@ -142,6 +142,9 @@
   - Removed `firebase_core`, `firebase_auth`, `cloud_firestore`, `google_sign_in`, `dio`, `flutter_dotenv`, and `.env` asset entry from `pubspec.yaml` (kept `assets/images/weider.png` for `flutter_launcher_icons.yaml` & `flutter_native_splash.yaml`).
   - Deleted `lib/firebase_options.dart`, `lib/features/Authentication/`, `lib/core/services/{firebase_authentication_service,firebase_firestore_service,cloudinary_service}.dart`, `lib/features/user/data/data_sources/user_remote_data_source.dart`, `lib/core/apis_helper/{api_generic,dio_generic,api_constants}.dart`, `lib/core/apis_helper/errors/api_error_handler.dart`, `lib/core/dtos/cloudinary_upload_response.dart`, and `lib/core/constants/env_keys.dart`.
   - Simplified `lib/main.dart`, `lib/core/routes.dart`, `lib/core/dependency_injection/di.dart`, `lib/features/user/domain/repo_interface/user_repo_interface.dart`, `lib/features/user/data/repos/user_repo_impl.dart`, `lib/core/exceptions.dart`, `lib/core/apis_helper/errors/app_error_model.dart`, and `lib/core/helpers/app_logger.dart` while preserving all `@HiveType`/`@HiveField` schemas in `UserModel` & `SubscriptionModel`.
+- [x] **1C. Android & Root Firebase Config Cleanup:**
+  - Removed `com.google.gms.google-services` plugin from `android/settings.gradle.kts`, `android/build.gradle.kts`, and `android/app/build.gradle.kts`, and removed `firebase-bom`, `firebase-auth`, and `googleid` from `android/app/build.gradle.kts`.
+  - Deleted `android/app/google-services.json`, `.firebaserc`, `firebase.json`, `firestore.indexes.json`, and `firestore.rules` (left `.env` untouched).
 
 ### Phase 2: Reliability & Tests (Small → Medium)
 3. **Add core domain/helper unit tests first (`test/`):**
