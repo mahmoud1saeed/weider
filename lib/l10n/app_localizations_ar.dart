@@ -287,4 +287,28 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get clearFilters => 'مسح الفلاتر';
+
+  @override
+  String get dailySummaryTitle => 'ملخص الاشتراكات اليومي';
+
+  @override
+  String dailySummaryBody(int expiringCount, int expiredCount) {
+    return '$expiringCount اشتراك على وشك الانتهاء، و$expiredCount منتهي.';
+  }
+
+  @override
+  String get reminderSettings => 'إعدادات التذكير';
+
+  @override
+  String get reminderTime => 'وقت التذكير';
+
+  @override
+  String get dailySummaryReminder => 'تذكير الملخص اليومي';
+
+  @override
+  String get dailySummarySubtitle =>
+      'إشعار يومي عند وجود اشتراكات منتهية أو قاربت على الانتهاء';
+
+  @override
+  String get reminderUpdated => 'تم تحديث إعدادات التذكير';
 }

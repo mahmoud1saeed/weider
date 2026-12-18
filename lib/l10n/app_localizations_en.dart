@@ -287,4 +287,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get clearFilters => 'Clear filters';
+
+  @override
+  String get dailySummaryTitle => 'Daily Membership Summary';
+
+  @override
+  String dailySummaryBody(int expiringCount, int expiredCount) {
+    return '$expiringCount expiring soon, $expiredCount expired.';
+  }
+
+  @override
+  String get reminderSettings => 'Reminder Settings';
+
+  @override
+  String get reminderTime => 'Reminder Time';
+
+  @override
+  String get dailySummaryReminder => 'Daily Summary Reminder';
+
+  @override
+  String get dailySummarySubtitle =>
+      'Notify daily when members are expiring soon or expired';
+
+  @override
+  String get reminderUpdated => 'Reminder settings updated';
 }

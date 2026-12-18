@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
-import 'package:timezone/data/latest.dart' as tz;
+import 'package:weider/core/utils/timezone_helper.dart';
 import 'package:weider/core/apis_helper/errors/app_error_model.dart';
 import 'package:weider/core/apis_helper/errors/enums/app_error_code.dart';
 import 'package:weider/core/apis_helper/errors/enums/error_source.dart';
@@ -126,7 +126,7 @@ UserModel _user({
 
 void main() {
   setUpAll(() {
-    tz.initializeTimeZones();
+    configureLocalTimeZone();
   });
 
   late FakeUserRepo repo;
@@ -141,6 +141,8 @@ void main() {
       storeUserUseCase: StoreUserUseCase(
         repo: repo,
         notificationService: notifications,
+        getReminderTime: () async => (hour: 9, minute: 0),
+        getDailySummaryEnabled: () async => false,
       ),
     );
   });

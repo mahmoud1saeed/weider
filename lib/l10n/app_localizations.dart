@@ -631,6 +631,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clear filters'**
   String get clearFilters;
+
+  /// No description provided for @dailySummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Membership Summary'**
+  String get dailySummaryTitle;
+
+  /// No description provided for @dailySummaryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{expiringCount} expiring soon, {expiredCount} expired.'**
+  String dailySummaryBody(int expiringCount, int expiredCount);
+
+  /// No description provided for @reminderSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder Settings'**
+  String get reminderSettings;
+
+  /// No description provided for @reminderTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder Time'**
+  String get reminderTime;
+
+  /// No description provided for @dailySummaryReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Summary Reminder'**
+  String get dailySummaryReminder;
+
+  /// No description provided for @dailySummarySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notify daily when members are expiring soon or expired'**
+  String get dailySummarySubtitle;
+
+  /// No description provided for @reminderUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder settings updated'**
+  String get reminderUpdated;
 }
 
 class _AppLocalizationsDelegate

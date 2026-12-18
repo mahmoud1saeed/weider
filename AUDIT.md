@@ -181,3 +181,11 @@
   - Created `lib/core/theme/app_layout.dart` with standard spacing, radii, and `600dp` breakpoint helpers (`isCompact` / `isExpanded` / `isWidthExpanded`).
   - Upgraded `HomeScreen`, `SummarySection`, `AttentionRequiredSection`, `SearchBar`, `CustomTextInputField`, `DayRemaingingContainer`, `PhoneWithContacts`, `UserCard`, `DismissibleUserCard`, `UserCardList`, `DataListView`, and `HomeScreenBody` for overflow resistance (`FittedBox.scaleDown`, `Flexible`, `TextOverflow.ellipsis`), RTL-safe directional geometry, clear (`X`) search button, status filter chips (`All` / `Active` / `Inactive`), localized empty state (`lib/l10n/*.arb`), and a 2-column member grid at `>= 600dp`.
   - Upgraded `PutUserScreen`, `DetailsList`, `IntervalSelection`, and `RenewMembershipDialog` with `SafeArea`, `MediaQuery.viewInsetsOf` keyboard padding, `600dp` max width constraint, and `TextInputAction.next` keyboard flow.
+
+### Phase 5B: Notifications & Reminders Upgrade
+- [x] **10. Reliable Scheduling, Timezone, Settings & L10n:**
+  - Verified `RECEIVE_BOOT_COMPLETED`, `ScheduledNotificationReceiver`, and `ScheduledNotificationBootReceiver` in `android/app/src/main/AndroidManifest.xml`, and added explicit `POST_NOTIFICATIONS` permission.
+  - Added `lib/core/utils/timezone_helper.dart` (`configureLocalTimeZone()`) so `tz.local` matches the device offset instead of defaulting to UTC, and updated `lib/main.dart` to call it before `notificationService.init()`.
+  - Hardened `lib/features/user/domain/services/notifications/local_notification_adapter.dart` with `canScheduleExactNotifications()` checks, `AndroidScheduleMode.inexactAllowWhileIdle` fallback on `PlatformException`, future-date guards, terminated-app launch routing, and `repeatDaily` (`DateTimeComponents.time`) support.
+  - Added persisted reminder time (`9:00 AM` default) & daily summary toggle in `lib/core/managers/shared_pref_manager.dart`, localized notification copy in `lib/l10n/app_{en,ar}.arb`, `ReminderSettingsSheet` in `lib/features/user/presentation/widgets/reminder_settings_sheet.dart`, and smart cancellation/rescheduling in `StoreUserUseCase` & `UserCubit`.
+  - Added `test/features/user/domain/store_user_use_case_test.dart` (all 51 tests passing, 0 analyzer issues).

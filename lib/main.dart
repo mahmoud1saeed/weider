@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:timezone/data/latest.dart' as tz;
 import 'package:weider/core/cubit_observer.dart';
 import 'package:weider/core/dependency_injection/di.dart';
 import 'package:weider/core/extension/locale_on_context.dart';
@@ -14,6 +13,7 @@ import 'package:weider/core/services/migration/migration_service.dart';
 import 'package:weider/core/theme/app_theme.dart';
 import 'package:weider/core/managers/hive_manager.dart';
 import 'package:weider/core/utils/locale_cubit.dart';
+import 'package:weider/core/utils/timezone_helper.dart';
 import 'package:weider/features/user/domain/services/notifications/notification_service.dart';
 import 'package:weider/features/user/presentation/controllers/user_cubit/user_cubit.dart';
 import 'package:weider/l10n/app_localizations.dart';
@@ -39,7 +39,7 @@ Future<void> init() async {
   initDI();
   AppLogger.log(message: 'initDi : ${sw.elapsed}', action: LogAction.info);
 
-  tz.initializeTimeZones();
+  configureLocalTimeZone();
   final notificationService = sl<NotificationService>();
   await notificationService.init();
   AppLogger.log(
@@ -65,7 +65,7 @@ void main() async {
   runApp(
     MultiBlocProvider(
       providers: [
-        BlocProvider(create: (context) => sl<LocaleCubit>()),
+        BlocProvider.value(value: sl<LocaleCubit>()),
         BlocProvider(create: (context) => sl<ImportFileCubit>()),
         BlocProvider(create: (context) => sl<UserCubit>()),
       ],

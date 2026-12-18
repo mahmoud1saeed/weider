@@ -88,5 +88,18 @@
     "noMembersYet": "لا يوجد أعضاء بعد",
     "noMembersHint": "اضغط على + لتسجيل أول متدرب.",
     "noMatchingMembers": "لا يوجد أعضاء مطابقون",
-    "clearFilters": "مسح الفلاتر"
+    "clearFilters": "مسح الفلاتر",
+    "dailySummaryTitle": "ملخص الاشتراكات اليومي",
+    "dailySummaryBody": "{expiringCount} اشتراك على وشك الانتهاء، و{expiredCount} منتهي.",
+    "@dailySummaryBody": {
+        "placeholders": {
+            "expiringCount": { "type": "int" },
+            "expiredCount": { "type": "int" }
+        }
+    },
+    "reminderSettings": "إعدادات التذكير",
+    "reminderTime": "وقت التذكير",
+    "dailySummaryReminder": "تذكير الملخص اليومي",
+    "dailySummarySubtitle": "إشعار يومي عند وجود اشتراكات منتهية أو قاربت على الانتهاء",
+    "reminderUpdated": "تم تحديث إعدادات التذكير"
 }

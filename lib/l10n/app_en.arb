@@ -88,6 +88,19 @@
     "noMembersYet": "No members yet",
     "noMembersHint": "Tap + to register your first athlete.",
     "noMatchingMembers": "No matching members",
-    "clearFilters": "Clear filters"
+    "clearFilters": "Clear filters",
+    "dailySummaryTitle": "Daily Membership Summary",
+    "dailySummaryBody": "{expiringCount} expiring soon, {expiredCount} expired.",
+    "@dailySummaryBody": {
+        "placeholders": {
+            "expiringCount": { "type": "int" },
+            "expiredCount": { "type": "int" }
+        }
+    },
+    "reminderSettings": "Reminder Settings",
+    "reminderTime": "Reminder Time",
+    "dailySummaryReminder": "Daily Summary Reminder",
+    "dailySummarySubtitle": "Notify daily when members are expiring soon or expired",
+    "reminderUpdated": "Reminder settings updated"
 
 }

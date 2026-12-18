@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer';
 
 import 'package:equatable/equatable.dart';
@@ -64,6 +65,7 @@ class UserCubit extends Cubit<UserState> {
               status: RequestStatus.success,
             ),
           );
+          unawaited(_storeUserUseCase.syncDailySummary(state.users.values));
           return true;
         },
       );
@@ -113,12 +115,15 @@ class UserCubit extends Cubit<UserState> {
                 error: error.message ?? 'Failed To Remove User',
               ),
         ),
-        (_) => emit(
-          state.updateAction(
-            ActionType.deleteUser,
-            status: RequestStatus.success,
-          ),
-        ),
+        (_) {
+          emit(
+            state.updateAction(
+              ActionType.deleteUser,
+              status: RequestStatus.success,
+            ),
+          );
+          unawaited(_cancelAndSyncAfterDelete(id));
+        },
       );
     } catch (e) {
       emit(
@@ -163,6 +168,7 @@ class UserCubit extends Cubit<UserState> {
                 status: RequestStatus.success,
               ),
         );
+        unawaited(_storeUserUseCase.syncDailySummary(usersMap.values));
       },
     );
   }
@@ -222,6 +228,15 @@ class UserCubit extends Cubit<UserState> {
         )
         .copyWith(startDate: newStartDate, intervalTime: interval);
     await putUser(newUser: updatedUser);
+  }
+
+  Future<void> _cancelAndSyncAfterDelete(String userId) async {
+    await _storeUserUseCase.cancelForUser(userId);
+    await _storeUserUseCase.syncDailySummary(state.users.values);
+  }
+
+  Future<void> rescheduleReminders() async {
+    await _storeUserUseCase.rescheduleAll(state.users.values);
   }
 
   void resetAction(ActionType action) {

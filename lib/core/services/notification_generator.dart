@@ -1,6 +1,8 @@
 class NotificationIdGenerator {
   NotificationIdGenerator._();
 
+  static const int dailySummaryId = 0x7ffffffe;
+
   /// Stable 32-bit FNV-1a hash
   static int fromUserId(String userId) {
     const int fnvPrime = 0x01000193;

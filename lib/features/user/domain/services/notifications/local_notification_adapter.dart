@@ -1,6 +1,9 @@
 import 'dart:developer';
 
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:timezone/timezone.dart' as tz;
 import 'package:weider/features/user/domain/services/notifications/notification_request.dart';
 import 'package:weider/features/user/domain/services/notifications/notification_service.dart';
 import 'package:weider/main.dart';
@@ -10,17 +13,21 @@ import '../../../../../core/routes.dart';
 class LocalNotificationAdapter implements NotificationService {
   LocalNotificationAdapter();
 
-  
   final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
 
   static const String _channelId = "subscription";
   static const String _channelName = "Subscription";
 
+  AndroidFlutterLocalNotificationsPlugin? get _androidPlugin => _plugin
+      .resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin
+      >();
+
   @pragma('vm:entry-point')
   static void onBackgroundNotificationTap(NotificationResponse response) {
     final payload = response.payload;
-    if (payload == null) return;
+    if (payload == null || payload.isEmpty) return;
 
     navigatorKey.currentState?.pushNamed(
       ScreensName.userInfo,
@@ -40,15 +47,24 @@ class LocalNotificationAdapter implements NotificationService {
     );
 
     await _createChannel();
+
+    final launchDetails = await _plugin.getNotificationAppLaunchDetails();
+    final launchPayload = launchDetails?.notificationResponse?.payload;
+    if ((launchDetails?.didNotificationLaunchApp ?? false) &&
+        launchPayload != null &&
+        launchPayload.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        navigatorKey.currentState?.pushNamed(
+          ScreensName.userInfo,
+          arguments: launchPayload,
+        );
+      });
+    }
   }
 
   @override
   Future<void> requestPermission() async {
-    await _plugin
-        .resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin
-        >()
-        ?.requestNotificationsPermission();
+    await _androidPlugin?.requestNotificationsPermission();
   }
 
   Future<void> _createChannel() async {
@@ -59,11 +75,7 @@ class LocalNotificationAdapter implements NotificationService {
       importance: Importance.high,
     );
 
-    await _plugin
-        .resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin
-        >()
-        ?.createNotificationChannel(channel);
+    await _androidPlugin?.createNotificationChannel(channel);
   }
 
   void _onNotificationTap(NotificationResponse response) {
@@ -71,7 +83,7 @@ class LocalNotificationAdapter implements NotificationService {
 
     log("Notification payload: $payload");
 
-    if (payload == null) return;
+    if (payload == null || payload.isEmpty) return;
 
     navigatorKey.currentState?.pushNamed(
       ScreensName.userInfo,
@@ -91,29 +103,81 @@ class LocalNotificationAdapter implements NotificationService {
     );
   }
 
+  Future<AndroidScheduleMode> _resolveScheduleMode() async {
+    try {
+      final canExact = await _androidPlugin?.canScheduleExactNotifications();
+      if (canExact == true) {
+        return AndroidScheduleMode.exactAllowWhileIdle;
+      }
+    } on PlatformException catch (e) {
+      log("Exact alarm permission check failed: ${e.message}");
+    }
+    return AndroidScheduleMode.inexactAllowWhileIdle;
+  }
+
   @override
   Future<void> showNow({required NotificationRequest request}) async {
-    await _plugin.show(
-      request.id,
-      request.title,
-      request.body,
-      _notificationDetails,
-      payload: request.payload,
-
-    );
+    try {
+      await _plugin.show(
+        request.id,
+        request.title,
+        request.body,
+        _notificationDetails,
+        payload: request.payload,
+      );
+    } on PlatformException catch (e) {
+      log("Failed to show notification ${request.id}: ${e.message}");
+    }
   }
 
   @override
   Future<void> schedule({required NotificationRequest request}) async {
-    await _plugin.zonedSchedule(
-      request.id,
-      request.title,
-      request.body,
-      request.scheduleDate,
-      _notificationDetails,
-      payload: request.payload,
-      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-    );
+    if (!request.repeatDaily &&
+        !request.scheduleDate.isAfter(tz.TZDateTime.now(tz.local))) {
+      return;
+    }
+
+    final mode = await _resolveScheduleMode();
+    final matchComponents = request.repeatDaily
+        ? DateTimeComponents.time
+        : null;
+
+    try {
+      await _plugin.zonedSchedule(
+        request.id,
+        request.title,
+        request.body,
+        request.scheduleDate,
+        _notificationDetails,
+        payload: request.payload,
+        androidScheduleMode: mode,
+        matchDateTimeComponents: matchComponents,
+      );
+    } on PlatformException catch (e) {
+      if (mode == AndroidScheduleMode.exactAllowWhileIdle) {
+        try {
+          await _plugin.zonedSchedule(
+            request.id,
+            request.title,
+            request.body,
+            request.scheduleDate,
+            _notificationDetails,
+            payload: request.payload,
+            androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+            matchDateTimeComponents: matchComponents,
+          );
+          return;
+        } on PlatformException catch (fallbackError) {
+          log(
+            "Fallback inexact schedule failed for ${request.id}: ${fallbackError.message}",
+          );
+        }
+      } else {
+        log("Failed to schedule notification ${request.id}: ${e.message}");
+      }
+    } on ArgumentError catch (e) {
+      log("Invalid schedule arguments for ${request.id}: $e");
+    }
   }
 
   @override

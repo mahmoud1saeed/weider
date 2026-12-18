@@ -6,6 +6,7 @@ class NotificationRequest {
   final String body;
   final String? payload;
   final TZDateTime scheduleDate;
+  final bool repeatDaily;
 
   const NotificationRequest({
     required this.id,
@@ -13,5 +14,6 @@ class NotificationRequest {
     required this.body,
     this.payload,
     required this.scheduleDate,
+    this.repeatDaily = false,
   });
 }

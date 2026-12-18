@@ -1,5 +1,6 @@
 import 'package:get_it/get_it.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:weider/l10n/app_localizations.dart';
 import 'package:weider/core/managers/hive_manager.dart';
 import 'package:weider/core/utils/locale_cubit.dart';
 import 'package:weider/features/user/data/models/user_form_dto.dart';
@@ -101,7 +102,11 @@ void _initUseCases() {
   );
 
   sl.registerLazySingleton<StoreUserUseCase>(
-    () => StoreUserUseCase(repo: sl(), notificationService: sl()),
+    () => StoreUserUseCase(
+      repo: sl(),
+      notificationService: sl(),
+      getL10n: () => lookupAppLocalizations(sl<LocaleCubit>().state),
+    ),
   );
 }
 
@@ -121,7 +126,7 @@ void _initControllers() {
   sl.registerFactory<ImportFileCubit>(
     () => ImportFileCubit(usecase: sl<ImportFileUseCase>()),
   );
-  sl.registerFactory<LocaleCubit>(() => LocaleCubit());
+  sl.registerLazySingleton<LocaleCubit>(() => LocaleCubit());
 
   sl.registerFactoryParam<UserFormCubit, UserFormDto, void>(
     (userFromDto, _) => UserFormCubit(userFromDto),
