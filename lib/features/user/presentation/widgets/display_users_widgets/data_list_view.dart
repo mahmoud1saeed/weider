@@ -7,11 +7,12 @@ import 'package:weider/core/extension/with_color_on_text_style.dart';
 import 'package:weider/core/theme/app_colors.dart';
 import 'package:weider/core/theme/app_layout.dart';
 import 'package:weider/features/user/data/models/user_model/user_model.dart';
+import 'package:weider/features/user/domain/services/payment_mode.dart';
 import 'package:weider/features/user/presentation/controllers/user_cubit/user_cubit.dart';
 
 import 'user_card_list.dart';
 
-enum MemberFilter { all, active, inactive }
+enum MemberFilter { all, active, inactive, pending }
 
 class DataListView extends StatelessWidget {
   const DataListView({
@@ -40,6 +41,10 @@ class DataListView extends StatelessWidget {
             baseUsers.where((u) => u.isActive).toList(growable: false),
           MemberFilter.inactive =>
             baseUsers.where((u) => !u.isActive).toList(growable: false),
+          MemberFilter.pending =>
+            baseUsers
+                .where((u) => PaymentModeHelper.totalRemainingForUser(u) > 0)
+                .toList(growable: false),
         };
 
         if (users.isEmpty) {

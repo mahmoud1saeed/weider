@@ -154,5 +154,52 @@
         "placeholders": {
             "error": { "type": "String" }
         }
-    }
+    },
+    "paymentModeLabel": "طريقة الدفع",
+    "paymentFull": "كامل",
+    "paymentPartialAdvance": "جزئي / مقدم",
+    "paymentDeferred": "آجل",
+    "amountPaid": "المبلغ المدفوع",
+    "amountPaidHint": "أدخل المبلغ المدفوع",
+    "amountPaidValidation": "أدخل مبلغاً صحيحاً (0 أو أكثر).",
+    "dueDateOptional": "تاريخ الاستحقاق (اختياري)",
+    "dueDateLabel": "الاستحقاق: {date}",
+    "@dueDateLabel": {
+        "placeholders": {
+            "date": { "type": "String" }
+        }
+    },
+    "remainingBalanceBadge": "متبقي: {amount}",
+    "@remainingBalanceBadge": {
+        "placeholders": {
+            "amount": { "type": "String" }
+        }
+    },
+    "advanceCreditBadge": "رصيد: {amount}",
+    "@advanceCreditBadge": {
+        "placeholders": {
+            "amount": { "type": "String" }
+        }
+    },
+    "recordPayment": "تسجيل دفعة",
+    "payRemaining": "دفع المتبقي ({amount})",
+    "@payRemaining": {
+        "placeholders": {
+            "amount": { "type": "String" }
+        }
+    },
+    "paymentAmount": "مبلغ الدفعة",
+    "paymentAmountValidation": "أدخل مبلغاً أكبر من صفر.",
+    "paymentNoteOptional": "ملاحظة (اختياري)",
+    "paymentHistory": "سجل المدفوعات",
+    "pendingReceivables": "مستحقات معلقة",
+    "pendingPaymentFilter": "دفع معلق",
+    "pendingMembersCount": "{count} معلق",
+    "@pendingMembersCount": {
+        "placeholders": {
+            "count": { "type": "int" }
+        }
+    },
+    "paidLabel": "المدفوع",
+    "paymentRecorded": "تم تسجيل الدفعة"
 }

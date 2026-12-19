@@ -77,6 +77,13 @@ class _DisplayUsersBodyState extends State<HomeScreenBody> with RouteAware {
                         activeMembers: state.activeUsers.length,
                         expiredMembers: state.inActiveUsers.length,
                         monthRevenue: state.totalMonthPrice,
+                        pendingReceivables: state.paymentTotals.totalPending,
+                        pendingCount:
+                            state.paymentTotals.partialCount +
+                            state.paymentTotals.unpaidCount,
+                        onPendingTap: () {
+                          setState(() => _statusFilter = MemberFilter.pending);
+                        },
                       ),
                       const SliverGap(24),
                       SliverToBoxAdapter(

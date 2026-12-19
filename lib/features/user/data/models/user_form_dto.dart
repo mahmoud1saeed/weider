@@ -1,6 +1,7 @@
 // ignore_for_file: public_member_api_docs, sort_constructors_first
 import 'package:weider/core/constants/intervals/intervals.dart';
 import 'package:weider/features/user/data/models/user_model/user_model.dart';
+import 'package:weider/features/user/domain/services/payment_mode.dart';
 
 class UserFormDto {
   final String? name;
@@ -9,6 +10,9 @@ class UserFormDto {
   final DateTime? startDate;
   final double? price;
   final String? notes;
+  final PaymentMode paymentMode;
+  final double? initialAmountPaid;
+  final DateTime? paymentDueDate;
 
   UserFormDto({
     this.name,
@@ -17,6 +21,9 @@ class UserFormDto {
     this.startDate,
     this.price,
     this.notes,
+    this.paymentMode = PaymentMode.full,
+    this.initialAmountPaid,
+    this.paymentDueDate,
   });
 
   UserFormDto copyWith({
@@ -26,6 +33,11 @@ class UserFormDto {
     DateTime? startDate,
     double? price,
     String? notes,
+    PaymentMode? paymentMode,
+    double? initialAmountPaid,
+    bool clearInitialAmountPaid = false,
+    DateTime? paymentDueDate,
+    bool clearPaymentDueDate = false,
   }) {
     return UserFormDto(
       name: name ?? this.name,
@@ -34,6 +46,13 @@ class UserFormDto {
       startDate: startDate ?? this.startDate,
       price: price ?? this.price,
       notes: notes ?? this.notes,
+      paymentMode: paymentMode ?? this.paymentMode,
+      initialAmountPaid: clearInitialAmountPaid
+          ? null
+          : (initialAmountPaid ?? this.initialAmountPaid),
+      paymentDueDate: clearPaymentDueDate
+          ? null
+          : (paymentDueDate ?? this.paymentDueDate),
     );
   }
 
@@ -44,7 +63,7 @@ class UserFormDto {
       price: user.price,
       intervals: user.intervalTime!,
       notes: user.note,
-      phoneNumber: user.phone
+      phoneNumber: user.phone,
     );
   }
 }

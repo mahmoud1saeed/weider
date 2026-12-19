@@ -6,8 +6,10 @@ import 'package:weider/core/routes.dart';
 import 'package:weider/core/theme/app_colors.dart';
 import 'package:weider/core/theme/app_layout.dart';
 import 'package:weider/features/user/data/models/user_model/user_model.dart';
+import 'package:weider/features/user/domain/services/payment_mode.dart';
 import 'package:weider/features/user/presentation/widgets/display_users_widgets/UserCard/day_remaining_container.dart';
 import 'package:weider/features/user/presentation/widgets/display_users_widgets/UserCard/image_review.dart';
+import 'package:weider/features/user/presentation/widgets/payment/payment_status_badge.dart';
 import 'package:weider/features/user/presentation/widgets/renew_button.dart';
 import 'package:weider/features/user/presentation/widgets/user_info_widgets/contact_info.dart';
 
@@ -79,6 +81,14 @@ class UserCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: context.semiB20.withColor(AppColors.white),
+                ),
+                PaymentStatusBadge(
+                  remainingAmount: PaymentModeHelper.totalRemainingForUser(
+                    userModel,
+                  ),
+                  advanceBalance: PaymentModeHelper.totalAdvanceForUser(
+                    userModel,
+                  ),
                 ),
                 _LastRow(user: userModel),
               ],

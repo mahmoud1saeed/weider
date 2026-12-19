@@ -59,6 +59,11 @@ class SearchAndMemberList extends StatelessWidget {
                   selected: statusFilter == MemberFilter.inactive,
                   onSelected: () => onFilterChanged(MemberFilter.inactive),
                 ),
+                _StatusFilterChip(
+                  label: context.l10n.pendingPaymentFilter,
+                  selected: statusFilter == MemberFilter.pending,
+                  onSelected: () => onFilterChanged(MemberFilter.pending),
+                ),
               ],
             ),
           ),

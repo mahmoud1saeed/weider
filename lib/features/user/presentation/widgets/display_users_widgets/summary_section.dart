@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gap/gap.dart';
 import 'package:weider/core/extension/format_number_on_num.dart';
 import 'package:weider/core/extension/text_style_on_context.dart';
 import 'package:weider/core/extension/with_color_on_text_style.dart';
@@ -6,6 +7,7 @@ import 'package:weider/core/helpers/current_month_name.dart';
 import 'package:weider/core/routes.dart';
 import 'package:weider/core/theme/app_colors.dart';
 import 'package:weider/core/theme/app_layout.dart';
+import 'package:weider/features/user/presentation/widgets/display_users_widgets/pending_receivables_card.dart';
 
 import '../../../../../core/extension/localization_on_string.dart';
 
@@ -16,13 +18,19 @@ class SummarySection extends StatelessWidget {
     required this.activeMembers,
     required this.expiredMembers,
     required this.monthRevenue,
+    this.pendingReceivables = 0,
+    this.pendingCount = 0,
+    this.onPendingTap,
   });
   final int totalMembers, activeMembers, expiredMembers;
   final double monthRevenue;
+  final double pendingReceivables;
+  final int pendingCount;
+  final VoidCallback? onPendingTap;
   @override
   Widget build(BuildContext context) {
     final textScale = MediaQuery.textScalerOf(context).scale(1.0);
-    return SliverLayoutBuilder(
+    final grid = SliverLayoutBuilder(
       builder: (context, constraints) {
         final isExpanded = AppLayout.isWidthExpanded(
           constraints.crossAxisExtent,
@@ -108,6 +116,20 @@ class SummarySection extends StatelessWidget {
           ]),
         );
       },
+    );
+
+    return SliverMainAxisGroup(
+      slivers: [
+        grid,
+        const SliverGap(AppLayout.md),
+        SliverToBoxAdapter(
+          child: PendingReceivablesCard(
+            totalPending: pendingReceivables,
+            pendingCount: pendingCount,
+            onTap: onPendingTap,
+          ),
+        ),
+      ],
     );
   }
 }

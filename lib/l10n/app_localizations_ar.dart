@@ -421,4 +421,80 @@ class AppLocalizationsAr extends AppLocalizations {
   String syncFailedMessage(String error) {
     return 'فشلت المزامنة: $error';
   }
+
+  @override
+  String get paymentModeLabel => 'طريقة الدفع';
+
+  @override
+  String get paymentFull => 'كامل';
+
+  @override
+  String get paymentPartialAdvance => 'جزئي / مقدم';
+
+  @override
+  String get paymentDeferred => 'آجل';
+
+  @override
+  String get amountPaid => 'المبلغ المدفوع';
+
+  @override
+  String get amountPaidHint => 'أدخل المبلغ المدفوع';
+
+  @override
+  String get amountPaidValidation => 'أدخل مبلغاً صحيحاً (0 أو أكثر).';
+
+  @override
+  String get dueDateOptional => 'تاريخ الاستحقاق (اختياري)';
+
+  @override
+  String dueDateLabel(String date) {
+    return 'الاستحقاق: $date';
+  }
+
+  @override
+  String remainingBalanceBadge(String amount) {
+    return 'متبقي: $amount';
+  }
+
+  @override
+  String advanceCreditBadge(String amount) {
+    return 'رصيد: $amount';
+  }
+
+  @override
+  String get recordPayment => 'تسجيل دفعة';
+
+  @override
+  String payRemaining(String amount) {
+    return 'دفع المتبقي ($amount)';
+  }
+
+  @override
+  String get paymentAmount => 'مبلغ الدفعة';
+
+  @override
+  String get paymentAmountValidation => 'أدخل مبلغاً أكبر من صفر.';
+
+  @override
+  String get paymentNoteOptional => 'ملاحظة (اختياري)';
+
+  @override
+  String get paymentHistory => 'سجل المدفوعات';
+
+  @override
+  String get pendingReceivables => 'مستحقات معلقة';
+
+  @override
+  String get pendingPaymentFilter => 'دفع معلق';
+
+  @override
+  String pendingMembersCount(int count) {
+    return '$count معلق';
+  }
+
+  @override
+  String get paidLabel => 'المدفوع';
+
+  @override
+  String get paymentRecorded => 'تم تسجيل الدفعة';
 }

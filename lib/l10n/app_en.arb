@@ -154,6 +154,53 @@
         "placeholders": {
             "error": { "type": "String" }
         }
-    }
+    },
+    "paymentModeLabel": "PAYMENT MODE",
+    "paymentFull": "Full",
+    "paymentPartialAdvance": "Partial / Advance",
+    "paymentDeferred": "Deferred",
+    "amountPaid": "Amount Paid",
+    "amountPaidHint": "Enter paid amount",
+    "amountPaidValidation": "Enter a valid amount (0 or more).",
+    "dueDateOptional": "Due Date (Optional)",
+    "dueDateLabel": "Due: {date}",
+    "@dueDateLabel": {
+        "placeholders": {
+            "date": { "type": "String" }
+        }
+    },
+    "remainingBalanceBadge": "Remaining: {amount}",
+    "@remainingBalanceBadge": {
+        "placeholders": {
+            "amount": { "type": "String" }
+        }
+    },
+    "advanceCreditBadge": "Credit: {amount}",
+    "@advanceCreditBadge": {
+        "placeholders": {
+            "amount": { "type": "String" }
+        }
+    },
+    "recordPayment": "Record Payment",
+    "payRemaining": "Pay Remaining ({amount})",
+    "@payRemaining": {
+        "placeholders": {
+            "amount": { "type": "String" }
+        }
+    },
+    "paymentAmount": "Payment Amount",
+    "paymentAmountValidation": "Enter an amount greater than 0.",
+    "paymentNoteOptional": "Note (Optional)",
+    "paymentHistory": "Payment History",
+    "pendingReceivables": "PENDING RECEIVABLES",
+    "pendingPaymentFilter": "Pending Payment",
+    "pendingMembersCount": "{count} pending",
+    "@pendingMembersCount": {
+        "placeholders": {
+            "count": { "type": "int" }
+        }
+    },
+    "paidLabel": "Paid",
+    "paymentRecorded": "Payment recorded"
 
 }

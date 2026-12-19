@@ -218,3 +218,12 @@
   - Updated `SyncPayload` (`lib/features/sync/domain/models/sync_payload.dart`) to normalize `paymentDueDate` and `PaymentEntry.paidAt` to UTC while preserving legacy `null` `payments`.
   - Created `PaymentTotals` (`lib/features/user/domain/services/payment_totals.dart`) and `PaymentTrackingService` (`lib/features/user/domain/services/payment_tracking_service.dart`) for creating full/partial/deferred subscriptions (optional due date), appending installments (preserving legacy `price` when needed and stamping UTC `updatedAt` + incrementing `version` on `UserModel`), and aggregating collected vs pending vs advance totals (skipping soft-deleted users).
   - Added `test/features/user/domain/payment_tracking_test.dart` covering legacy `payments == null`, full/partial/unpaid/free/overpaid states, installments & due-date clearing, Sync JSON round-trip, Hive binary round-trip + legacy 3-field record read compatibility, and totals aggregation (`dart analyze`: 0 issues; `flutter test`: 87/87 passing).
+
+### Phase 8B: Flexible Payment Tracking UI & Cubit Wiring
+- [x] **15. Payment UI, Cubit Wiring, Home Receivables & Tests:**
+  - Fixed `lib/core/managers/hive_manager.dart` adapter check to use `AdapterKeys.intervals` (`0`) instead of `1`.
+  - Added `PaymentMode` / `PaymentModeHelper` (`lib/features/user/domain/services/payment_mode.dart`), extended `UserFormDto` & `UserFormCubit`, memoized `UserState.paymentTotals`, and wired `PaymentTrackingService` into `UserCubit` (`putUser`, `renew`, `recordPayment` preserving UTC `updatedAt` + `version`).
+  - Created modular payment widgets under `lib/features/user/presentation/widgets/payment/`: `payment_mode_selector.dart`, `payment_status_badge.dart`, `record_payment_dialog.dart`, and `payment_entries_list.dart`.
+  - Wired `PaymentModeSelector` into `SubscriptionPlanSection` (`PutUserScreen`) and `RenewMembershipDialog`; displayed `PaymentStatusBadge`, past payment entries, and **Record Payment** actions on `UserCard`, `ActivePlan`, and `SubscriptionHistory`.
+  - Added `PendingReceivablesCard` (`lib/features/user/presentation/widgets/display_users_widgets/pending_receivables_card.dart`) inside `SummarySection` and the **Pending Payment** `FilterChip` (`MemberFilter.pending`) in `SearchAndMemberList` / `DataListView`.
+  - Added English & Arabic strings in `lib/l10n/app_{en,ar}.arb`, regenerated localizations, and added unit tests in `test/features/user/presentation/user_cubit_test.dart` covering partial/deferred create & renew (without due date), `recordPayment`, and rollback.

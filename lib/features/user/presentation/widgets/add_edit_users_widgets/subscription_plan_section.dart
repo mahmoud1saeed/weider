@@ -4,10 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:weider/core/extension/localization_on_string.dart';
+import 'package:weider/features/user/data/models/user_form_dto.dart';
 import 'package:weider/features/user/presentation/controllers/user_form_cubit/user_form_cubit.dart';
 import 'package:weider/features/user/presentation/widgets/add_edit_users_widgets/form_section_card.dart';
 import 'package:weider/features/user/presentation/widgets/add_edit_users_widgets/interval_selection.dart';
 import 'package:weider/features/user/presentation/widgets/add_edit_users_widgets/text_input/custom_text_input_field.dart';
+import 'package:weider/features/user/presentation/widgets/payment/payment_mode_selector.dart';
 
 class SubscriptionPlanSection extends StatelessWidget {
   const SubscriptionPlanSection({
@@ -80,6 +82,24 @@ class SubscriptionPlanSection extends StatelessWidget {
             );
           },
         ),
+        if (isModify)
+          BlocBuilder<UserFormCubit, UserFormDto>(
+            buildWhen: (prev, curr) =>
+                prev.paymentMode != curr.paymentMode ||
+                prev.initialAmountPaid != curr.initialAmountPaid ||
+                prev.paymentDueDate != curr.paymentDueDate,
+            builder: (context, formState) {
+              final formCubit = context.read<UserFormCubit>();
+              return PaymentModeSelector(
+                mode: formState.paymentMode,
+                initialAmountPaid: formState.initialAmountPaid,
+                paymentDueDate: formState.paymentDueDate,
+                onModeChanged: formCubit.updatePaymentMode,
+                onAmountPaidChanged: formCubit.updateInitialAmountPaid,
+                onDueDateChanged: formCubit.updatePaymentDueDate,
+              );
+            },
+          ),
       ],
     );
   }

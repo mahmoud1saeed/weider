@@ -5,10 +5,13 @@ import 'package:weider/core/apis_helper/errors/app_error_model.dart';
 import 'package:weider/core/apis_helper/errors/enums/app_error_code.dart';
 import 'package:weider/core/apis_helper/errors/enums/error_source.dart';
 import 'package:weider/core/constants/intervals/intervals.dart';
+import 'package:weider/features/user/data/models/subscription_model/subscription_model.dart';
 import 'package:weider/features/user/data/models/user_model/user_model.dart';
 import 'package:weider/features/user/domain/repo_interface/user_repo_interface.dart';
 import 'package:weider/features/user/domain/services/notifications/notification_request.dart';
 import 'package:weider/features/user/domain/services/notifications/notification_service.dart';
+import 'package:weider/features/user/domain/services/payment_mode.dart';
+import 'package:weider/features/user/domain/services/payment_tracking_service.dart';
 import 'package:weider/features/user/domain/usecases/store_user_use_case.dart';
 import 'package:weider/features/user/presentation/controllers/user_cubit/user_cubit.dart';
 
@@ -383,6 +386,169 @@ void main() {
       expect(identical(state.inActiveUsers, state.inActiveUsers), isTrue);
       expect(state.activeUsers.map((u) => u.id).toList(), ['1']);
       expect(state.inActiveUsers.map((u) => u.id).toList(), ['2']);
+    });
+  });
+
+  group('UserCubit payment tracking', () {
+    test('putUser with partial and deferred modes omits due date', () async {
+      final partialUser = _user(id: 'p1', name: 'Partial Member', price: 400);
+      final savedPartial = await cubit.putUser(
+        newUser: partialUser,
+        paymentMode: PaymentMode.partial,
+        initialAmountPaid: 150,
+      );
+      expect(savedPartial, isTrue);
+      final pSub = cubit.state.users['p1']!.subscriptions!.single;
+      expect(pSub.paymentStatus, PaymentStatus.partial);
+      expect(pSub.amountPaid, 150);
+      expect(pSub.remainingAmount, 250);
+      expect(pSub.paymentDueDate, isNull);
+
+      final deferredUser = _user(id: 'p2', name: 'Deferred Member', price: 300);
+      final savedDeferred = await cubit.putUser(
+        newUser: deferredUser,
+        paymentMode: PaymentMode.deferred,
+      );
+      expect(savedDeferred, isTrue);
+      final dSub = cubit.state.users['p2']!.subscriptions!.single;
+      expect(dSub.paymentStatus, PaymentStatus.unpaid);
+      expect(dSub.amountPaid, 0);
+      expect(dSub.remainingAmount, 300);
+      expect(dSub.paymentDueDate, isNull);
+    });
+
+    test(
+      'renew with partial payment without due date preserves history',
+      () async {
+        final member = _user(
+          id: 'r1',
+          name: 'Renew Partial',
+          startDate: DateTime.now(),
+          price: 300,
+        );
+        await cubit.putUser(newUser: member);
+
+        await cubit.renew(
+          userId: 'r1',
+          interval: Intervals.month,
+          renewDate: DateTime.now(),
+          paymentMode: PaymentMode.partial,
+          initialAmountPaid: 120,
+        );
+
+        final renewed = cubit.state.users['r1']!;
+        expect(renewed.subscriptions, hasLength(2));
+        expect(renewed.subscriptions!.first.paymentStatus, PaymentStatus.paid);
+        final activeSub = renewed.subscriptions!.last;
+        expect(activeSub.paymentStatus, PaymentStatus.partial);
+        expect(activeSub.amountPaid, 120);
+        expect(activeSub.remainingAmount, 180);
+        expect(activeSub.paymentDueDate, isNull);
+      },
+    );
+
+    test(
+      'renew with deferred payment without due date does not duplicate prior tracked plan',
+      () async {
+        final member = _user(
+          id: 'r2',
+          name: 'Renew Deferred',
+          startDate: DateTime.now(),
+          price: 500,
+        );
+        await cubit.putUser(
+          newUser: member,
+          paymentMode: PaymentMode.partial,
+          initialAmountPaid: 200,
+        );
+
+        await cubit.renew(
+          userId: 'r2',
+          interval: Intervals.threeMonth,
+          renewDate: DateTime.now(),
+          paymentMode: PaymentMode.deferred,
+        );
+
+        final renewed = cubit.state.users['r2']!;
+        expect(renewed.subscriptions, hasLength(2));
+        expect(renewed.subscriptions!.first.remainingAmount, 300);
+        final nextSub = renewed.subscriptions!.last;
+        expect(nextSub.paymentStatus, PaymentStatus.unpaid);
+        expect(nextSub.amountPaid, 0);
+        expect(nextSub.remainingAmount, 500);
+        expect(nextSub.paymentDueDate, isNull);
+      },
+    );
+
+    test(
+      'recordPayment appends installment, clears due date, and stamps UTC updatedAt',
+      () async {
+        final start = DateTime.utc(2026, 2, 1);
+        final initialSub = PaymentTrackingService.markPartialPayment(
+          startDate: start,
+          intervalMonths: Intervals.month,
+          price: 400,
+          paidAmount: 150,
+          paymentDueDate: DateTime.utc(2026, 2, 15),
+          paymentId: 'init-1',
+        );
+        final user = UserModel(
+          id: 'pay-1',
+          name: 'Installment Member',
+          startDate: start,
+          phone: '01000000000',
+          intervalTime: Intervals.month,
+          price: 400,
+          subscriptions: [initialSub],
+          updatedAt: DateTime.utc(2026, 2, 1),
+          version: 1,
+        );
+        repo.store[user.id] = user;
+        await cubit.getAllUsers();
+
+        final ok = await cubit.recordPayment(
+          userId: 'pay-1',
+          subscriptionIndex: 0,
+          amount: 250,
+          note: 'Final settlement',
+        );
+
+        expect(ok, isTrue);
+        final updated = cubit.state.users['pay-1']!;
+        expect(updated.version, 2);
+        expect(updated.updatedAt, isNotNull);
+        expect(updated.updatedAt!.isUtc, isTrue);
+        final sub = updated.subscriptions!.single;
+        expect(sub.paymentStatus, PaymentStatus.paid);
+        expect(sub.amountPaid, 400);
+        expect(sub.remainingAmount, 0);
+        expect(sub.paymentDueDate, isNull);
+        expect(sub.payments, hasLength(2));
+        expect(sub.payments!.last.note, 'Final settlement');
+        expect(cubit.state.paymentTotals.totalPending, 0);
+      },
+    );
+
+    test('recordPayment rolls back when repository store fails', () async {
+      final user = _user(id: 'pay-fail', name: 'Rollback Pay', price: 300);
+      await cubit.putUser(
+        newUser: user,
+        paymentMode: PaymentMode.partial,
+        initialAmountPaid: 100,
+      );
+      repo.failStore = true;
+
+      final ok = await cubit.recordPayment(
+        userId: 'pay-fail',
+        subscriptionIndex: 0,
+        amount: 200,
+      );
+
+      expect(ok, isFalse);
+      expect(cubit.state.isError(ActionType.putUser), isTrue);
+      final persisted = cubit.state.users['pay-fail']!;
+      expect(persisted.subscriptions!.single.amountPaid, 100);
+      expect(persisted.subscriptions!.single.remainingAmount, 200);
     });
   });
 }

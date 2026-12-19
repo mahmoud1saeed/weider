@@ -77,6 +77,10 @@ class UserState extends Equatable {
     DateTime.now(),
   );
 
+  late final PaymentTotals paymentTotals = PaymentTotals.fromUsers(
+    users.values,
+  );
+
   bool get isFetchingUsers {
     return isLoading(ActionType.fetchUsers);
   }

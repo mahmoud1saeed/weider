@@ -17,7 +17,7 @@ class HiveManager {
     final dir = await getApplicationDocumentsDirectory();
     await Hive.initFlutter(dir.path);
 
-    if (!Hive.isAdapterRegistered(1)) {
+    if (!Hive.isAdapterRegistered(AdapterKeys.intervals)) {
       Hive.registerAdapter<Intervals>(IntervalsAdapter());
     }
 

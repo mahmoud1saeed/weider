@@ -142,7 +142,14 @@ class _PutUserScreenState extends State<PutUserScreen> {
             note: collectedUser.notes,
           );
 
-    final saved = await userCubit.putUser(newUser: user);
+    final saved = existingUser == null
+        ? await userCubit.putUser(
+            newUser: user,
+            paymentMode: collectedUser.paymentMode,
+            initialAmountPaid: collectedUser.initialAmountPaid,
+            paymentDueDate: collectedUser.paymentDueDate,
+          )
+        : await userCubit.putUser(newUser: user);
     if (!context.mounted) return;
     if (saved) {
       Navigator.maybePop(context);

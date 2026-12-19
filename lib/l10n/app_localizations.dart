@@ -865,6 +865,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sync failed: {error}'**
   String syncFailedMessage(String error);
+
+  /// No description provided for @paymentModeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'PAYMENT MODE'**
+  String get paymentModeLabel;
+
+  /// No description provided for @paymentFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Full'**
+  String get paymentFull;
+
+  /// No description provided for @paymentPartialAdvance.
+  ///
+  /// In en, this message translates to:
+  /// **'Partial / Advance'**
+  String get paymentPartialAdvance;
+
+  /// No description provided for @paymentDeferred.
+  ///
+  /// In en, this message translates to:
+  /// **'Deferred'**
+  String get paymentDeferred;
+
+  /// No description provided for @amountPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount Paid'**
+  String get amountPaid;
+
+  /// No description provided for @amountPaidHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter paid amount'**
+  String get amountPaidHint;
+
+  /// No description provided for @amountPaidValidation.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid amount (0 or more).'**
+  String get amountPaidValidation;
+
+  /// No description provided for @dueDateOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Due Date (Optional)'**
+  String get dueDateOptional;
+
+  /// No description provided for @dueDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Due: {date}'**
+  String dueDateLabel(String date);
+
+  /// No description provided for @remainingBalanceBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining: {amount}'**
+  String remainingBalanceBadge(String amount);
+
+  /// No description provided for @advanceCreditBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit: {amount}'**
+  String advanceCreditBadge(String amount);
+
+  /// No description provided for @recordPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Record Payment'**
+  String get recordPayment;
+
+  /// No description provided for @payRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay Remaining ({amount})'**
+  String payRemaining(String amount);
+
+  /// No description provided for @paymentAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Amount'**
+  String get paymentAmount;
+
+  /// No description provided for @paymentAmountValidation.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount greater than 0.'**
+  String get paymentAmountValidation;
+
+  /// No description provided for @paymentNoteOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (Optional)'**
+  String get paymentNoteOptional;
+
+  /// No description provided for @paymentHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment History'**
+  String get paymentHistory;
+
+  /// No description provided for @pendingReceivables.
+  ///
+  /// In en, this message translates to:
+  /// **'PENDING RECEIVABLES'**
+  String get pendingReceivables;
+
+  /// No description provided for @pendingPaymentFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending Payment'**
+  String get pendingPaymentFilter;
+
+  /// No description provided for @pendingMembersCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} pending'**
+  String pendingMembersCount(int count);
+
+  /// No description provided for @paidLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get paidLabel;
+
+  /// No description provided for @paymentRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment recorded'**
+  String get paymentRecorded;
 }
 
 class _AppLocalizationsDelegate

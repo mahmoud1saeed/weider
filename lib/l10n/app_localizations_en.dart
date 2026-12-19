@@ -421,4 +421,80 @@ class AppLocalizationsEn extends AppLocalizations {
   String syncFailedMessage(String error) {
     return 'Sync failed: $error';
   }
+
+  @override
+  String get paymentModeLabel => 'PAYMENT MODE';
+
+  @override
+  String get paymentFull => 'Full';
+
+  @override
+  String get paymentPartialAdvance => 'Partial / Advance';
+
+  @override
+  String get paymentDeferred => 'Deferred';
+
+  @override
+  String get amountPaid => 'Amount Paid';
+
+  @override
+  String get amountPaidHint => 'Enter paid amount';
+
+  @override
+  String get amountPaidValidation => 'Enter a valid amount (0 or more).';
+
+  @override
+  String get dueDateOptional => 'Due Date (Optional)';
+
+  @override
+  String dueDateLabel(String date) {
+    return 'Due: $date';
+  }
+
+  @override
+  String remainingBalanceBadge(String amount) {
+    return 'Remaining: $amount';
+  }
+
+  @override
+  String advanceCreditBadge(String amount) {
+    return 'Credit: $amount';
+  }
+
+  @override
+  String get recordPayment => 'Record Payment';
+
+  @override
+  String payRemaining(String amount) {
+    return 'Pay Remaining ($amount)';
+  }
+
+  @override
+  String get paymentAmount => 'Payment Amount';
+
+  @override
+  String get paymentAmountValidation => 'Enter an amount greater than 0.';
+
+  @override
+  String get paymentNoteOptional => 'Note (Optional)';
+
+  @override
+  String get paymentHistory => 'Payment History';
+
+  @override
+  String get pendingReceivables => 'PENDING RECEIVABLES';
+
+  @override
+  String get pendingPaymentFilter => 'Pending Payment';
+
+  @override
+  String pendingMembersCount(int count) {
+    return '$count pending';
+  }
+
+  @override
+  String get paidLabel => 'Paid';
+
+  @override
+  String get paymentRecorded => 'Payment recorded';
 }
