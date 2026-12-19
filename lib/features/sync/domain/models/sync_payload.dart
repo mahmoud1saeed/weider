@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:equatable/equatable.dart';
 import 'package:weider/features/sync/domain/models/sync_manifest.dart';
+import 'package:weider/features/user/data/models/subscription_model/subscription_model.dart';
 import 'package:weider/features/user/data/models/user_model/user_model.dart';
 
 /// JSON-serializable envelope used to exchange member records between peers.
@@ -66,10 +67,28 @@ class SyncPayload extends Equatable {
   String toJsonString() => jsonEncode(toJson());
 
   static UserModel _normalizeUserTimestampsUtc(UserModel user) {
+    final normalizedSubscriptions = user.subscriptions
+        ?.map(_normalizeSubscriptionTimestampsUtc)
+        .toList(growable: false);
+
     return user.copyWith(
+      subscriptions: normalizedSubscriptions,
       updatedAt: user.updatedAt?.toUtc(),
       createdAt: user.createdAt?.toUtc(),
       deletedAt: user.deletedAt?.toUtc(),
+    );
+  }
+
+  static SubscriptionModel _normalizeSubscriptionTimestampsUtc(
+    SubscriptionModel subscription,
+  ) {
+    final normalizedPayments = subscription.payments
+        ?.map((entry) => entry.copyWith(paidAt: entry.paidAt.toUtc()))
+        .toList(growable: false);
+
+    return subscription.copyWith(
+      payments: normalizedPayments,
+      paymentDueDate: subscription.paymentDueDate?.toUtc(),
     );
   }
 
