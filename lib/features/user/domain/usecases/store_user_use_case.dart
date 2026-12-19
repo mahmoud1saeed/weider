@@ -6,6 +6,9 @@ import 'package:weider/core/apis_helper/errors/app_error_model.dart';
 import 'package:weider/core/extension/extension_on_date_time.dart';
 import 'package:weider/core/managers/shared_pref_manager.dart';
 import 'package:weider/core/utils/at_time_notify.dart';
+import 'package:weider/features/notifications/data/data_sources/notification_log_local_data_source.dart';
+import 'package:weider/features/notifications/data/models/notification_log_model.dart';
+import 'package:weider/features/notifications/data/notification_schedule_logger.dart';
 import 'package:weider/features/user/data/models/user_model/user_model.dart';
 import 'package:weider/features/user/domain/repo_interface/user_repo_interface.dart';
 import 'package:weider/features/user/domain/services/notifications/notification_request.dart';
@@ -24,6 +27,7 @@ class StoreUserUseCase {
 
   final UserRepoInterface _repo;
   final NotificationService _notificationService;
+  final NotificationLogLocalDataSource? _logDataSource;
   final ReminderTimeProvider _getReminderTime;
   final DailySummaryEnabledProvider _getDailySummaryEnabled;
   final LocalizationsProvider _getL10n;
@@ -32,12 +36,14 @@ class StoreUserUseCase {
   StoreUserUseCase({
     required UserRepoInterface repo,
     required NotificationService notificationService,
+    NotificationLogLocalDataSource? logDataSource,
     ReminderTimeProvider? getReminderTime,
     DailySummaryEnabledProvider? getDailySummaryEnabled,
     LocalizationsProvider? getL10n,
     NowProvider? nowProvider,
   }) : _repo = repo,
        _notificationService = notificationService,
+       _logDataSource = logDataSource,
        _getReminderTime = getReminderTime ?? SharedPrefManager.getReminderTime,
        _getDailySummaryEnabled =
            getDailySummaryEnabled ?? SharedPrefManager.getDailySummaryEnabled,
@@ -92,39 +98,57 @@ class StoreUserUseCase {
       scheduleDate: expiredScheduleDate,
       payload: user.id,
     );
-
     if (!user.isActive) {
       await _notificationService.showNow(request: expired);
+      await upsertNotificationLog(
+        logDataSource: _logDataSource,
+        request: expired,
+        type: NotificationLogModel.typeExpiryDay,
+        scheduledAt: now,
+        userId: user.id,
+      );
       return;
     }
-
     if (reminderScheduleDate.isAfter(now)) {
-      await _notificationService.schedule(request: reminder);
+      await scheduleAndLogNotification(
+        service: _notificationService,
+        logDataSource: _logDataSource,
+        request: reminder,
+        type: NotificationLogModel.typePreExpiry,
+        userId: user.id,
+      );
     }
-
     if (expiredScheduleDate.isAfter(now)) {
-      await _notificationService.schedule(request: expired);
+      await scheduleAndLogNotification(
+        service: _notificationService,
+        logDataSource: _logDataSource,
+        request: expired,
+        type: NotificationLogModel.typeExpiryDay,
+        userId: user.id,
+      );
     }
   }
 
   Future<void> cancelForUser(String userId) async {
-    final int reminderId = NotificationIdGenerator.reminderId(userId);
-    final int expiredId = NotificationIdGenerator.expiredId(userId);
     await Future.wait([
-      _notificationService.cancel(notificationId: reminderId),
-      _notificationService.cancel(notificationId: expiredId),
+      _notificationService.cancel(
+        notificationId: NotificationIdGenerator.reminderId(userId),
+      ),
+      _notificationService.cancel(
+        notificationId: NotificationIdGenerator.expiredId(userId),
+      ),
+      if (_logDataSource != null)
+        _logDataSource.deletePendingForUser(userId, _now().toUtc()),
     ]);
   }
 
   Future<void> syncDailySummary(Iterable<UserModel> users) async {
-    final enabled = await _getDailySummaryEnabled();
-    if (!enabled) {
+    if (!await _getDailySummaryEnabled()) {
       await _notificationService.cancel(
         notificationId: NotificationIdGenerator.dailySummaryId,
       );
       return;
     }
-
     int expiringCount = 0;
     int expiredCount = 0;
     for (final user in users) {
@@ -134,14 +158,12 @@ class StoreUserUseCase {
         expiringCount++;
       }
     }
-
     if (expiringCount == 0 && expiredCount == 0) {
       await _notificationService.cancel(
         notificationId: NotificationIdGenerator.dailySummaryId,
       );
       return;
     }
-
     final reminderTime = await _getReminderTime();
     final l10n = _getL10n();
     final scheduleDate = nextDailyOccurrence(
@@ -149,18 +171,21 @@ class StoreUserUseCase {
       reminderTime.minute,
       now: _now(),
     );
-
+    final summaryRequest = NotificationRequest(
+      id: NotificationIdGenerator.dailySummaryId,
+      title: l10n.dailySummaryTitle,
+      body: l10n.dailySummaryBody(expiringCount, expiredCount),
+      scheduleDate: scheduleDate,
+      repeatDaily: true,
+    );
     await _notificationService.cancel(
       notificationId: NotificationIdGenerator.dailySummaryId,
     );
-    await _notificationService.schedule(
-      request: NotificationRequest(
-        id: NotificationIdGenerator.dailySummaryId,
-        title: l10n.dailySummaryTitle,
-        body: l10n.dailySummaryBody(expiringCount, expiredCount),
-        scheduleDate: scheduleDate,
-        repeatDaily: true,
-      ),
+    await scheduleAndLogNotification(
+      service: _notificationService,
+      logDataSource: _logDataSource,
+      request: summaryRequest,
+      type: NotificationLogModel.typeDailySummary,
     );
   }
 

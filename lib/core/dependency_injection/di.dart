@@ -1,5 +1,8 @@
 import 'package:get_it/get_it.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:weider/features/notifications/data/data_sources/notification_log_local_data_source.dart';
+import 'package:weider/features/notifications/data/models/notification_log_model.dart';
+import 'package:weider/features/notifications/presentation/controllers/notification_center_cubit.dart';
 import 'package:weider/features/sync/data/method_channel_nearby_transport.dart';
 import 'package:weider/features/sync/data/sync_coordinator.dart';
 import 'package:weider/features/sync/domain/repositories/nearby_transport.dart';
@@ -53,11 +56,17 @@ void initDI() {
 void _initSources() {
   UserBox userBox = Hive.box<UserModel>(Boxes.users.name);
   sl.registerSingleton<UserBox>(userBox);
+  final notificationLogBox = Hive.box<NotificationLogModel>(
+    HiveManager.notificationsBoxName,
+  );
+  sl.registerSingleton<NotificationLogBox>(notificationLogBox);
 }
 
 void _initServices() {
   sl.registerLazySingleton<NotificationService>(
-    () => LocalNotificationAdapter(),
+    () => LocalNotificationAdapter(
+      logDataSource: sl<NotificationLogLocalDataSource>(),
+    ),
   );
   sl.registerLazySingleton<ShareService>(() => ShareService());
   sl.registerLazySingleton<ZipService>(() => ZipService());
@@ -77,6 +86,9 @@ void _initServices() {
 void _initDataSources() {
   sl.registerLazySingleton<UserLocalDataSource>(
     () => UserLocalDataSource(box: sl<UserBox>()),
+  );
+  sl.registerLazySingleton<NotificationLogLocalDataSource>(
+    () => NotificationLogLocalDataSource(box: sl<NotificationLogBox>()),
   );
 
   sl.registerLazySingleton<FileDataSource>(
@@ -112,6 +124,7 @@ void _initUseCases() {
     () => StoreUserUseCase(
       repo: sl(),
       notificationService: sl(),
+      logDataSource: sl<NotificationLogLocalDataSource>(),
       getL10n: () => lookupAppLocalizations(sl<LocaleCubit>().state),
     ),
   );
@@ -148,6 +161,11 @@ void _initControllers() {
     () => SyncCubit(
       transport: sl<NearbyTransport>(),
       coordinator: sl<SyncCoordinator>(),
+    ),
+  );
+  sl.registerFactory<NotificationCenterCubit>(
+    () => NotificationCenterCubit(
+      logDataSource: sl<NotificationLogLocalDataSource>(),
     ),
   );
 }

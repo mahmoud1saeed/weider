@@ -6,4 +6,5 @@ class AdapterKeys {
   static const int notification = 4;
   static const int notificationType = 5;
   static const int paymentEntry = 6;
+  static const int notificationLog = 7;
 }

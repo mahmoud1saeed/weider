@@ -497,4 +497,51 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paymentRecorded => 'Payment recorded';
+
+  @override
+  String get notifications => 'Notifications';
+
+  @override
+  String get unread => 'Unread';
+
+  @override
+  String get markAllRead => 'Mark all as read';
+
+  @override
+  String get clearAll => 'Clear all';
+
+  @override
+  String get clearNotificationsTitle => 'Clear notifications?';
+
+  @override
+  String get clearNotificationsBody =>
+      'This will remove all notifications from your history.';
+
+  @override
+  String get noNotificationsYet => 'No notifications yet';
+
+  @override
+  String get noNotificationsHint =>
+      'Upcoming subscription alerts will appear here when due.';
+
+  @override
+  String get noUnreadNotifications => 'You\'re all caught up';
+
+  @override
+  String get noUnreadNotificationsHint => 'All notifications have been read.';
+
+  @override
+  String get notificationDismissed => 'Notification dismissed';
+
+  @override
+  String get memberNotFound => 'This member is no longer available.';
+
+  @override
+  String get notificationTypePreExpiry => 'Reminder';
+
+  @override
+  String get notificationTypeExpiryDay => 'Expired';
+
+  @override
+  String get notificationTypeDailySummary => 'Summary';
 }

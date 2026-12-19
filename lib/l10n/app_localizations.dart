@@ -997,6 +997,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Payment recorded'**
   String get paymentRecorded;
+
+  /// No description provided for @notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notifications;
+
+  /// No description provided for @unread.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread'**
+  String get unread;
+
+  /// No description provided for @markAllRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all as read'**
+  String get markAllRead;
+
+  /// No description provided for @clearAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all'**
+  String get clearAll;
+
+  /// No description provided for @clearNotificationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear notifications?'**
+  String get clearNotificationsTitle;
+
+  /// No description provided for @clearNotificationsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This will remove all notifications from your history.'**
+  String get clearNotificationsBody;
+
+  /// No description provided for @noNotificationsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications yet'**
+  String get noNotificationsYet;
+
+  /// No description provided for @noNotificationsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming subscription alerts will appear here when due.'**
+  String get noNotificationsHint;
+
+  /// No description provided for @noUnreadNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re all caught up'**
+  String get noUnreadNotifications;
+
+  /// No description provided for @noUnreadNotificationsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'All notifications have been read.'**
+  String get noUnreadNotificationsHint;
+
+  /// No description provided for @notificationDismissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification dismissed'**
+  String get notificationDismissed;
+
+  /// No description provided for @memberNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This member is no longer available.'**
+  String get memberNotFound;
+
+  /// No description provided for @notificationTypePreExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder'**
+  String get notificationTypePreExpiry;
+
+  /// No description provided for @notificationTypeExpiryDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get notificationTypeExpiryDay;
+
+  /// No description provided for @notificationTypeDailySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get notificationTypeDailySummary;
 }
 
 class _AppLocalizationsDelegate

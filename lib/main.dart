@@ -14,6 +14,8 @@ import 'package:weider/core/theme/app_theme.dart';
 import 'package:weider/core/managers/hive_manager.dart';
 import 'package:weider/core/utils/locale_cubit.dart';
 import 'package:weider/core/utils/timezone_helper.dart';
+import 'package:weider/features/notifications/data/data_sources/notification_log_local_data_source.dart';
+import 'package:weider/features/notifications/presentation/controllers/notification_center_cubit.dart';
 import 'package:weider/features/user/domain/services/notifications/notification_service.dart';
 import 'package:weider/features/user/presentation/controllers/user_cubit/user_cubit.dart';
 import 'package:weider/l10n/app_localizations.dart';
@@ -68,6 +70,10 @@ void main() async {
         BlocProvider.value(value: sl<LocaleCubit>()),
         BlocProvider(create: (context) => sl<ImportFileCubit>()),
         BlocProvider(create: (context) => sl<UserCubit>()),
+        BlocProvider(
+          create: (context) =>
+              sl<NotificationCenterCubit>()..loadNotifications(),
+        ),
       ],
       child: const MyApp(),
     ),
@@ -81,21 +87,31 @@ class MyApp extends StatefulWidget {
   State<MyApp> createState() => _MyAppState();
 }
 
-class _MyAppState extends State<MyApp> {
+class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   late final ThemeData _lightTheme = LightTheme(context: context).themeData;
   late final ThemeData _darkTheme = DarkTheme(context: context).themeData;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     ShareReceiver.start(context);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       unawaited(sl<NotificationService>().requestPermission());
+      unawaited(sl<NotificationLogLocalDataSource>().pruneOldLogs());
     });
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      context.read<NotificationCenterCubit>().loadNotifications();
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     ShareReceiver.dispose();
     super.dispose();
   }

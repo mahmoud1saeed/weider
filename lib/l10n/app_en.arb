@@ -201,6 +201,20 @@
         }
     },
     "paidLabel": "Paid",
-    "paymentRecorded": "Payment recorded"
-
+    "paymentRecorded": "Payment recorded",
+    "notifications": "Notifications",
+    "unread": "Unread",
+    "markAllRead": "Mark all as read",
+    "clearAll": "Clear all",
+    "clearNotificationsTitle": "Clear notifications?",
+    "clearNotificationsBody": "This will remove all notifications from your history.",
+    "noNotificationsYet": "No notifications yet",
+    "noNotificationsHint": "Upcoming subscription alerts will appear here when due.",
+    "noUnreadNotifications": "You're all caught up",
+    "noUnreadNotificationsHint": "All notifications have been read.",
+    "notificationDismissed": "Notification dismissed",
+    "memberNotFound": "This member is no longer available.",
+    "notificationTypePreExpiry": "Reminder",
+    "notificationTypeExpiryDay": "Expired",
+    "notificationTypeDailySummary": "Summary"
 }

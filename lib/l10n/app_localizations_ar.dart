@@ -497,4 +497,51 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get paymentRecorded => 'تم تسجيل الدفعة';
+
+  @override
+  String get notifications => 'الإشعارات';
+
+  @override
+  String get unread => 'غير مقروءة';
+
+  @override
+  String get markAllRead => 'تحديد الكل كمقروء';
+
+  @override
+  String get clearAll => 'مسح الكل';
+
+  @override
+  String get clearNotificationsTitle => 'مسح الإشعارات؟';
+
+  @override
+  String get clearNotificationsBody =>
+      'سيؤدي هذا إلى إزالة جميع الإشعارات من السجل.';
+
+  @override
+  String get noNotificationsYet => 'لا توجد إشعارات بعد';
+
+  @override
+  String get noNotificationsHint =>
+      'ستظهر تنبيهات الاشتراكات هنا عند حلول موعدها.';
+
+  @override
+  String get noUnreadNotifications => 'لا توجد إشعارات غير مقروءة';
+
+  @override
+  String get noUnreadNotificationsHint => 'تمت قراءة جميع الإشعارات.';
+
+  @override
+  String get notificationDismissed => 'تم إزالة الإشعار';
+
+  @override
+  String get memberNotFound => 'هذا العضو لم يعد موجوداً.';
+
+  @override
+  String get notificationTypePreExpiry => 'تذكير';
+
+  @override
+  String get notificationTypeExpiryDay => 'منتهي';
+
+  @override
+  String get notificationTypeDailySummary => 'ملخص';
 }

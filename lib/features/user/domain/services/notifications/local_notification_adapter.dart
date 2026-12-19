@@ -4,15 +4,17 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
+import 'package:weider/core/dependency_injection/di.dart';
+import 'package:weider/features/notifications/data/data_sources/notification_log_local_data_source.dart';
 import 'package:weider/features/user/domain/services/notifications/notification_request.dart';
 import 'package:weider/features/user/domain/services/notifications/notification_service.dart';
-import 'package:weider/main.dart';
-
-import '../../../../../core/routes.dart';
+import 'package:weider/features/user/domain/services/notifications/notification_tap_handler.dart';
 
 class LocalNotificationAdapter implements NotificationService {
-  LocalNotificationAdapter();
+  LocalNotificationAdapter({NotificationLogLocalDataSource? logDataSource})
+    : _logDataSource = logDataSource;
 
+  final NotificationLogLocalDataSource? _logDataSource;
   final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
 
@@ -26,39 +28,29 @@ class LocalNotificationAdapter implements NotificationService {
 
   @pragma('vm:entry-point')
   static void onBackgroundNotificationTap(NotificationResponse response) {
-    final payload = response.payload;
-    if (payload == null || payload.isEmpty) return;
-
-    navigatorKey.currentState?.pushNamed(
-      ScreensName.userInfo,
-      arguments: payload,
-    );
-    log("Background payload: $payload");
+    final fallback = sl.isRegistered<NotificationLogLocalDataSource>()
+        ? sl<NotificationLogLocalDataSource>()
+        : null;
+    handleNotificationTapResponse(response, fallback, logPrefix: 'Background');
   }
 
   @override
   Future<void> init() async {
     const android = AndroidInitializationSettings("@mipmap/launcher_icon");
-
     await _plugin.initialize(
       const InitializationSettings(android: android),
       onDidReceiveNotificationResponse: _onNotificationTap,
       onDidReceiveBackgroundNotificationResponse: onBackgroundNotificationTap,
     );
-
     await _createChannel();
 
     final launchDetails = await _plugin.getNotificationAppLaunchDetails();
-    final launchPayload = launchDetails?.notificationResponse?.payload;
+    final response = launchDetails?.notificationResponse;
     if ((launchDetails?.didNotificationLaunchApp ?? false) &&
-        launchPayload != null &&
-        launchPayload.isNotEmpty) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        navigatorKey.currentState?.pushNamed(
-          ScreensName.userInfo,
-          arguments: launchPayload,
-        );
-      });
+        response != null) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _onNotificationTap(response),
+      );
     }
   }
 
@@ -78,18 +70,8 @@ class LocalNotificationAdapter implements NotificationService {
     await _androidPlugin?.createNotificationChannel(channel);
   }
 
-  void _onNotificationTap(NotificationResponse response) {
-    final payload = response.payload;
-
-    log("Notification payload: $payload");
-
-    if (payload == null || payload.isEmpty) return;
-
-    navigatorKey.currentState?.pushNamed(
-      ScreensName.userInfo,
-      arguments: payload,
-    );
-  }
+  void _onNotificationTap(NotificationResponse response) =>
+      handleNotificationTapResponse(response, _logDataSource);
 
   NotificationDetails get _notificationDetails {
     return const NotificationDetails(
@@ -143,28 +125,14 @@ class LocalNotificationAdapter implements NotificationService {
         : null;
 
     try {
-      await _plugin.zonedSchedule(
-        request.id,
-        request.title,
-        request.body,
-        request.scheduleDate,
-        _notificationDetails,
-        payload: request.payload,
-        androidScheduleMode: mode,
-        matchDateTimeComponents: matchComponents,
-      );
+      await _zonedSchedule(request, mode, matchComponents);
     } on PlatformException catch (e) {
       if (mode == AndroidScheduleMode.exactAllowWhileIdle) {
         try {
-          await _plugin.zonedSchedule(
-            request.id,
-            request.title,
-            request.body,
-            request.scheduleDate,
-            _notificationDetails,
-            payload: request.payload,
-            androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-            matchDateTimeComponents: matchComponents,
+          await _zonedSchedule(
+            request,
+            AndroidScheduleMode.inexactAllowWhileIdle,
+            matchComponents,
           );
           return;
         } on PlatformException catch (fallbackError) {
@@ -178,6 +146,23 @@ class LocalNotificationAdapter implements NotificationService {
     } on ArgumentError catch (e) {
       log("Invalid schedule arguments for ${request.id}: $e");
     }
+  }
+
+  Future<void> _zonedSchedule(
+    NotificationRequest request,
+    AndroidScheduleMode mode,
+    DateTimeComponents? matchComponents,
+  ) {
+    return _plugin.zonedSchedule(
+      request.id,
+      request.title,
+      request.body,
+      request.scheduleDate,
+      _notificationDetails,
+      payload: request.payload,
+      androidScheduleMode: mode,
+      matchDateTimeComponents: matchComponents,
+    );
   }
 
   @override

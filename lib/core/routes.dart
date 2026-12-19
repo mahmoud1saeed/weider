@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:weider/core/dependency_injection/di.dart';
 import 'package:weider/core/extension/localization_on_string.dart';
 import 'package:weider/features/me/me_screen.dart';
+import 'package:weider/features/notifications/presentation/view/notification_center_screen.dart';
 import 'package:weider/features/sync/presentation/controllers/sync_cubit/sync_cubit.dart';
 import 'package:weider/features/sync/presentation/view/sync_screen.dart';
 import 'package:weider/features/user/data/models/user_form_dto.dart';
@@ -23,6 +24,7 @@ class ScreensName {
   static const String userInfo = 'userInfo';
   static const String membersList = 'membersList';
   static const String sync = 'sync';
+  static const String notifications = 'notifications';
 }
 
 Route<dynamic>? onGenerateRoute(RouteSettings settings) {
@@ -103,6 +105,14 @@ Route<dynamic>? onGenerateRoute(RouteSettings settings) {
           create: (_) => sl<SyncCubit>(),
           child: const SyncScreen(),
         ),
+      );
+    case ScreensName.notifications:
+      return MaterialPageRoute(
+        settings: RouteSettings(
+          name: ScreensName.notifications,
+          arguments: settings.arguments,
+        ),
+        builder: (context) => const NotificationCenterScreen(),
       );
 
     default:

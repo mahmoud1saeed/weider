@@ -4,8 +4,8 @@ import 'package:weider/core/extension/localization_on_string.dart';
 import 'package:weider/core/routes.dart';
 import 'package:weider/core/theme/app_layout.dart';
 import 'package:weider/core/utils/custom_snack_bar.dart';
+import 'package:weider/features/notifications/presentation/widgets/notification_bell_button.dart';
 import 'package:weider/features/user/presentation/widgets/add_new_member_button.dart';
-import 'package:weider/features/user/presentation/widgets/reminder_settings_sheet.dart';
 import 'package:weider/features/user/presentation/widgets/switch_language_button.dart';
 
 import '../../../../core/dependency_injection/di.dart';
@@ -53,14 +53,7 @@ class HomeScreen extends StatelessWidget {
                   Navigator.of(context).pushNamed(ScreensName.sync),
               icon: const Icon(Icons.sync_rounded, color: AppColors.white),
             ),
-            IconButton(
-              tooltip: context.l10n.reminderSettings,
-              onPressed: () => showReminderSettingsSheet(context),
-              icon: const Icon(
-                Icons.notifications_outlined,
-                color: AppColors.white,
-              ),
-            ),
+            const NotificationBellButton(),
             const Padding(
               padding: EdgeInsetsDirectional.only(end: AppLayout.sm),
               child: SwitchLanguageButton(),

@@ -201,5 +201,20 @@
         }
     },
     "paidLabel": "المدفوع",
-    "paymentRecorded": "تم تسجيل الدفعة"
+    "paymentRecorded": "تم تسجيل الدفعة",
+    "notifications": "الإشعارات",
+    "unread": "غير مقروءة",
+    "markAllRead": "تحديد الكل كمقروء",
+    "clearAll": "مسح الكل",
+    "clearNotificationsTitle": "مسح الإشعارات؟",
+    "clearNotificationsBody": "سيؤدي هذا إلى إزالة جميع الإشعارات من السجل.",
+    "noNotificationsYet": "لا توجد إشعارات بعد",
+    "noNotificationsHint": "ستظهر تنبيهات الاشتراكات هنا عند حلول موعدها.",
+    "noUnreadNotifications": "لا توجد إشعارات غير مقروءة",
+    "noUnreadNotificationsHint": "تمت قراءة جميع الإشعارات.",
+    "notificationDismissed": "تم إزالة الإشعار",
+    "memberNotFound": "هذا العضو لم يعد موجوداً.",
+    "notificationTypePreExpiry": "تذكير",
+    "notificationTypeExpiryDay": "منتهي",
+    "notificationTypeDailySummary": "ملخص"
 }
