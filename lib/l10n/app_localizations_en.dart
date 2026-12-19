@@ -544,4 +544,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationTypeDailySummary => 'Summary';
+
+  @override
+  String get finance => 'Finance';
+
+  @override
+  String get totalCollected => 'TOTAL COLLECTED';
+
+  @override
+  String get advanceCredit => 'ADVANCE CREDIT';
+
+  @override
+  String get hideAmounts => 'Hide amounts';
+
+  @override
+  String get showAmounts => 'Show amounts';
+
+  @override
+  String get pendingBalances => 'Pending Balances';
+
+  @override
+  String get noPendingBalances => 'All settled up';
+
+  @override
+  String get noPendingBalancesHint =>
+      'No members have remaining balances right now.';
 }

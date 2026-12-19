@@ -216,5 +216,13 @@
     "memberNotFound": "هذا العضو لم يعد موجوداً.",
     "notificationTypePreExpiry": "تذكير",
     "notificationTypeExpiryDay": "منتهي",
-    "notificationTypeDailySummary": "ملخص"
+    "notificationTypeDailySummary": "ملخص",
+    "finance": "المالية",
+    "totalCollected": "إجمالي المحصّل",
+    "advanceCredit": "رصيد مقدم",
+    "hideAmounts": "إخفاء المبالغ",
+    "showAmounts": "إظهار المبالغ",
+    "pendingBalances": "الأرصدة المعلقة",
+    "noPendingBalances": "لا توجد مستحقات معلقة",
+    "noPendingBalancesHint": "لا يوجد أعضاء عليهم مبالغ متبقية حالياً."
 }

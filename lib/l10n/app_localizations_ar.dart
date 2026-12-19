@@ -544,4 +544,29 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notificationTypeDailySummary => 'ملخص';
+
+  @override
+  String get finance => 'المالية';
+
+  @override
+  String get totalCollected => 'إجمالي المحصّل';
+
+  @override
+  String get advanceCredit => 'رصيد مقدم';
+
+  @override
+  String get hideAmounts => 'إخفاء المبالغ';
+
+  @override
+  String get showAmounts => 'إظهار المبالغ';
+
+  @override
+  String get pendingBalances => 'الأرصدة المعلقة';
+
+  @override
+  String get noPendingBalances => 'لا توجد مستحقات معلقة';
+
+  @override
+  String get noPendingBalancesHint =>
+      'لا يوجد أعضاء عليهم مبالغ متبقية حالياً.';
 }

@@ -8,6 +8,7 @@ import 'package:weider/features/sync/presentation/controllers/sync_cubit/sync_cu
 import 'package:weider/features/sync/presentation/view/sync_screen.dart';
 import 'package:weider/features/user/data/models/user_form_dto.dart';
 import 'package:weider/features/user/data/models/user_model/user_model.dart';
+import 'package:weider/features/user/presentation/view/finance_screen.dart';
 import 'package:weider/features/user/presentation/view/home_screen.dart';
 import 'package:weider/features/user/presentation/view/put_user_screen.dart';
 import 'package:weider/features/user/presentation/view/user_info_screen.dart';
@@ -25,6 +26,7 @@ class ScreensName {
   static const String membersList = 'membersList';
   static const String sync = 'sync';
   static const String notifications = 'notifications';
+  static const String finance = 'finance';
 }
 
 Route<dynamic>? onGenerateRoute(RouteSettings settings) {
@@ -113,6 +115,14 @@ Route<dynamic>? onGenerateRoute(RouteSettings settings) {
           arguments: settings.arguments,
         ),
         builder: (context) => const NotificationCenterScreen(),
+      );
+    case ScreensName.finance:
+      return MaterialPageRoute(
+        settings: RouteSettings(
+          name: ScreensName.finance,
+          arguments: settings.arguments,
+        ),
+        builder: (context) => const FinanceScreen(),
       );
 
     default:

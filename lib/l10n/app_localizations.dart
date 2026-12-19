@@ -1087,6 +1087,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Summary'**
   String get notificationTypeDailySummary;
+
+  /// No description provided for @finance.
+  ///
+  /// In en, this message translates to:
+  /// **'Finance'**
+  String get finance;
+
+  /// No description provided for @totalCollected.
+  ///
+  /// In en, this message translates to:
+  /// **'TOTAL COLLECTED'**
+  String get totalCollected;
+
+  /// No description provided for @advanceCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'ADVANCE CREDIT'**
+  String get advanceCredit;
+
+  /// No description provided for @hideAmounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide amounts'**
+  String get hideAmounts;
+
+  /// No description provided for @showAmounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Show amounts'**
+  String get showAmounts;
+
+  /// No description provided for @pendingBalances.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending Balances'**
+  String get pendingBalances;
+
+  /// No description provided for @noPendingBalances.
+  ///
+  /// In en, this message translates to:
+  /// **'All settled up'**
+  String get noPendingBalances;
+
+  /// No description provided for @noPendingBalancesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'No members have remaining balances right now.'**
+  String get noPendingBalancesHint;
 }
 
 class _AppLocalizationsDelegate

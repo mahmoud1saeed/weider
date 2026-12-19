@@ -216,5 +216,13 @@
     "memberNotFound": "This member is no longer available.",
     "notificationTypePreExpiry": "Reminder",
     "notificationTypeExpiryDay": "Expired",
-    "notificationTypeDailySummary": "Summary"
+    "notificationTypeDailySummary": "Summary",
+    "finance": "Finance",
+    "totalCollected": "TOTAL COLLECTED",
+    "advanceCredit": "ADVANCE CREDIT",
+    "hideAmounts": "Hide amounts",
+    "showAmounts": "Show amounts",
+    "pendingBalances": "Pending Balances",
+    "noPendingBalances": "All settled up",
+    "noPendingBalancesHint": "No members have remaining balances right now."
 }

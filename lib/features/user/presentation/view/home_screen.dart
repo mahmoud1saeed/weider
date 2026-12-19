@@ -48,6 +48,15 @@ class HomeScreen extends StatelessWidget {
           actionsPadding: const EdgeInsetsDirectional.only(end: AppLayout.sm),
           actions: [
             IconButton(
+              tooltip: context.l10n.finance,
+              onPressed: () =>
+                  Navigator.of(context).pushNamed(ScreensName.finance),
+              icon: const Icon(
+                Icons.account_balance_wallet_outlined,
+                color: AppColors.white,
+              ),
+            ),
+            IconButton(
               tooltip: context.l10n.nearbySync,
               onPressed: () =>
                   Navigator.of(context).pushNamed(ScreensName.sync),
