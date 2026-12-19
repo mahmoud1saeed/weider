@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:weider/core/dependency_injection/di.dart';
 import 'package:weider/core/extension/localization_on_string.dart';
 import 'package:weider/features/me/me_screen.dart';
+import 'package:weider/features/sync/presentation/controllers/sync_cubit/sync_cubit.dart';
+import 'package:weider/features/sync/presentation/view/sync_screen.dart';
 import 'package:weider/features/user/data/models/user_form_dto.dart';
 import 'package:weider/features/user/data/models/user_model/user_model.dart';
 import 'package:weider/features/user/presentation/view/home_screen.dart';
@@ -20,6 +22,7 @@ class ScreensName {
   static const String meInfo = 'meInfo';
   static const String userInfo = 'userInfo';
   static const String membersList = 'membersList';
+  static const String sync = 'sync';
 }
 
 Route<dynamic>? onGenerateRoute(RouteSettings settings) {
@@ -89,6 +92,17 @@ Route<dynamic>? onGenerateRoute(RouteSettings settings) {
           arguments: settings.arguments,
         ),
         builder: (context) => UsersListScreen(initOption: initOption),
+      );
+    case ScreensName.sync:
+      return MaterialPageRoute(
+        settings: RouteSettings(
+          name: ScreensName.sync,
+          arguments: settings.arguments,
+        ),
+        builder: (context) => BlocProvider<SyncCubit>(
+          create: (_) => sl<SyncCubit>(),
+          child: const SyncScreen(),
+        ),
       );
 
     default:

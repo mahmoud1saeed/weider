@@ -101,5 +101,58 @@
     "reminderTime": "وقت التذكير",
     "dailySummaryReminder": "تذكير الملخص اليومي",
     "dailySummarySubtitle": "إشعار يومي عند وجود اشتراكات منتهية أو قاربت على الانتهاء",
-    "reminderUpdated": "تم تحديث إعدادات التذكير"
+    "reminderUpdated": "تم تحديث إعدادات التذكير",
+    "nearbySync": "المزامنة القريبة",
+    "nearbySyncSubtitle": "مزامنة الأعضاء والصور مباشرة مع جهاز أندرويد قريب بدون إنترنت.",
+    "waitForNearbyDevice": "انتظار جهاز قريب",
+    "waitForNearbyDeviceDesc": "اجعل هذا الجهاز مرئياً ليتمكن جهاز آخر من الاتصال",
+    "searchForNearbyDevice": "البحث عن جهاز قريب",
+    "searchForNearbyDeviceDesc": "ابحث عن جهاز منتظر قريب لبدء المزامنة الثنائية",
+    "requestingPermissions": "جاري طلب الأذونات...",
+    "waitingForConnection": "في انتظار اتصال جهاز قريب...",
+    "searchingNearbyDevices": "جاري البحث عن أجهزة قريبة...",
+    "discoveredDevices": "الأجهزة المكتشفة",
+    "noDevicesFoundYet": "لم يتم العثور على أجهزة بعد. أبقِ الجهازين متقاربين مع تفعيل البلوتوث والواي فاي.",
+    "connectingToDevice": "جاري الاتصال بـ {deviceName}...",
+    "@connectingToDevice": {
+        "placeholders": {
+            "deviceName": { "type": "String" }
+        }
+    },
+    "verifyConnectionPin": "تأكيد رمز الاتصال",
+    "verifyConnectionPinDesc": "تأكد أن الرمز المكوّن من 4 أرقام يطابق الظاهر على {deviceName}:",
+    "@verifyConnectionPinDesc": {
+        "placeholders": {
+            "deviceName": { "type": "String" }
+        }
+    },
+    "accept": "قبول",
+    "reject": "رفض",
+    "syncingData": "جاري مزامنة البيانات...",
+    "syncStepSendingData": "جاري إرسال بيانات الأعضاء...",
+    "syncStepMerging": "جاري دمج التحديثات...",
+    "syncStepTransferringImages": "جاري نقل الصور ({received}/{total})...",
+    "@syncStepTransferringImages": {
+        "placeholders": {
+            "received": { "type": "int" },
+            "total": { "type": "int" }
+        }
+    },
+    "syncStepCompleting": "جاري إنهاء المزامنة...",
+    "syncCompletedTitle": "اكتملت المزامنة",
+    "syncAddedCount": "مضاف",
+    "syncUpdatedCount": "محدث",
+    "syncDeletedCount": "محذوف",
+    "syncImagesCount": "الصور",
+    "syncRetry": "إعادة المحاولة",
+    "syncDone": "تم",
+    "stopWaiting": "إيقاف",
+    "syncPermissionDenied": "أذونات البلوتوث والأجهزة القريبة مطلوبة للمزامنة.",
+    "syncUnsupportedPlatform": "المزامنة القريبة مدعومة حالياً على أجهزة أندرويد فقط.",
+    "syncFailedMessage": "فشلت المزامنة: {error}",
+    "@syncFailedMessage": {
+        "placeholders": {
+            "error": { "type": "String" }
+        }
+    }
 }

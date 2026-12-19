@@ -1,5 +1,9 @@
 import 'package:get_it/get_it.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:weider/features/sync/data/method_channel_nearby_transport.dart';
+import 'package:weider/features/sync/data/sync_coordinator.dart';
+import 'package:weider/features/sync/domain/repositories/nearby_transport.dart';
+import 'package:weider/features/sync/presentation/controllers/sync_cubit/sync_cubit.dart';
 import 'package:weider/l10n/app_localizations.dart';
 import 'package:weider/core/managers/hive_manager.dart';
 import 'package:weider/core/utils/locale_cubit.dart';
@@ -65,6 +69,9 @@ void _initServices() {
       csvService: sl<CsvService>(),
     ),
   );
+  sl.registerLazySingleton<NearbyTransport>(
+    () => MethodChannelNearbyTransport(),
+  );
 }
 
 void _initDataSources() {
@@ -108,6 +115,12 @@ void _initUseCases() {
       getL10n: () => lookupAppLocalizations(sl<LocaleCubit>().state),
     ),
   );
+  sl.registerLazySingleton<SyncCoordinator>(
+    () => SyncCoordinator(
+      transport: sl<NearbyTransport>(),
+      userLocalDataSource: sl<UserLocalDataSource>(),
+    ),
+  );
 }
 
 void _initControllers() {
@@ -130,5 +143,11 @@ void _initControllers() {
 
   sl.registerFactoryParam<UserFormCubit, UserFormDto, void>(
     (userFromDto, _) => UserFormCubit(userFromDto),
+  );
+  sl.registerFactory<SyncCubit>(
+    () => SyncCubit(
+      transport: sl<NearbyTransport>(),
+      coordinator: sl<SyncCoordinator>(),
+    ),
   );
 }

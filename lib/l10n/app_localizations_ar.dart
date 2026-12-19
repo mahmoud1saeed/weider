@@ -311,4 +311,114 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reminderUpdated => 'تم تحديث إعدادات التذكير';
+
+  @override
+  String get nearbySync => 'المزامنة القريبة';
+
+  @override
+  String get nearbySyncSubtitle =>
+      'مزامنة الأعضاء والصور مباشرة مع جهاز أندرويد قريب بدون إنترنت.';
+
+  @override
+  String get waitForNearbyDevice => 'انتظار جهاز قريب';
+
+  @override
+  String get waitForNearbyDeviceDesc =>
+      'اجعل هذا الجهاز مرئياً ليتمكن جهاز آخر من الاتصال';
+
+  @override
+  String get searchForNearbyDevice => 'البحث عن جهاز قريب';
+
+  @override
+  String get searchForNearbyDeviceDesc =>
+      'ابحث عن جهاز منتظر قريب لبدء المزامنة الثنائية';
+
+  @override
+  String get requestingPermissions => 'جاري طلب الأذونات...';
+
+  @override
+  String get waitingForConnection => 'في انتظار اتصال جهاز قريب...';
+
+  @override
+  String get searchingNearbyDevices => 'جاري البحث عن أجهزة قريبة...';
+
+  @override
+  String get discoveredDevices => 'الأجهزة المكتشفة';
+
+  @override
+  String get noDevicesFoundYet =>
+      'لم يتم العثور على أجهزة بعد. أبقِ الجهازين متقاربين مع تفعيل البلوتوث والواي فاي.';
+
+  @override
+  String connectingToDevice(String deviceName) {
+    return 'جاري الاتصال بـ $deviceName...';
+  }
+
+  @override
+  String get verifyConnectionPin => 'تأكيد رمز الاتصال';
+
+  @override
+  String verifyConnectionPinDesc(String deviceName) {
+    return 'تأكد أن الرمز المكوّن من 4 أرقام يطابق الظاهر على $deviceName:';
+  }
+
+  @override
+  String get accept => 'قبول';
+
+  @override
+  String get reject => 'رفض';
+
+  @override
+  String get syncingData => 'جاري مزامنة البيانات...';
+
+  @override
+  String get syncStepSendingData => 'جاري إرسال بيانات الأعضاء...';
+
+  @override
+  String get syncStepMerging => 'جاري دمج التحديثات...';
+
+  @override
+  String syncStepTransferringImages(int received, int total) {
+    return 'جاري نقل الصور ($received/$total)...';
+  }
+
+  @override
+  String get syncStepCompleting => 'جاري إنهاء المزامنة...';
+
+  @override
+  String get syncCompletedTitle => 'اكتملت المزامنة';
+
+  @override
+  String get syncAddedCount => 'مضاف';
+
+  @override
+  String get syncUpdatedCount => 'محدث';
+
+  @override
+  String get syncDeletedCount => 'محذوف';
+
+  @override
+  String get syncImagesCount => 'الصور';
+
+  @override
+  String get syncRetry => 'إعادة المحاولة';
+
+  @override
+  String get syncDone => 'تم';
+
+  @override
+  String get stopWaiting => 'إيقاف';
+
+  @override
+  String get syncPermissionDenied =>
+      'أذونات البلوتوث والأجهزة القريبة مطلوبة للمزامنة.';
+
+  @override
+  String get syncUnsupportedPlatform =>
+      'المزامنة القريبة مدعومة حالياً على أجهزة أندرويد فقط.';
+
+  @override
+  String syncFailedMessage(String error) {
+    return 'فشلت المزامنة: $error';
+  }
 }

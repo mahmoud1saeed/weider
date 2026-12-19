@@ -673,6 +673,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reminder settings updated'**
   String get reminderUpdated;
+
+  /// No description provided for @nearbySync.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearby Sync'**
+  String get nearbySync;
+
+  /// No description provided for @nearbySyncSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync members and photos directly with another nearby Android device offline.'**
+  String get nearbySyncSubtitle;
+
+  /// No description provided for @waitForNearbyDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait for Nearby Device'**
+  String get waitForNearbyDevice;
+
+  /// No description provided for @waitForNearbyDeviceDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Make this device visible so another device can connect'**
+  String get waitForNearbyDeviceDesc;
+
+  /// No description provided for @searchForNearbyDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for Nearby Device'**
+  String get searchForNearbyDevice;
+
+  /// No description provided for @searchForNearbyDeviceDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan for a waiting device nearby to start two-way sync'**
+  String get searchForNearbyDeviceDesc;
+
+  /// No description provided for @requestingPermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Requesting permissions...'**
+  String get requestingPermissions;
+
+  /// No description provided for @waitingForConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for a nearby device...'**
+  String get waitingForConnection;
+
+  /// No description provided for @searchingNearbyDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching for nearby devices...'**
+  String get searchingNearbyDevices;
+
+  /// No description provided for @discoveredDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'Discovered Devices'**
+  String get discoveredDevices;
+
+  /// No description provided for @noDevicesFoundYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No devices found yet. Keep both devices close with Bluetooth & Wi-Fi enabled.'**
+  String get noDevicesFoundYet;
+
+  /// No description provided for @connectingToDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting to {deviceName}...'**
+  String connectingToDevice(String deviceName);
+
+  /// No description provided for @verifyConnectionPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify Connection PIN'**
+  String get verifyConnectionPin;
+
+  /// No description provided for @verifyConnectionPinDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm this 4-digit PIN matches the code shown on {deviceName}:'**
+  String verifyConnectionPinDesc(String deviceName);
+
+  /// No description provided for @accept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get accept;
+
+  /// No description provided for @reject.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get reject;
+
+  /// No description provided for @syncingData.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing data...'**
+  String get syncingData;
+
+  /// No description provided for @syncStepSendingData.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending member records...'**
+  String get syncStepSendingData;
+
+  /// No description provided for @syncStepMerging.
+  ///
+  /// In en, this message translates to:
+  /// **'Merging member updates...'**
+  String get syncStepMerging;
+
+  /// No description provided for @syncStepTransferringImages.
+  ///
+  /// In en, this message translates to:
+  /// **'Transferring photos ({received}/{total})...'**
+  String syncStepTransferringImages(int received, int total);
+
+  /// No description provided for @syncStepCompleting.
+  ///
+  /// In en, this message translates to:
+  /// **'Finalizing sync...'**
+  String get syncStepCompleting;
+
+  /// No description provided for @syncCompletedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync Complete'**
+  String get syncCompletedTitle;
+
+  /// No description provided for @syncAddedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Added'**
+  String get syncAddedCount;
+
+  /// No description provided for @syncUpdatedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated'**
+  String get syncUpdatedCount;
+
+  /// No description provided for @syncDeletedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted'**
+  String get syncDeletedCount;
+
+  /// No description provided for @syncImagesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get syncImagesCount;
+
+  /// No description provided for @syncRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get syncRetry;
+
+  /// No description provided for @syncDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get syncDone;
+
+  /// No description provided for @stopWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get stopWaiting;
+
+  /// No description provided for @syncPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Bluetooth and nearby Wi-Fi permissions are required for Nearby Sync.'**
+  String get syncPermissionDenied;
+
+  /// No description provided for @syncUnsupportedPlatform.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearby Sync is currently supported on Android devices only.'**
+  String get syncUnsupportedPlatform;
+
+  /// No description provided for @syncFailedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync failed: {error}'**
+  String syncFailedMessage(String error);
 }
 
 class _AppLocalizationsDelegate

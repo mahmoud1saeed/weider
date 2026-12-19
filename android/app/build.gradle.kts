@@ -43,6 +43,7 @@ android {
         coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
         implementation("androidx.window:window:1.5.1")
         implementation("androidx.window:window-java:1.5.1")
+        implementation("com.google.android.gms:play-services-nearby:19.3.0")
     }
 
     buildTypes {

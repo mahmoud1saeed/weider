@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:weider/core/extension/localization_on_string.dart';
+import 'package:weider/core/routes.dart';
 import 'package:weider/core/theme/app_layout.dart';
 import 'package:weider/core/utils/custom_snack_bar.dart';
 import 'package:weider/features/user/presentation/widgets/add_new_member_button.dart';
@@ -46,6 +47,12 @@ class HomeScreen extends StatelessWidget {
           ),
           actionsPadding: const EdgeInsetsDirectional.only(end: AppLayout.sm),
           actions: [
+            IconButton(
+              tooltip: context.l10n.nearbySync,
+              onPressed: () =>
+                  Navigator.of(context).pushNamed(ScreensName.sync),
+              icon: const Icon(Icons.sync_rounded, color: AppColors.white),
+            ),
             IconButton(
               tooltip: context.l10n.reminderSettings,
               onPressed: () => showReminderSettingsSheet(context),

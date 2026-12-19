@@ -311,4 +311,114 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reminderUpdated => 'Reminder settings updated';
+
+  @override
+  String get nearbySync => 'Nearby Sync';
+
+  @override
+  String get nearbySyncSubtitle =>
+      'Sync members and photos directly with another nearby Android device offline.';
+
+  @override
+  String get waitForNearbyDevice => 'Wait for Nearby Device';
+
+  @override
+  String get waitForNearbyDeviceDesc =>
+      'Make this device visible so another device can connect';
+
+  @override
+  String get searchForNearbyDevice => 'Search for Nearby Device';
+
+  @override
+  String get searchForNearbyDeviceDesc =>
+      'Scan for a waiting device nearby to start two-way sync';
+
+  @override
+  String get requestingPermissions => 'Requesting permissions...';
+
+  @override
+  String get waitingForConnection => 'Waiting for a nearby device...';
+
+  @override
+  String get searchingNearbyDevices => 'Searching for nearby devices...';
+
+  @override
+  String get discoveredDevices => 'Discovered Devices';
+
+  @override
+  String get noDevicesFoundYet =>
+      'No devices found yet. Keep both devices close with Bluetooth & Wi-Fi enabled.';
+
+  @override
+  String connectingToDevice(String deviceName) {
+    return 'Connecting to $deviceName...';
+  }
+
+  @override
+  String get verifyConnectionPin => 'Verify Connection PIN';
+
+  @override
+  String verifyConnectionPinDesc(String deviceName) {
+    return 'Confirm this 4-digit PIN matches the code shown on $deviceName:';
+  }
+
+  @override
+  String get accept => 'Accept';
+
+  @override
+  String get reject => 'Reject';
+
+  @override
+  String get syncingData => 'Syncing data...';
+
+  @override
+  String get syncStepSendingData => 'Sending member records...';
+
+  @override
+  String get syncStepMerging => 'Merging member updates...';
+
+  @override
+  String syncStepTransferringImages(int received, int total) {
+    return 'Transferring photos ($received/$total)...';
+  }
+
+  @override
+  String get syncStepCompleting => 'Finalizing sync...';
+
+  @override
+  String get syncCompletedTitle => 'Sync Complete';
+
+  @override
+  String get syncAddedCount => 'Added';
+
+  @override
+  String get syncUpdatedCount => 'Updated';
+
+  @override
+  String get syncDeletedCount => 'Deleted';
+
+  @override
+  String get syncImagesCount => 'Photos';
+
+  @override
+  String get syncRetry => 'Retry';
+
+  @override
+  String get syncDone => 'Done';
+
+  @override
+  String get stopWaiting => 'Stop';
+
+  @override
+  String get syncPermissionDenied =>
+      'Bluetooth and nearby Wi-Fi permissions are required for Nearby Sync.';
+
+  @override
+  String get syncUnsupportedPlatform =>
+      'Nearby Sync is currently supported on Android devices only.';
+
+  @override
+  String syncFailedMessage(String error) {
+    return 'Sync failed: $error';
+  }
 }
