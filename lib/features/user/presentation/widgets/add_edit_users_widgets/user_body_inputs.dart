@@ -7,21 +7,13 @@ import 'details_list.dart';
 import 'image_part/custom_image_selection.dart';
 
 class UserBodyInputs extends StatelessWidget {
-  const UserBodyInputs({
-    super.key,
-    this.userModel, required this.formState,
-
-  });
+  const UserBodyInputs({super.key, this.userModel, required this.formState});
   final UserModel? userModel;
   final GlobalKey<FormState> formState;
 
   @override
   Widget build(BuildContext context) {
-    return UserBodyInputsPrepared(
-      userModel: userModel,
-      formState: formState,
-
-    );
+    return UserBodyInputsPrepared(userModel: userModel, formState: formState);
   }
 }
 
@@ -32,7 +24,6 @@ class UserBodyInputsPrepared extends StatefulWidget {
     super.key,
     this.userModel,
     required this.formState,
-
   });
   final UserModel? userModel;
   @override
@@ -70,7 +61,6 @@ class _UserBodyInputsPreparedState extends State<UserBodyInputsPrepared> {
             DetailsList(
               userModel: widget.userModel,
               formState: widget.formState,
-
             ),
           ],
         ),

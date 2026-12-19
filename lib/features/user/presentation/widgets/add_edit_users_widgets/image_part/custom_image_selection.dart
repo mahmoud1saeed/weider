@@ -111,10 +111,10 @@ class CustomImageSelection extends StatelessWidget {
           children: [
             imageName != null && imageName!.isNotEmpty
                 ? ImageWithStatus(
-                          isActive: isActive,
-                          size: (size.width / 3),
-                          imageName: imageName,
-                        )
+                    isActive: isActive,
+                    size: (size.width / 3),
+                    imageName: imageName,
+                  )
                 : SizedBox(
                     width: size.width / 3,
                     height: size.width / 3,

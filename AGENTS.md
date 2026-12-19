@@ -21,3 +21,9 @@ This is an existing Flutter Clean Architecture app undergoing incremental optimi
 - **Current Stack:** `flutter_bloc` (`Cubit`), `get_it` (`lib/core/dependency_injection/di.dart`), `MaterialApp.onGenerateRoute` (`lib/core/routes.dart`, keep `Navigator 1.0` until explicitly approved), `hive_flutter`, `shared_preferences`, `flutter_local_notifications` + `timezone`, `lib/l10n/*.arb`, ZIP/CSV backup (`csv`, `archive`).
 - **Protected Data Contracts:** Do NOT alter Hive `TypeId`s or `@HiveField` indices on `UserModel` / `SubscriptionModel`, `SharedPrefManager` migration flags, or existing `users.csv` column compatibility without an explicit migration.
 - **Reference Plan:** Follow the prioritized phases in `AUDIT.md` one task at a time; update or check off completed items as we go.
+
+## File Size & Modularity Rules
+- **Soft Cap ~150 lines / Hard Cap 200 lines** per Dart file (excluding generated `.g.dart` and `l10n` files).
+- **Single Responsibility:** One primary class, widget, or use case per file.
+- **No Giant `_buildX()` Helpers:** Extract reusable or screen-specific UI sections into dedicated `StatelessWidget` files under `presentation/widgets/`.
+- **Strict Clean Architecture Splits:** Keep `domain/` (entities, interfaces, usecases/services), `data/` (models, datasources, transport, coordinators), and `presentation/` (cubit, state, view, widgets) cleanly separated.

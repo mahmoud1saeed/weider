@@ -1,14 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:gap/gap.dart';
 import 'package:weider/core/extension/localization_on_string.dart';
-import 'package:weider/core/extension/text_style_on_context.dart';
-import 'package:weider/core/extension/with_color_on_text_style.dart';
 import 'package:weider/core/managers/shared_pref_manager.dart';
 import 'package:weider/core/theme/app_colors.dart';
 import 'package:weider/core/theme/app_layout.dart';
 import 'package:weider/core/utils/custom_snack_bar.dart';
 import 'package:weider/features/user/presentation/controllers/user_cubit/user_cubit.dart';
+import 'package:weider/features/user/presentation/widgets/reminder_settings_controls.dart';
 
 Future<void> showReminderSettingsSheet(BuildContext context) async {
   final userCubit = context.read<UserCubit>();
@@ -71,9 +69,7 @@ class _ReminderSettingsSheetState extends State<_ReminderSettingsSheet> {
       initialTime: _selectedTime,
     );
     if (picked == null || !mounted) return;
-    setState(() {
-      _selectedTime = picked;
-    });
+    setState(() => _selectedTime = picked);
   }
 
   Future<void> _save() async {
@@ -115,103 +111,15 @@ class _ReminderSettingsSheetState extends State<_ReminderSettingsSheet> {
                   height: 160,
                   child: Center(child: CircularProgressIndicator()),
                 )
-              : Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Center(
-                      child: Container(
-                        width: 40,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: AppColors.neutralBorder,
-                          borderRadius: BorderRadius.circular(
-                            AppLayout.radiusPill,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const Gap(AppLayout.lg),
-                    Text(
-                      context.l10n.reminderSettings,
-                      style: context.semiB20.withColor(AppColors.white),
-                    ),
-                    const Gap(AppLayout.lg),
-                    ListTile(
-                      contentPadding: const EdgeInsetsDirectional.symmetric(
-                        horizontal: AppLayout.md,
-                        vertical: AppLayout.xs,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(AppLayout.radiusMd),
-                        side: const BorderSide(color: AppColors.neutralBorder),
-                      ),
-                      tileColor: AppColors.surfaceVariant,
-                      leading: const Icon(
-                        Icons.schedule_rounded,
-                        color: AppColors.primary,
-                      ),
-                      title: Text(
-                        context.l10n.reminderTime,
-                        style: context.semiB14.withColor(AppColors.white),
-                      ),
-                      trailing: Text(
-                        _selectedTime.format(context),
-                        style: context.semiB16.withColor(AppColors.primary),
-                      ),
-                      onTap: _pickTime,
-                    ),
-                    const Gap(AppLayout.md),
-                    SwitchListTile(
-                      contentPadding: const EdgeInsetsDirectional.symmetric(
-                        horizontal: AppLayout.md,
-                        vertical: AppLayout.xs,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(AppLayout.radiusMd),
-                        side: const BorderSide(color: AppColors.neutralBorder),
-                      ),
-                      tileColor: AppColors.surfaceVariant,
-                      activeThumbColor: AppColors.primaryDark,
-                      activeTrackColor: AppColors.primary,
-                      title: Text(
-                        context.l10n.dailySummaryReminder,
-                        style: context.semiB14.withColor(AppColors.white),
-                      ),
-                      subtitle: Text(
-                        context.l10n.dailySummarySubtitle,
-                        style: context.reg12.withColor(
-                          AppColors.primaryLighter,
-                        ),
-                      ),
-                      value: _dailySummaryEnabled,
-                      onChanged: (value) {
-                        setState(() {
-                          _dailySummaryEnabled = value;
-                        });
-                      },
-                    ),
-                    const Gap(AppLayout.xl),
-                    ElevatedButton(
-                      onPressed: _saving ? null : _save,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        foregroundColor: AppColors.primaryDark,
-                        padding: const EdgeInsets.symmetric(
-                          vertical: AppLayout.md,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(
-                            AppLayout.radiusMd,
-                          ),
-                        ),
-                      ),
-                      child: Text(
-                        context.l10n.save,
-                        style: context.semiB16.withColor(AppColors.primaryDark),
-                      ),
-                    ),
-                  ],
+              : ReminderSettingsControls(
+                  selectedTime: _selectedTime,
+                  dailySummaryEnabled: _dailySummaryEnabled,
+                  saving: _saving,
+                  onPickTime: _pickTime,
+                  onToggleDailySummary: (value) {
+                    setState(() => _dailySummaryEnabled = value);
+                  },
+                  onSave: _save,
                 ),
         ),
       ),
