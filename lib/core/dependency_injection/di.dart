@@ -1,5 +1,9 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:weider/core/apis_helper/api_generic.dart';
+import 'package:weider/core/apis_helper/dio_generic.dart';
 import 'package:weider/core/managers/hive_manager.dart';
 import 'package:weider/core/utils/locale_cubit.dart';
 import 'package:weider/features/user/data/models/user_form_dto.dart';
@@ -27,8 +31,11 @@ import '../../features/sharing_file/services/export_service.dart';
 import '../../features/sharing_file/services/import_service.dart';
 import '../../features/sharing_file/services/share_service.dart';
 import '../../features/sharing_file/services/zip_service.dart';
-import '../../features/user/data/data_sources/user_data_source.dart';
+import '../../features/user/data/data_sources/user_local_data_source.dart';
+import '../../features/user/data/data_sources/user_remote_data_source.dart';
 import '../constants/typedefs/type_defs.dart';
+import '../services/cloudinary_service.dart';
+import '../services/firebase_firestore_service.dart';
 
 GetIt sl = GetIt.I;
 
@@ -48,28 +55,9 @@ void initDI() {
 void _initSources() {
   UserBox userBox = Hive.box<UserModel>(Boxes.users.name);
   sl.registerSingleton<UserBox>(userBox);
-}
 
-void _initDataSources() {
-  sl.registerLazySingleton<UserLocalDataSource>(
-    () => UserLocalDataSource(box: sl<UserBox>()),
-  );
-
-  sl.registerLazySingleton<FileDataSource>(
-    () => FileDataSource(
-      exportService: sl<ExportService>(),
-      importService: sl<ImportService>(),
-    ),
-  );
-}
-
-void _initRepos() {
-  sl.registerLazySingleton<UserRepoInterface>(
-    () => UserRepoImpl(local: sl<UserLocalDataSource>()),
-  );
-
-  sl.registerLazySingleton<FileRepoInterface>(
-    () => FileRepoImpl(dataSource: sl<FileDataSource>()),
+  sl.registerLazySingleton<DioGeneric>(
+    () => ApiGeneric(dio: Dio(), dioInterceptors: []),
   );
 }
 
@@ -86,6 +74,48 @@ void _initServices() {
       zipService: sl<ZipService>(),
       csvService: sl<CsvService>(),
     ),
+  );
+
+  sl.registerLazySingleton<CloudinaryService>(
+    () => CloudinaryService(dio: sl<DioGeneric>()),
+  );
+
+  sl.registerLazySingleton<FirebaseFirestore>(() => FirebaseFirestore.instance);
+  sl.registerLazySingleton<FirebaseFirestoreService>(
+    () => FirebaseFirestoreService(firestore: sl<FirebaseFirestore>()),
+  );
+}
+
+void _initDataSources() {
+  sl.registerLazySingleton<UserLocalDataSource>(
+    () => UserLocalDataSource(box: sl<UserBox>()),
+  );
+
+  sl.registerLazySingleton<FileDataSource>(
+    () => FileDataSource(
+      exportService: sl<ExportService>(),
+      importService: sl<ImportService>(),
+    ),
+  );
+
+  sl.registerLazySingleton<UserDataSourceWithFirestore>(
+    () => UserDataSourceWithFirestore(
+      cloudinaryService: sl<CloudinaryService>(),
+      fireStoreService: sl<FirebaseFirestoreService>(), localDataSource: sl<UserLocalDataSource>(),
+    ),
+  );
+}
+
+void _initRepos() {
+  sl.registerLazySingleton<UserRepoInterface>(
+    () => UserRepoImpl(
+      local: sl<UserLocalDataSource>(),
+      firestore: sl<UserDataSourceWithFirestore>(),
+    ),
+  );
+
+  sl.registerLazySingleton<FileRepoInterface>(
+    () => FileRepoImpl(dataSource: sl<FileDataSource>()),
   );
 }
 

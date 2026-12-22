@@ -1,39 +1,128 @@
-import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
-import 'package:weider/core/apis_helper/api_constants.dart';
-import 'package:weider/core/apis_helper/dio_generic.dart';
+import 'package:weider/core/services/cloudinary_service.dart';
+import 'package:weider/core/services/firebase_firestore_service.dart';
+import 'package:weider/features/user/data/data_sources/user_local_data_source.dart';
 import 'package:weider/features/user/data/models/user_model/user_model.dart';
 
-import '../../../../core/apis_helper/errors/exceptions.dart';
+import '../../../../core/exceptions.dart';
 
-class UserRemoteDataSource {
-  final DioGeneric _dio;
+class UserDataSourceWithFirestore {
+  final FirebaseFirestoreService fireStoreService;
+  final CloudinaryService _cloudinaryService;
+  final UserLocalDataSource _localDataSource;
+  UserDataSourceWithFirestore({
+    required this.fireStoreService,
+    required CloudinaryService cloudinaryService,
+    required UserLocalDataSource localDataSource,
+  }) : _localDataSource = localDataSource,
+       _cloudinaryService = cloudinaryService;
 
-  UserRemoteDataSource({required DioGeneric dio}) : _dio = dio;
-
-  Future<Either<Unit, AppException>> storeUser({required UserModel user}) async {
+  Future<Either<AppException, Unit>> storeUser({required UserModel user}) async {
     try {
-      await _dio.post(EndPoints.user, data: user);
+      String? imagePath;
+      String? imagePublicId;
 
-        return left(unit);
-      
-    } on DioException catch (e) {
-      return right(e.toAppException());
+/// add user to cloudinary and get image info
+      if (user.imageName != null && !user.isImageUploaded) {
+        final response = await _cloudinaryService.uploadImage(user.imageName!);
+        imagePath = response.secureUrl;
+        imagePublicId = response.publicId;
+      }
+
+/// add image info to new user object
+      final newUser = user.copyWith(
+        imagePath: imagePath,
+        imagePublicId: imagePublicId,
+        isImageUploaded: true
+      );
+/// store new user with `image path` and `public id`
+      await _localDataSource.storeUser(user: newUser);
+
+      await fireStoreService.addOneUserToCollection(newUser);
+
+      return right(unit);
+    } catch (e) {
+      if (e is AppException) {
+        return left(e);
+      }
+      return left(e.toAppException());
     }
   }
 
-    Future<Either<Unit, AppException>> storeUsers({required List<UserModel> users}) async {
-    try {
-      await _dio.post(EndPoints.user);
+  /// return failed users in right
+  Future<Either<AppException, List<UserModel>>> storeUsers({
+    required List<UserModel> users,
+  }) async {
+    final failedUsers = <UserModel>[];
 
-      return left(unit);
-    } on DioException catch (e) {
-      return right(e.toAppException());
+    for (final user in users) {
+      final result = await storeUser(user: user);
+
+      if (result.isLeft()) {
+        failedUsers.add(user);
+      }
+    }
+
+    return right(failedUsers);
+  }
+
+  Future<Either<AppException, List<UserModel>>> getAllUsers() async {
+    try {
+      final users = await fireStoreService.getAllUsers();
+
+      return right(users);
+    } catch (e) {
+      return left(e.toAppException());
     }
   }
 
-  // getUsers();
+  Future<Either<AppException, List<UserModel>>> getFilteredUsers({
+    required String userName,
+  }) async {
+    try {
+      final users = await fireStoreService.getFilteredUsers(userName);
 
-  // removeUser({required String userId});
-  // removeAll();
+      return right(users);
+    } catch (e) {
+      return left(e.toAppException());
+    }
+  }
+
+  Future<Either<AppException, UserModel>> getOneUser(String userId) async {
+    try {
+      final user = await fireStoreService.getOneUser(userId);
+
+      if (user == null) {
+        return left(AppException.fromMessage('User Not Found'));
+      }
+
+      return right(user);
+    } catch (e) {
+      return left(e.toAppException());
+    }
+  }
+
+  Future<Either<AppException, Unit>> removeAllUsers() async {
+    try {
+      await fireStoreService.removeAllUsers();
+
+      return right(unit);
+    } catch (e) {
+      return left(e.toAppException());
+    }
+  }
+
+  Future<Either<AppException, Unit>> removeOneUser(String userId) async {
+    try {
+      final user = await fireStoreService.removeOneUser(userId);
+
+      if (user == null) {
+        return left(AppException.fromMessage('User Not Found'));
+      }
+
+      return right(unit);
+    } catch (e) {
+      return left(e.toAppException());
+    }
+  }
 }

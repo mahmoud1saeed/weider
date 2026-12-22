@@ -9,6 +9,9 @@ enum AppErrorCode {
   server,
   cancelled,
 
+  clientConfigurationError,
+  serverConfigurationError,
+
   // Local
   fileNotFound,
   fileAccessDenied,

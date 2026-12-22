@@ -1,1 +1,1 @@
-enum ErrorSource { network, firebase, fileSystem, archive, parser, unknown }
+enum ErrorSource { network, firebase, cloudinary, fileSystem, archive, parser, unknown, storage }

@@ -269,4 +269,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get exportedCancel => 'لم يتم استكمال عملية التصدير';
+
+  @override
+  String get importing => 'تصدير';
+
+  @override
+  String get extractBackup => 'استخراج الملفات...\nلحظات من فضلك';
 }

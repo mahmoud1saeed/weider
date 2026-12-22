@@ -83,7 +83,7 @@ class AppLogger {
 
     if (kDebugMode) {
       developer.log(
-        '\x1B[${color}m$time $icon ${tag != null ? "[$tag] " : ""}$message\x1B[0m',
+        '\x1B[${color}m$time $icon ${tag != null ? "[$tag] " : ""}\n$message\x1B[0m',
       );
     }
   }

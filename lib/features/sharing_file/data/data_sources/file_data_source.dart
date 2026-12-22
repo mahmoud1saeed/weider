@@ -26,7 +26,7 @@ class FileDataSource {
 
       return shared ?? false ? Success() : Cancelled();
     } on AppException catch (e) {
-      return Failed(exception: e);
+      return Failed(exception: e.error);
     }
   }
 
@@ -53,7 +53,7 @@ class FileDataSource {
         return Success();
       }
     } on AppException catch (e) {
-      return Failed(exception: e);
+      return Failed(exception: e.error);
     }
   }
 

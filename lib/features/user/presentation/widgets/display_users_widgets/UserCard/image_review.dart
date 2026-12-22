@@ -17,6 +17,8 @@ class ImageReview extends StatelessWidget {
         ? Image.asset(AppPngImages.unkownPerson, fit: BoxFit.cover)
         : Image.file(
             ImageManager.getImageFile(userModel.imageName!),
+            cacheHeight: 600,
+            cacheWidth: 600,
             fit: BoxFit.cover,
             errorBuilder: (_, _, _) {
               return Image.asset(AppPngImages.unkownPerson, fit: BoxFit.cover);

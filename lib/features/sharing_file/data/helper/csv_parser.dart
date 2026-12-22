@@ -67,4 +67,42 @@ class CsvParser {
 
     return match;
   }
+
+    static bool parseBool(dynamic value, {required String fieldName}) {
+    if (value == null) {
+      throw FieldException(
+        field: fieldName,
+        value: value,
+        cause: "value = null",
+      );
+    }
+    final parsed = bool.tryParse(value.toString());
+    if (parsed == null) {
+      throw FieldException(
+        field: fieldName,
+        value: value,
+        cause: "value is not bool value",
+      );
+    }
+    return parsed;
+  }
+
+    static int parseInt(dynamic value, {required String fieldName}) {
+    if (value == null) {
+      throw FieldException(
+        field: fieldName,
+        value: value,
+        cause: "value = null",
+      );
+    }
+    final parsed = int.tryParse(value.toString());
+    if (parsed == null) {
+      throw FieldException(
+        field: fieldName,
+        value: value,
+        cause: "value is not double value",
+      );
+    }
+    return parsed;
+  }
 }

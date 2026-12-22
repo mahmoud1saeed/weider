@@ -595,6 +595,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Export file operation was cancelled'**
   String get exportedCancel;
+
+  /// No description provided for @importing.
+  ///
+  /// In en, this message translates to:
+  /// **'Importing...'**
+  String get importing;
+
+  /// No description provided for @extractBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Extracting backup...\nPlease wait'**
+  String get extractBackup;
 }
 
 class _AppLocalizationsDelegate

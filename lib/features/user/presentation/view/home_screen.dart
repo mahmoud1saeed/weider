@@ -8,9 +8,12 @@ import 'package:weider/features/user/presentation/widgets/switch_language_button
 
 import '../../../../core/constants/language_enum.dart';
 import '../../../../core/dependency_injection/di.dart';
+import '../../../../core/extension/text_style_on_context.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../sharing_file/presentation/controllers/export_file/export_file_cubit.dart';
 import '../../../sharing_file/presentation/widgets/export_icon_button.dart';
 import '../../../sharing_file/presentation/widgets/import_icon_button.dart';
+import '../controllers/user_cubit/user_cubit.dart';
 import '../widgets/display_users_widgets/display_users_body.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -51,10 +54,17 @@ class HomeScreen extends StatelessWidget {
           titleSpacing: 0,
 
           ///*(text)
-          title: Text(
-            context.l10n.commandCenter,
-            // style: context.semiB18.copyWith(color: AppColors.onPrimary),
-          ),
+          title:
+              // IconButton(
+              //   onPressed: () async {
+              //     // await AppUserAuthDataSource.signInWithGoogle();
+              //   },
+              //   icon: Icon(Icons.login),
+              // ),
+              Text(
+                context.l10n.commandCenter,
+                style: context.semiB18.copyWith(color: AppColors.white),
+              ),
           actionsPadding: EdgeInsets.only(left: 10),
           actions: [
             Padding(
@@ -78,28 +88,33 @@ class HomeScreen extends StatelessWidget {
           //   borderRadius: BorderRadiusGeometry.circular(16),
           // ),
         ),
-        body: MultiBlocListener(
-          listeners: [
-            BlocListener<ExportFileCubit, ExportFileState>(
-              listener: (context, state) {
-                if (state is ExportFileSuccess) {
-                  showCustomSnackBar(
-                    context,
-                    context.l10n.exportedSuccessfully,
-                    status: SnackBarStatus.success,
-                  );
-                }
-                if (state is ExportFileCancelled) {
-                  showCustomSnackBar(
-                    context,
-                    context.l10n.exportedCancel,
-                    status: SnackBarStatus.info,
-                  );
-                }
-              },
-            ),
-          ],
-          child: HomeScreenBody(),
+        body: RefreshIndicator(
+          onRefresh: () async {
+            context.read<UserCubit>().getAllUsers();
+          },
+          child: MultiBlocListener(
+            listeners: [
+              BlocListener<ExportFileCubit, ExportFileState>(
+                listener: (context, state) {
+                  if (state is ExportFileSuccess) {
+                    showCustomSnackBar(
+                      context,
+                      context.l10n.exportedSuccessfully,
+                      status: SnackBarStatus.success,
+                    );
+                  }
+                  if (state is ExportFileCancelled) {
+                    showCustomSnackBar(
+                      context,
+                      context.l10n.exportedCancel,
+                      status: SnackBarStatus.info,
+                    );
+                  }
+                },
+              ),
+            ],
+            child: HomeScreenBody(),
+          ),
         ),
 
         floatingActionButton: AddNewMemberButton(),

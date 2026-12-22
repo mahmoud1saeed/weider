@@ -56,7 +56,8 @@ class UserState extends Equatable {
 
     return users.values
         .where(
-          (user) => user.name.toLowerCase().contains(query.trim().toLowerCase()),
+          (user) =>
+              normalizeArabic(user.name).contains(query.trim().toLowerCase()),
         )
         .toList();
   }

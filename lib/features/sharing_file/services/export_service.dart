@@ -59,24 +59,29 @@ class ExportService {
 
       ///* get users images
       ///- return `temp/export/images`
-      await ImageManager.exportImages(
-        imageNames: users.map((e) => e.imageName).whereType<String>(),
-        destination: exportDir,
-      );
+      // await ImageManager.exportImages(
+      //   imageNames: users.map((e) => e.imageName).whereType<String>(),
+      //   destination: exportDir,
+      // );
 
       ///* 2- archive file and images in zip file
       await compute(
         ZipService.createZip,
 
         /// exportDir = temp/export/
-        ZipData(zipPath: zipPath, sourceDirectory: exportDir),
+        /// imagesDirectory = document/images/
+        ZipData(zipPath: zipPath, sourceDirectory: exportDir, imagesDirectory: ImageManager.imagesDirectory),
       );
     } on AppException catch (_) {
       rethrow;
     } on Exception catch (e, s) {
       Error.throwWithStackTrace(e.toAppException(), s);
     } finally {
-      await File(csvPath).delete();
+      final csvFile = File(csvPath);
+
+      if (await csvFile.exists()) {
+        await csvFile.delete();
+      }
     }
 
     AppLogger.log(

@@ -29,13 +29,17 @@ class UserModelAdapter extends TypeAdapter<UserModel> {
       imageName: fields[10] as String?,
       updatedAt: fields[11] as DateTime?,
       createdAt: fields[12] as DateTime?,
+      isImageUploaded: fields[13] == null ? false : fields[13] as bool,
+      isUserUploaded: fields[14] == null ? false : fields[14] as bool,
+      imagePublicId: fields[15] as String?,
+      version: fields[16] == null ? 0 : fields[16] as int,
     );
   }
 
   @override
   void write(BinaryWriter writer, UserModel obj) {
     writer
-      ..writeByte(12)
+      ..writeByte(16)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -59,7 +63,15 @@ class UserModelAdapter extends TypeAdapter<UserModel> {
       ..writeByte(11)
       ..write(obj.updatedAt)
       ..writeByte(12)
-      ..write(obj.createdAt);
+      ..write(obj.createdAt)
+      ..writeByte(13)
+      ..write(obj.isImageUploaded)
+      ..writeByte(14)
+      ..write(obj.isUserUploaded)
+      ..writeByte(15)
+      ..write(obj.imagePublicId)
+      ..writeByte(16)
+      ..write(obj.version);
   }
 
   @override
@@ -100,6 +112,10 @@ UserModel _$UserModelFromJson(Map<String, dynamic> json) => UserModel(
       createdAt: json['createdAt'] == null
           ? null
           : DateTime.parse(json['createdAt'] as String),
+      isImageUploaded: json['isImageUploaded'] as bool? ?? false,
+      isUserUploaded: json['isUserUploaded'] as bool? ?? false,
+      imagePublicId: json['imagePublicId'] as String?,
+      version: (json['version'] as num?)?.toInt() ?? 0,
     );
 
 Map<String, dynamic> _$UserModelToJson(UserModel instance) => <String, dynamic>{
@@ -115,6 +131,10 @@ Map<String, dynamic> _$UserModelToJson(UserModel instance) => <String, dynamic>{
       'imageName': instance.imageName,
       'updatedAt': instance.updatedAt?.toIso8601String(),
       'createdAt': instance.createdAt?.toIso8601String(),
+      'isImageUploaded': instance.isImageUploaded,
+      'isUserUploaded': instance.isUserUploaded,
+      'imagePublicId': instance.imagePublicId,
+      'version': instance.version,
     };
 
 const _$IntervalsEnumMap = {
