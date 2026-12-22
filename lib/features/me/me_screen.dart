@@ -4,6 +4,7 @@ import 'package:weider/core/extension/localization_on_string.dart';
 import 'package:weider/core/extension/text_style_on_context.dart';
 import 'package:weider/core/theme/app_colors.dart';
 import 'package:weider/features/app_update/presentation/widgets/check_update_tile.dart';
+import 'package:weider/features/cloud_backup/presentation/widgets/backup_settings_tile.dart';
 import 'package:weider/features/me/my_animated_name.dart';
 
 class MeScreen extends StatelessWidget {
@@ -65,6 +66,8 @@ class MeScreen extends StatelessWidget {
                   ],
                 ),
                 Gap(24),
+                const BackupSettingsTile(),
+                Gap(12),
                 const CheckUpdateTile(),
               ],
             ),

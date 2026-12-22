@@ -9,6 +9,7 @@ import 'package:weider/core/utils/custom_snack_bar.dart';
 import 'package:weider/features/app_update/presentation/controllers/update_cubit.dart';
 import 'package:weider/features/app_update/presentation/controllers/update_state.dart';
 import 'package:weider/features/app_update/presentation/widgets/update_dialog.dart';
+import 'package:weider/features/cloud_backup/data/services/auto_backup_scheduler.dart';
 import 'package:weider/features/notifications/presentation/widgets/notification_bell_button.dart';
 import 'package:weider/features/user/presentation/widgets/add_new_member_button.dart';
 import 'package:weider/features/user/presentation/widgets/switch_language_button.dart';
@@ -38,6 +39,7 @@ class _HomeScreenState extends State<HomeScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       unawaited(_updateCubit.checkForUpdate(silent: true));
+      unawaited(sl<AutoBackupScheduler>().runIfDue());
     });
   }
 

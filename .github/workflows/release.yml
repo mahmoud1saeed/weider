@@ -11,36 +11,85 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-java@v4
+      - name: Verify required secrets
+        env:
+          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+          GOOGLE_SERVER_CLIENT_ID: ${{ secrets.GOOGLE_SERVER_CLIENT_ID }}
+        run: |
+          if [ -z "$DEBUG_KEYSTORE_BASE64" ]; then
+            echo "::error::Missing secret DEBUG_KEYSTORE_BASE64"
+            exit 1
+          fi
+          if [ -z "$GOOGLE_SERVER_CLIENT_ID" ]; then
+            echo "::error::Missing secret GOOGLE_SERVER_CLIENT_ID"
+            exit 1
+          fi
+
+      - name: Verify tag matches pubspec.yaml version
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          PUBSPEC_VERSION=$(grep -E '^version:' pubspec.yaml | head -n1 | sed -E 's/version:[[:space:]]*([0-9]+\.[0-9]+\.[0-9]+).*/\1/')
+          echo "Tag: $TAG_VERSION | pubspec.yaml: $PUBSPEC_VERSION"
+          if [ "$TAG_VERSION" != "$PUBSPEC_VERSION" ]; then
+            echo "::error::Tag ($TAG_VERSION) does not match pubspec.yaml version ($PUBSPEC_VERSION)"
+            exit 1
+          fi
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
+          distribution: temurin
           java-version: '17'
+          cache: gradle
 
-      - uses: subosito/flutter-action@v2
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
         with:
-          channel: 'stable'
+          # اكتب رقم إصدارك من flutter --version لو عايز تثبّته بالضبط
+          # flutter-version: '3.x.x'
+          channel: stable
           cache: true
 
-      - name: Restore Local Debug Keystore
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze code
+        run: flutter analyze --no-fatal-infos
+
+      - name: Run tests
+        run: flutter test
+
+      - name: Restore local debug keystore
         env:
           DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
         run: |
           mkdir -p ~/.android
-          echo "$DEBUG_KEYSTORE_BASE64" | base64 --decode > ~/.android/debug.keystore
+          printf '%s' "$DEBUG_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode > ~/.android/debug.keystore
+          test -s ~/.android/debug.keystore || (echo "::error::Decoded keystore is empty" && exit 1)
 
-      - run: flutter pub get
+      - name: Build release APK
+        env:
+          GOOGLE_SERVER_CLIENT_ID: ${{ secrets.GOOGLE_SERVER_CLIENT_ID }}
+        run: |
+          flutter build apk --release \
+            --android-skip-build-dependency-validation \
+            --dart-define=GOOGLE_SERVER_CLIENT_ID="$GOOGLE_SERVER_CLIENT_ID"
 
-      - name: Build Release APK
-        run: flutter build apk --release
-
-      - name: Rename APK
-        run: cp build/app/outputs/flutter-apk/app-release.apk "weider-${{ github.ref_name }}.apk"
+      - name: Rename release APK
+        run: |
+          test -f build/app/outputs/flutter-apk/app-release.apk || (echo "::error::APK not found" && exit 1)
+          mv build/app/outputs/flutter-apk/app-release.apk "build/app/outputs/flutter-apk/weider-${GITHUB_REF_NAME}.apk"
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: weider-${{ github.ref_name }}.apk
+          name: "Weider ${{ github.ref_name }}"
+          files: "build/app/outputs/flutter-apk/weider-${{ github.ref_name }}.apk"
+          fail_on_unmatched_files: true
           generate_release_notes: true

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:weider/core/dependency_injection/di.dart';
 import 'package:weider/core/extension/localization_on_string.dart';
+import 'package:weider/features/cloud_backup/presentation/controllers/backup_cubit.dart';
+import 'package:weider/features/cloud_backup/presentation/view/backup_settings_screen.dart';
 import 'package:weider/features/me/me_screen.dart';
 import 'package:weider/features/notifications/presentation/view/notification_center_screen.dart';
 import 'package:weider/features/sync/presentation/controllers/sync_cubit/sync_cubit.dart';
@@ -27,6 +29,7 @@ class ScreensName {
   static const String sync = 'sync';
   static const String notifications = 'notifications';
   static const String finance = 'finance';
+  static const String cloudBackup = 'cloudBackup';
 }
 
 Route<dynamic>? onGenerateRoute(RouteSettings settings) {
@@ -123,6 +126,17 @@ Route<dynamic>? onGenerateRoute(RouteSettings settings) {
           arguments: settings.arguments,
         ),
         builder: (context) => const FinanceScreen(),
+      );
+    case ScreensName.cloudBackup:
+      return MaterialPageRoute(
+        settings: RouteSettings(
+          name: ScreensName.cloudBackup,
+          arguments: settings.arguments,
+        ),
+        builder: (context) => BlocProvider<BackupCubit>(
+          create: (_) => sl<BackupCubit>()..load(),
+          child: const BackupSettingsScreen(),
+        ),
       );
 
     default:

@@ -3,6 +3,11 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'package:weider/features/app_update/data/services/apk_installer_service.dart';
 import 'package:weider/features/app_update/data/services/github_update_service.dart';
 import 'package:weider/features/app_update/presentation/controllers/update_cubit.dart';
+import 'package:weider/features/cloud_backup/data/services/auto_backup_scheduler.dart';
+import 'package:weider/features/cloud_backup/data/services/backup_archive_service.dart';
+import 'package:weider/features/cloud_backup/data/services/backup_preferences_store.dart';
+import 'package:weider/features/cloud_backup/data/services/google_drive_backup_service.dart';
+import 'package:weider/features/cloud_backup/presentation/controllers/backup_cubit.dart';
 import 'package:weider/features/notifications/data/data_sources/notification_log_local_data_source.dart';
 import 'package:weider/features/notifications/data/models/notification_log_model.dart';
 import 'package:weider/features/notifications/presentation/controllers/notification_center_cubit.dart';
@@ -86,6 +91,25 @@ void _initServices() {
   );
   sl.registerLazySingleton<GitHubUpdateService>(() => GitHubUpdateService());
   sl.registerLazySingleton<ApkInstallerService>(() => ApkInstallerService());
+  sl.registerLazySingleton<BackupPreferencesStore>(
+    () => BackupPreferencesStore(),
+  );
+  sl.registerLazySingleton<BackupArchiveService>(
+    () => BackupArchiveService(
+      userBox: sl<UserBox>(),
+      notificationLogBox: sl<NotificationLogBox>(),
+    ),
+  );
+  sl.registerLazySingleton<GoogleDriveBackupService>(
+    () => GoogleDriveBackupService(),
+  );
+  sl.registerLazySingleton<AutoBackupScheduler>(
+    () => AutoBackupScheduler(
+      preferencesStore: sl<BackupPreferencesStore>(),
+      archiveService: sl<BackupArchiveService>(),
+      driveService: sl<GoogleDriveBackupService>(),
+    ),
+  );
 }
 
 void _initDataSources() {
@@ -177,6 +201,13 @@ void _initControllers() {
     () => UpdateCubit(
       updateService: sl<GitHubUpdateService>(),
       installerService: sl<ApkInstallerService>(),
+    ),
+  );
+  sl.registerFactory<BackupCubit>(
+    () => BackupCubit(
+      preferencesStore: sl<BackupPreferencesStore>(),
+      archiveService: sl<BackupArchiveService>(),
+      driveService: sl<GoogleDriveBackupService>(),
     ),
   );
 }
