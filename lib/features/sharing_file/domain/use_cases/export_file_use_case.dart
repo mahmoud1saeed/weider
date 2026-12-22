@@ -18,7 +18,8 @@ class ExportFileUseCase {
   Future<AppResult> exportZipFile() async {
     final Either<AppErrorModel, List<UserModel>> users = await _repo.getUsers();
     return users.match(
-      (e) => Failed(exception: e) , (data) async => await _fileRepo.exportZipFile(users: data ),);
-    
+      (e) => Failed(exception: e),
+      (data) async => await _fileRepo.exportZipFile(users: data),
+    );
   }
 }

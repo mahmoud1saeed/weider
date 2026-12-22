@@ -1,6 +1,6 @@
 enum AppLanguage {
   en,
-  ar
+  ar,
 
   // const AppLanguage();
 }

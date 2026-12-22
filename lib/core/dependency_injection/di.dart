@@ -1,5 +1,8 @@
 import 'package:get_it/get_it.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:weider/features/app_update/data/services/apk_installer_service.dart';
+import 'package:weider/features/app_update/data/services/github_update_service.dart';
+import 'package:weider/features/app_update/presentation/controllers/update_cubit.dart';
 import 'package:weider/features/notifications/data/data_sources/notification_log_local_data_source.dart';
 import 'package:weider/features/notifications/data/models/notification_log_model.dart';
 import 'package:weider/features/notifications/presentation/controllers/notification_center_cubit.dart';
@@ -81,6 +84,8 @@ void _initServices() {
   sl.registerLazySingleton<NearbyTransport>(
     () => MethodChannelNearbyTransport(),
   );
+  sl.registerLazySingleton<GitHubUpdateService>(() => GitHubUpdateService());
+  sl.registerLazySingleton<ApkInstallerService>(() => ApkInstallerService());
 }
 
 void _initDataSources() {
@@ -166,6 +171,12 @@ void _initControllers() {
   sl.registerFactory<NotificationCenterCubit>(
     () => NotificationCenterCubit(
       logDataSource: sl<NotificationLogLocalDataSource>(),
+    ),
+  );
+  sl.registerFactory<UpdateCubit>(
+    () => UpdateCubit(
+      updateService: sl<GitHubUpdateService>(),
+      installerService: sl<ApkInstallerService>(),
     ),
   );
 }

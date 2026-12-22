@@ -1,9 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:weider/core/extension/localization_on_string.dart';
 import 'package:weider/core/routes.dart';
 import 'package:weider/core/theme/app_layout.dart';
 import 'package:weider/core/utils/custom_snack_bar.dart';
+import 'package:weider/features/app_update/presentation/controllers/update_cubit.dart';
+import 'package:weider/features/app_update/presentation/controllers/update_state.dart';
+import 'package:weider/features/app_update/presentation/widgets/update_dialog.dart';
 import 'package:weider/features/notifications/presentation/widgets/notification_bell_button.dart';
 import 'package:weider/features/user/presentation/widgets/add_new_member_button.dart';
 import 'package:weider/features/user/presentation/widgets/switch_language_button.dart';
@@ -17,8 +22,30 @@ import '../../../sharing_file/presentation/widgets/import_icon_button.dart';
 import '../controllers/user_cubit/user_cubit.dart';
 import '../widgets/display_users_widgets/display_users_body.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  late final UpdateCubit _updateCubit = sl<UpdateCubit>();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      unawaited(_updateCubit.checkForUpdate(silent: true));
+    });
+  }
+
+  @override
+  void dispose() {
+    _updateCubit.close();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -27,6 +54,7 @@ class HomeScreen extends StatelessWidget {
         BlocProvider<ExportFileCubit>(
           create: (context) => sl<ExportFileCubit>(),
         ),
+        BlocProvider<UpdateCubit>.value(value: _updateCubit),
       ],
       child: Scaffold(
         appBar: AppBar(
@@ -90,6 +118,16 @@ class HomeScreen extends StatelessWidget {
                       context.l10n.exportedCancel,
                       status: SnackBarStatus.info,
                     );
+                  }
+                },
+              ),
+              BlocListener<UpdateCubit, UpdateState>(
+                listenWhen: (previous, current) =>
+                    previous is! UpdateAvailable && current is UpdateAvailable,
+                listener: (context, state) {
+                  if (!mounted) return;
+                  if (state is UpdateAvailable) {
+                    UpdateDialog.show(context, state.info, cubit: _updateCubit);
                   }
                 },
               ),

@@ -68,7 +68,7 @@ class CsvParser {
     return match;
   }
 
-    static bool parseBool(dynamic value, {required String fieldName}) {
+  static bool parseBool(dynamic value, {required String fieldName}) {
     if (value == null) {
       throw FieldException(
         field: fieldName,
@@ -87,7 +87,7 @@ class CsvParser {
     return parsed;
   }
 
-    static int parseInt(dynamic value, {required String fieldName}) {
+  static int parseInt(dynamic value, {required String fieldName}) {
     if (value == null) {
       throw FieldException(
         field: fieldName,

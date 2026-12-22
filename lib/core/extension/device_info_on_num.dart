@@ -6,7 +6,8 @@ extension DeviceInfoOnNum on num {
   double maxHeight(BuildContext context) => this * context.maxHeight;
   double maxWidth(BuildContext context) => this * context.maxWidth;
 
-  double heightPercenatge(BuildContext context) => this / (context.heightPercentage * 18);
-  double widthPercenatge(BuildContext context) => this / (context.maxWidth * 33);
-
+  double heightPercenatge(BuildContext context) =>
+      this / (context.heightPercentage * 18);
+  double widthPercenatge(BuildContext context) =>
+      this / (context.maxWidth * 33);
 }

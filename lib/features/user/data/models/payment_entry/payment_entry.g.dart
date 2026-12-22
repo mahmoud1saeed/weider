@@ -54,11 +54,11 @@ class PaymentEntryAdapter extends TypeAdapter<PaymentEntry> {
 // **************************************************************************
 
 PaymentEntry _$PaymentEntryFromJson(Map<String, dynamic> json) => PaymentEntry(
-      id: json['id'] as String,
-      amount: (json['amount'] as num).toDouble(),
-      paidAt: DateTime.parse(json['paidAt'] as String),
-      note: json['note'] as String?,
-    );
+  id: json['id'] as String,
+  amount: (json['amount'] as num).toDouble(),
+  paidAt: DateTime.parse(json['paidAt'] as String),
+  note: json['note'] as String?,
+);
 
 Map<String, dynamic> _$PaymentEntryToJson(PaymentEntry instance) =>
     <String, dynamic>{

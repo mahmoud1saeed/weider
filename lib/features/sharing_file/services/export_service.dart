@@ -70,7 +70,11 @@ class ExportService {
 
         /// exportDir = temp/export/
         /// imagesDirectory = document/images/
-        ZipData(zipPath: zipPath, sourceDirectory: exportDir, imagesDirectory: ImageManager.imagesDirectory),
+        ZipData(
+          zipPath: zipPath,
+          sourceDirectory: exportDir,
+          imagesDirectory: ImageManager.imagesDirectory,
+        ),
       );
     } on AppException catch (_) {
       rethrow;

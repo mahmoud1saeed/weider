@@ -36,11 +36,9 @@ class DeviceInfo {
     return MediaQuery.of(context);
   }
 
-  static double screenWidth(BuildContext context) =>
-      of(context).size.width;
+  static double screenWidth(BuildContext context) => of(context).size.width;
 
-  static double screenHeight(BuildContext context) =>
-      of(context).size.height;
+  static double screenHeight(BuildContext context) => of(context).size.height;
 
   // static double sc(BuildContext context) =>
   //     of(context).;
@@ -53,6 +51,4 @@ class DeviceInfo {
 
   static Brightness deviceBrightness(BuildContext context) =>
       of(context).platformBrightness;
-
-
 }

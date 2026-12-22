@@ -33,6 +33,7 @@ class TextStyles {
     fontSize: 16,
     fontWeight: FontWeight.w400,
   );
+
   /// 16 + w500
   static const TextStyle med16 = TextStyle(
     fontSize: 16,

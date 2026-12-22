@@ -8,5 +8,4 @@ class FilesName {
 
   static const exportFolder = 'export';
   static const importFolder = 'import';
-
 }

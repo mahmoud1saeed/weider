@@ -5,6 +5,7 @@ sealed class ImportFileState {}
 final class ImportFileInitial extends ImportFileState {}
 
 final class ImportFileCancelled extends ImportFileState {}
+
 final class ImportFileLoading extends ImportFileState {
   final ImportProgress progress;
 

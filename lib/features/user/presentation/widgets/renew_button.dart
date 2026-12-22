@@ -21,7 +21,9 @@ class RenewButton extends StatelessWidget {
         minimumSize: WidgetStatePropertyAll(Size.zero),
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         shape: WidgetStatePropertyAll(
-          RoundedRectangleBorder(borderRadius: BorderRadiusGeometry.circular(8)),
+          RoundedRectangleBorder(
+            borderRadius: BorderRadiusGeometry.circular(8),
+          ),
         ),
       ),
 

@@ -21,8 +21,6 @@ extension ExtensionOnDateTime on DateTime {
     return end.difference(start).inDays + 1;
   }
 
-
-
   /// 26-12-23   yy, MM, DD
   String get toYearMonthDay => yearMonthAndDay(this);
 

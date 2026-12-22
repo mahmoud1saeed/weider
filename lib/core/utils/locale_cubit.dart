@@ -10,6 +10,10 @@ class LocaleCubit extends Cubit<Locale> {
   }
 
   void toggleLanguage() {
-    emit(state.languageCode == AppLanguage.ar.name ? Locale(AppLanguage.en.name) : Locale(AppLanguage.ar.name));
+    emit(
+      state.languageCode == AppLanguage.ar.name
+          ? Locale(AppLanguage.en.name)
+          : Locale(AppLanguage.ar.name),
+    );
   }
 }
