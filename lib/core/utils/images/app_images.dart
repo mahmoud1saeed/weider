@@ -1,4 +1,4 @@
-import 'package:weider/core/extension/assets_on_String.dart';
+import 'package:weider/core/extension/assets_on_string.dart';
 
 class AppVectorImages {
   static String expireToday = "calender".svg;
