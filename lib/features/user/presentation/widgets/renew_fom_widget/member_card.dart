@@ -32,18 +32,27 @@ class MemberCard extends StatelessWidget {
                   radius: 34,
                   child: ClipRRect(
                     borderRadius: BorderRadiusGeometry.circular(34),
-                    child: Image(
-                      image: user.imageName != null && user.imageName!.isNotEmpty
-                          ? FileImage(ImageManager.getImageFile(user.imageName!))
-                          : AssetImage(AppPngImages.unkownPerson),
-                      fit: BoxFit.cover,
-                    ),
+                    child: user.imageName != null && user.imageName!.isNotEmpty
+                        ? Image.file(
+                            ImageManager.getImageFile(user.imageName!),
+                            cacheWidth: 256,
+                            cacheHeight: 256,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, _, _) => Image.asset(
+                              AppPngImages.unkownPerson,
+                              fit: BoxFit.cover,
+                            ),
+                          )
+                        : Image.asset(
+                            AppPngImages.unkownPerson,
+                            fit: BoxFit.cover,
+                          ),
                   ),
                 ),
               ),
 
-              Positioned(
-                right: 0,
+              PositionedDirectional(
+                end: 0,
                 bottom: 0,
                 child: Container(
                   height: 24,
@@ -72,12 +81,13 @@ class MemberCard extends StatelessWidget {
                   user.name,
                   style: context.semiB20.withColor(AppColors.white),
                 ),
-                SizedBox(height: 4),
-
-                Text(
-                  "${user.phone}",
-                  style: context.med14.withColor(AppColors.gray),
-                ),
+                if (user.phone != null && user.phone!.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    user.phone!,
+                    style: context.med14.withColor(AppColors.gray),
+                  ),
+                ],
               ],
             ),
           ),

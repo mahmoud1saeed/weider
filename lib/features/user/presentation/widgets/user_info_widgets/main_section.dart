@@ -35,7 +35,10 @@ class MainSection extends StatelessWidget {
           Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(user.name, style: context.semiB20.withColor(AppColors.white)),
+              Text(
+                user.name,
+                style: context.semiB20.withColor(AppColors.white),
+              ),
               Text(
                 "$expireDateCount ${context.l10n.daysLeft}",
                 style: context.semiB16.withColor(

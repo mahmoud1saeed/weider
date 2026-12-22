@@ -33,13 +33,15 @@ class UserModelAdapter extends TypeAdapter<UserModel> {
       isUserUploaded: fields[14] == null ? false : fields[14] as bool,
       imagePublicId: fields[15] as String?,
       version: fields[16] == null ? 0 : fields[16] as int,
+      isDeleted: fields[17] == null ? false : fields[17] as bool,
+      deletedAt: fields[18] as DateTime?,
     );
   }
 
   @override
   void write(BinaryWriter writer, UserModel obj) {
     writer
-      ..writeByte(16)
+      ..writeByte(18)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -71,7 +73,11 @@ class UserModelAdapter extends TypeAdapter<UserModel> {
       ..writeByte(15)
       ..write(obj.imagePublicId)
       ..writeByte(16)
-      ..write(obj.version);
+      ..write(obj.version)
+      ..writeByte(17)
+      ..write(obj.isDeleted)
+      ..writeByte(18)
+      ..write(obj.deletedAt);
   }
 
   @override
@@ -90,52 +96,58 @@ class UserModelAdapter extends TypeAdapter<UserModel> {
 // **************************************************************************
 
 UserModel _$UserModelFromJson(Map<String, dynamic> json) => UserModel(
-      id: json['id'] as String,
-      imagePath: json['imageUrl'] as String?,
-      name: json['name'] as String,
-      startDate: DateTime.parse(json['startDate'] as String),
-      phone: json['phone'] as String?,
-      intervalTime:
-          $enumDecodeNullable(_$IntervalsEnumMap, json['intervalMonths']) ??
-              Intervals.month,
-      price: (json['price'] as num).toDouble(),
-      note: json['note'] as String?,
-      subscriptions: (json['subscriptions'] as List<dynamic>?)
-              ?.map(
-                  (e) => SubscriptionModel.fromJson(e as Map<String, dynamic>))
-              .toList() ??
-          const [],
-      imageName: json['imageName'] as String?,
-      updatedAt: json['updatedAt'] == null
-          ? null
-          : DateTime.parse(json['updatedAt'] as String),
-      createdAt: json['createdAt'] == null
-          ? null
-          : DateTime.parse(json['createdAt'] as String),
-      isImageUploaded: json['isImageUploaded'] as bool? ?? false,
-      isUserUploaded: json['isUserUploaded'] as bool? ?? false,
-      imagePublicId: json['imagePublicId'] as String?,
-      version: (json['version'] as num?)?.toInt() ?? 0,
-    );
+  id: json['id'] as String,
+  imagePath: json['imageUrl'] as String?,
+  name: json['name'] as String,
+  startDate: DateTime.parse(json['startDate'] as String),
+  phone: json['phone'] as String?,
+  intervalTime:
+      $enumDecodeNullable(_$IntervalsEnumMap, json['intervalMonths']) ??
+      Intervals.month,
+  price: (json['price'] as num).toDouble(),
+  note: json['note'] as String?,
+  subscriptions:
+      (json['subscriptions'] as List<dynamic>?)
+          ?.map((e) => SubscriptionModel.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const [],
+  imageName: json['imageName'] as String?,
+  updatedAt: json['updatedAt'] == null
+      ? null
+      : DateTime.parse(json['updatedAt'] as String),
+  createdAt: json['createdAt'] == null
+      ? null
+      : DateTime.parse(json['createdAt'] as String),
+  isImageUploaded: json['isImageUploaded'] as bool? ?? false,
+  isUserUploaded: json['isUserUploaded'] as bool? ?? false,
+  imagePublicId: json['imagePublicId'] as String?,
+  version: (json['version'] as num?)?.toInt() ?? 0,
+  isDeleted: json['isDeleted'] as bool? ?? false,
+  deletedAt: json['deletedAt'] == null
+      ? null
+      : DateTime.parse(json['deletedAt'] as String),
+);
 
 Map<String, dynamic> _$UserModelToJson(UserModel instance) => <String, dynamic>{
-      'id': instance.id,
-      'imageUrl': instance.imagePath,
-      'name': instance.name,
-      'startDate': instance.startDate.toIso8601String(),
-      'phone': instance.phone,
-      'intervalMonths': _$IntervalsEnumMap[instance.intervalTime],
-      'price': instance.price,
-      'note': instance.note,
-      'subscriptions': instance.subscriptions?.map((e) => e.toJson()).toList(),
-      'imageName': instance.imageName,
-      'updatedAt': instance.updatedAt?.toIso8601String(),
-      'createdAt': instance.createdAt?.toIso8601String(),
-      'isImageUploaded': instance.isImageUploaded,
-      'isUserUploaded': instance.isUserUploaded,
-      'imagePublicId': instance.imagePublicId,
-      'version': instance.version,
-    };
+  'id': instance.id,
+  'imageUrl': instance.imagePath,
+  'name': instance.name,
+  'startDate': instance.startDate.toIso8601String(),
+  'phone': instance.phone,
+  'intervalMonths': _$IntervalsEnumMap[instance.intervalTime],
+  'price': instance.price,
+  'note': instance.note,
+  'subscriptions': instance.subscriptions?.map((e) => e.toJson()).toList(),
+  'imageName': instance.imageName,
+  'updatedAt': instance.updatedAt?.toIso8601String(),
+  'createdAt': instance.createdAt?.toIso8601String(),
+  'isImageUploaded': instance.isImageUploaded,
+  'isUserUploaded': instance.isUserUploaded,
+  'imagePublicId': instance.imagePublicId,
+  'version': instance.version,
+  'isDeleted': instance.isDeleted,
+  'deletedAt': instance.deletedAt?.toIso8601String(),
+};
 
 const _$IntervalsEnumMap = {
   Intervals.month: 1,

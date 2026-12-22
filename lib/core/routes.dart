@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:weider/core/dependency_injection/di.dart';
 import 'package:weider/core/extension/localization_on_string.dart';
-import 'package:weider/features/Authentication/presentation/view/welcome_screen.dart';
 import 'package:weider/features/me/me_screen.dart';
+import 'package:weider/features/notifications/presentation/view/notification_center_screen.dart';
+import 'package:weider/features/sync/presentation/controllers/sync_cubit/sync_cubit.dart';
+import 'package:weider/features/sync/presentation/view/sync_screen.dart';
 import 'package:weider/features/user/data/models/user_form_dto.dart';
 import 'package:weider/features/user/data/models/user_model/user_model.dart';
+import 'package:weider/features/user/presentation/view/finance_screen.dart';
 import 'package:weider/features/user/presentation/view/home_screen.dart';
 import 'package:weider/features/user/presentation/view/put_user_screen.dart';
 import 'package:weider/features/user/presentation/view/user_info_screen.dart';
@@ -21,7 +24,9 @@ class ScreensName {
   static const String meInfo = 'meInfo';
   static const String userInfo = 'userInfo';
   static const String membersList = 'membersList';
-  static const String welcome = 'welcome';
+  static const String sync = 'sync';
+  static const String notifications = 'notifications';
+  static const String finance = 'finance';
 }
 
 Route<dynamic>? onGenerateRoute(RouteSettings settings) {
@@ -46,7 +51,11 @@ Route<dynamic>? onGenerateRoute(RouteSettings settings) {
         builder: (context) {
           final user = settings.arguments as UserModel?;
           return BlocProvider<UserFormCubit>(
-            create: (context) => sl<UserFormCubit>(param1:user != null ? UserFormDto.fromUserModel(user) : UserFormDto()),
+            create: (context) => sl<UserFormCubit>(
+              param1: user != null
+                  ? UserFormDto.fromUserModel(user)
+                  : UserFormDto(),
+            ),
             child: PutUserScreen(userModel: user),
           );
         },
@@ -88,14 +97,32 @@ Route<dynamic>? onGenerateRoute(RouteSettings settings) {
         ),
         builder: (context) => UsersListScreen(initOption: initOption),
       );
-
-    case ScreensName.welcome:
+    case ScreensName.sync:
       return MaterialPageRoute(
         settings: RouteSettings(
-          name: ScreensName.welcome,
+          name: ScreensName.sync,
           arguments: settings.arguments,
         ),
-        builder: (context) => const WelcomeScreen(),
+        builder: (context) => BlocProvider<SyncCubit>(
+          create: (_) => sl<SyncCubit>(),
+          child: const SyncScreen(),
+        ),
+      );
+    case ScreensName.notifications:
+      return MaterialPageRoute(
+        settings: RouteSettings(
+          name: ScreensName.notifications,
+          arguments: settings.arguments,
+        ),
+        builder: (context) => const NotificationCenterScreen(),
+      );
+    case ScreensName.finance:
+      return MaterialPageRoute(
+        settings: RouteSettings(
+          name: ScreensName.finance,
+          arguments: settings.arguments,
+        ),
+        builder: (context) => const FinanceScreen(),
       );
 
     default:

@@ -607,6 +607,534 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Extracting backup...\nPlease wait'**
   String get extractBackup;
+
+  /// No description provided for @noMembersYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No members yet'**
+  String get noMembersYet;
+
+  /// No description provided for @noMembersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap + to register your first athlete.'**
+  String get noMembersHint;
+
+  /// No description provided for @noMatchingMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching members'**
+  String get noMatchingMembers;
+
+  /// No description provided for @clearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get clearFilters;
+
+  /// No description provided for @dailySummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Membership Summary'**
+  String get dailySummaryTitle;
+
+  /// No description provided for @dailySummaryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{expiringCount} expiring soon, {expiredCount} expired.'**
+  String dailySummaryBody(int expiringCount, int expiredCount);
+
+  /// No description provided for @reminderSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder Settings'**
+  String get reminderSettings;
+
+  /// No description provided for @reminderTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder Time'**
+  String get reminderTime;
+
+  /// No description provided for @dailySummaryReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Summary Reminder'**
+  String get dailySummaryReminder;
+
+  /// No description provided for @dailySummarySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notify daily when members are expiring soon or expired'**
+  String get dailySummarySubtitle;
+
+  /// No description provided for @reminderUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder settings updated'**
+  String get reminderUpdated;
+
+  /// No description provided for @nearbySync.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearby Sync'**
+  String get nearbySync;
+
+  /// No description provided for @nearbySyncSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync members and photos directly with another nearby Android device offline.'**
+  String get nearbySyncSubtitle;
+
+  /// No description provided for @waitForNearbyDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait for Nearby Device'**
+  String get waitForNearbyDevice;
+
+  /// No description provided for @waitForNearbyDeviceDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Make this device visible so another device can connect'**
+  String get waitForNearbyDeviceDesc;
+
+  /// No description provided for @searchForNearbyDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for Nearby Device'**
+  String get searchForNearbyDevice;
+
+  /// No description provided for @searchForNearbyDeviceDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan for a waiting device nearby to start two-way sync'**
+  String get searchForNearbyDeviceDesc;
+
+  /// No description provided for @requestingPermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Requesting permissions...'**
+  String get requestingPermissions;
+
+  /// No description provided for @waitingForConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for a nearby device...'**
+  String get waitingForConnection;
+
+  /// No description provided for @searchingNearbyDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching for nearby devices...'**
+  String get searchingNearbyDevices;
+
+  /// No description provided for @discoveredDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'Discovered Devices'**
+  String get discoveredDevices;
+
+  /// No description provided for @noDevicesFoundYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No devices found yet. Keep both devices close with Bluetooth & Wi-Fi enabled.'**
+  String get noDevicesFoundYet;
+
+  /// No description provided for @connectingToDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting to {deviceName}...'**
+  String connectingToDevice(String deviceName);
+
+  /// No description provided for @verifyConnectionPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify Connection PIN'**
+  String get verifyConnectionPin;
+
+  /// No description provided for @verifyConnectionPinDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm this 4-digit PIN matches the code shown on {deviceName}:'**
+  String verifyConnectionPinDesc(String deviceName);
+
+  /// No description provided for @accept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get accept;
+
+  /// No description provided for @reject.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get reject;
+
+  /// No description provided for @syncingData.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing data...'**
+  String get syncingData;
+
+  /// No description provided for @syncStepSendingData.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending member records...'**
+  String get syncStepSendingData;
+
+  /// No description provided for @syncStepMerging.
+  ///
+  /// In en, this message translates to:
+  /// **'Merging member updates...'**
+  String get syncStepMerging;
+
+  /// No description provided for @syncStepTransferringImages.
+  ///
+  /// In en, this message translates to:
+  /// **'Transferring photos ({received}/{total})...'**
+  String syncStepTransferringImages(int received, int total);
+
+  /// No description provided for @syncStepCompleting.
+  ///
+  /// In en, this message translates to:
+  /// **'Finalizing sync...'**
+  String get syncStepCompleting;
+
+  /// No description provided for @syncCompletedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync Complete'**
+  String get syncCompletedTitle;
+
+  /// No description provided for @syncAddedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Added'**
+  String get syncAddedCount;
+
+  /// No description provided for @syncUpdatedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated'**
+  String get syncUpdatedCount;
+
+  /// No description provided for @syncDeletedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted'**
+  String get syncDeletedCount;
+
+  /// No description provided for @syncImagesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get syncImagesCount;
+
+  /// No description provided for @syncRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get syncRetry;
+
+  /// No description provided for @syncDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get syncDone;
+
+  /// No description provided for @stopWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get stopWaiting;
+
+  /// No description provided for @syncPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Bluetooth and nearby Wi-Fi permissions are required for Nearby Sync.'**
+  String get syncPermissionDenied;
+
+  /// No description provided for @syncUnsupportedPlatform.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearby Sync is currently supported on Android devices only.'**
+  String get syncUnsupportedPlatform;
+
+  /// No description provided for @syncFailedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync failed: {error}'**
+  String syncFailedMessage(String error);
+
+  /// No description provided for @paymentModeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'PAYMENT MODE'**
+  String get paymentModeLabel;
+
+  /// No description provided for @paymentFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Full'**
+  String get paymentFull;
+
+  /// No description provided for @paymentPartialAdvance.
+  ///
+  /// In en, this message translates to:
+  /// **'Partial / Advance'**
+  String get paymentPartialAdvance;
+
+  /// No description provided for @paymentDeferred.
+  ///
+  /// In en, this message translates to:
+  /// **'Deferred'**
+  String get paymentDeferred;
+
+  /// No description provided for @amountPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount Paid'**
+  String get amountPaid;
+
+  /// No description provided for @amountPaidHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter paid amount'**
+  String get amountPaidHint;
+
+  /// No description provided for @amountPaidValidation.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid amount (0 or more).'**
+  String get amountPaidValidation;
+
+  /// No description provided for @dueDateOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Due Date (Optional)'**
+  String get dueDateOptional;
+
+  /// No description provided for @dueDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Due: {date}'**
+  String dueDateLabel(String date);
+
+  /// No description provided for @remainingBalanceBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining: {amount}'**
+  String remainingBalanceBadge(String amount);
+
+  /// No description provided for @advanceCreditBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit: {amount}'**
+  String advanceCreditBadge(String amount);
+
+  /// No description provided for @recordPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Record Payment'**
+  String get recordPayment;
+
+  /// No description provided for @payRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay Remaining ({amount})'**
+  String payRemaining(String amount);
+
+  /// No description provided for @paymentAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Amount'**
+  String get paymentAmount;
+
+  /// No description provided for @paymentAmountValidation.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount greater than 0.'**
+  String get paymentAmountValidation;
+
+  /// No description provided for @paymentNoteOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (Optional)'**
+  String get paymentNoteOptional;
+
+  /// No description provided for @paymentHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment History'**
+  String get paymentHistory;
+
+  /// No description provided for @pendingReceivables.
+  ///
+  /// In en, this message translates to:
+  /// **'PENDING RECEIVABLES'**
+  String get pendingReceivables;
+
+  /// No description provided for @pendingPaymentFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending Payment'**
+  String get pendingPaymentFilter;
+
+  /// No description provided for @pendingMembersCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} pending'**
+  String pendingMembersCount(int count);
+
+  /// No description provided for @paidLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get paidLabel;
+
+  /// No description provided for @paymentRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment recorded'**
+  String get paymentRecorded;
+
+  /// No description provided for @notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notifications;
+
+  /// No description provided for @unread.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread'**
+  String get unread;
+
+  /// No description provided for @markAllRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all as read'**
+  String get markAllRead;
+
+  /// No description provided for @clearAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all'**
+  String get clearAll;
+
+  /// No description provided for @clearNotificationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear notifications?'**
+  String get clearNotificationsTitle;
+
+  /// No description provided for @clearNotificationsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This will remove all notifications from your history.'**
+  String get clearNotificationsBody;
+
+  /// No description provided for @noNotificationsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications yet'**
+  String get noNotificationsYet;
+
+  /// No description provided for @noNotificationsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming subscription alerts will appear here when due.'**
+  String get noNotificationsHint;
+
+  /// No description provided for @noUnreadNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re all caught up'**
+  String get noUnreadNotifications;
+
+  /// No description provided for @noUnreadNotificationsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'All notifications have been read.'**
+  String get noUnreadNotificationsHint;
+
+  /// No description provided for @notificationDismissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification dismissed'**
+  String get notificationDismissed;
+
+  /// No description provided for @memberNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This member is no longer available.'**
+  String get memberNotFound;
+
+  /// No description provided for @notificationTypePreExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder'**
+  String get notificationTypePreExpiry;
+
+  /// No description provided for @notificationTypeExpiryDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get notificationTypeExpiryDay;
+
+  /// No description provided for @notificationTypeDailySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get notificationTypeDailySummary;
+
+  /// No description provided for @finance.
+  ///
+  /// In en, this message translates to:
+  /// **'Finance'**
+  String get finance;
+
+  /// No description provided for @totalCollected.
+  ///
+  /// In en, this message translates to:
+  /// **'TOTAL COLLECTED'**
+  String get totalCollected;
+
+  /// No description provided for @advanceCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'ADVANCE CREDIT'**
+  String get advanceCredit;
+
+  /// No description provided for @hideAmounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide amounts'**
+  String get hideAmounts;
+
+  /// No description provided for @showAmounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Show amounts'**
+  String get showAmounts;
+
+  /// No description provided for @pendingBalances.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending Balances'**
+  String get pendingBalances;
+
+  /// No description provided for @noPendingBalances.
+  ///
+  /// In en, this message translates to:
+  /// **'All settled up'**
+  String get noPendingBalances;
+
+  /// No description provided for @noPendingBalancesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'No members have remaining balances right now.'**
+  String get noPendingBalancesHint;
 }
 
 class _AppLocalizationsDelegate

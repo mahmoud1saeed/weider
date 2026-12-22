@@ -1,8 +1,7 @@
 class DateRangeUtils {
   DateRangeUtils._();
 
-
-/// Returns the number of overlapping days between two date ranges.
+  /// Returns the number of overlapping days between two date ranges.
   ///
   /// If [inclusive] is true,
   /// both start and end dates are counted.

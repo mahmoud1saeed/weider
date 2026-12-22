@@ -84,6 +84,145 @@
     "importedCancel":"No File Selected to import from",
     "exportedCancel":"Export file operation was cancelled",
     "importing":"Importing...",
-    "extractBackup":"Extracting backup...\nPlease wait"
-
+    "extractBackup":"Extracting backup...\nPlease wait",
+    "noMembersYet": "No members yet",
+    "noMembersHint": "Tap + to register your first athlete.",
+    "noMatchingMembers": "No matching members",
+    "clearFilters": "Clear filters",
+    "dailySummaryTitle": "Daily Membership Summary",
+    "dailySummaryBody": "{expiringCount} expiring soon, {expiredCount} expired.",
+    "@dailySummaryBody": {
+        "placeholders": {
+            "expiringCount": { "type": "int" },
+            "expiredCount": { "type": "int" }
+        }
+    },
+    "reminderSettings": "Reminder Settings",
+    "reminderTime": "Reminder Time",
+    "dailySummaryReminder": "Daily Summary Reminder",
+    "dailySummarySubtitle": "Notify daily when members are expiring soon or expired",
+    "reminderUpdated": "Reminder settings updated",
+    "nearbySync": "Nearby Sync",
+    "nearbySyncSubtitle": "Sync members and photos directly with another nearby Android device offline.",
+    "waitForNearbyDevice": "Wait for Nearby Device",
+    "waitForNearbyDeviceDesc": "Make this device visible so another device can connect",
+    "searchForNearbyDevice": "Search for Nearby Device",
+    "searchForNearbyDeviceDesc": "Scan for a waiting device nearby to start two-way sync",
+    "requestingPermissions": "Requesting permissions...",
+    "waitingForConnection": "Waiting for a nearby device...",
+    "searchingNearbyDevices": "Searching for nearby devices...",
+    "discoveredDevices": "Discovered Devices",
+    "noDevicesFoundYet": "No devices found yet. Keep both devices close with Bluetooth & Wi-Fi enabled.",
+    "connectingToDevice": "Connecting to {deviceName}...",
+    "@connectingToDevice": {
+        "placeholders": {
+            "deviceName": { "type": "String" }
+        }
+    },
+    "verifyConnectionPin": "Verify Connection PIN",
+    "verifyConnectionPinDesc": "Confirm this 4-digit PIN matches the code shown on {deviceName}:",
+    "@verifyConnectionPinDesc": {
+        "placeholders": {
+            "deviceName": { "type": "String" }
+        }
+    },
+    "accept": "Accept",
+    "reject": "Reject",
+    "syncingData": "Syncing data...",
+    "syncStepSendingData": "Sending member records...",
+    "syncStepMerging": "Merging member updates...",
+    "syncStepTransferringImages": "Transferring photos ({received}/{total})...",
+    "@syncStepTransferringImages": {
+        "placeholders": {
+            "received": { "type": "int" },
+            "total": { "type": "int" }
+        }
+    },
+    "syncStepCompleting": "Finalizing sync...",
+    "syncCompletedTitle": "Sync Complete",
+    "syncAddedCount": "Added",
+    "syncUpdatedCount": "Updated",
+    "syncDeletedCount": "Deleted",
+    "syncImagesCount": "Photos",
+    "syncRetry": "Retry",
+    "syncDone": "Done",
+    "stopWaiting": "Stop",
+    "syncPermissionDenied": "Bluetooth and nearby Wi-Fi permissions are required for Nearby Sync.",
+    "syncUnsupportedPlatform": "Nearby Sync is currently supported on Android devices only.",
+    "syncFailedMessage": "Sync failed: {error}",
+    "@syncFailedMessage": {
+        "placeholders": {
+            "error": { "type": "String" }
+        }
+    },
+    "paymentModeLabel": "PAYMENT MODE",
+    "paymentFull": "Full",
+    "paymentPartialAdvance": "Partial / Advance",
+    "paymentDeferred": "Deferred",
+    "amountPaid": "Amount Paid",
+    "amountPaidHint": "Enter paid amount",
+    "amountPaidValidation": "Enter a valid amount (0 or more).",
+    "dueDateOptional": "Due Date (Optional)",
+    "dueDateLabel": "Due: {date}",
+    "@dueDateLabel": {
+        "placeholders": {
+            "date": { "type": "String" }
+        }
+    },
+    "remainingBalanceBadge": "Remaining: {amount}",
+    "@remainingBalanceBadge": {
+        "placeholders": {
+            "amount": { "type": "String" }
+        }
+    },
+    "advanceCreditBadge": "Credit: {amount}",
+    "@advanceCreditBadge": {
+        "placeholders": {
+            "amount": { "type": "String" }
+        }
+    },
+    "recordPayment": "Record Payment",
+    "payRemaining": "Pay Remaining ({amount})",
+    "@payRemaining": {
+        "placeholders": {
+            "amount": { "type": "String" }
+        }
+    },
+    "paymentAmount": "Payment Amount",
+    "paymentAmountValidation": "Enter an amount greater than 0.",
+    "paymentNoteOptional": "Note (Optional)",
+    "paymentHistory": "Payment History",
+    "pendingReceivables": "PENDING RECEIVABLES",
+    "pendingPaymentFilter": "Pending Payment",
+    "pendingMembersCount": "{count} pending",
+    "@pendingMembersCount": {
+        "placeholders": {
+            "count": { "type": "int" }
+        }
+    },
+    "paidLabel": "Paid",
+    "paymentRecorded": "Payment recorded",
+    "notifications": "Notifications",
+    "unread": "Unread",
+    "markAllRead": "Mark all as read",
+    "clearAll": "Clear all",
+    "clearNotificationsTitle": "Clear notifications?",
+    "clearNotificationsBody": "This will remove all notifications from your history.",
+    "noNotificationsYet": "No notifications yet",
+    "noNotificationsHint": "Upcoming subscription alerts will appear here when due.",
+    "noUnreadNotifications": "You're all caught up",
+    "noUnreadNotificationsHint": "All notifications have been read.",
+    "notificationDismissed": "Notification dismissed",
+    "memberNotFound": "This member is no longer available.",
+    "notificationTypePreExpiry": "Reminder",
+    "notificationTypeExpiryDay": "Expired",
+    "notificationTypeDailySummary": "Summary",
+    "finance": "Finance",
+    "totalCollected": "TOTAL COLLECTED",
+    "advanceCredit": "ADVANCE CREDIT",
+    "hideAmounts": "Hide amounts",
+    "showAmounts": "Show amounts",
+    "pendingBalances": "Pending Balances",
+    "noPendingBalances": "All settled up",
+    "noPendingBalancesHint": "No members have remaining balances right now."
 }

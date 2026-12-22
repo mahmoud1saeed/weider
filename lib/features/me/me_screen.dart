@@ -3,6 +3,7 @@ import 'package:gap/gap.dart';
 import 'package:weider/core/extension/localization_on_string.dart';
 import 'package:weider/core/extension/text_style_on_context.dart';
 import 'package:weider/core/theme/app_colors.dart';
+import 'package:weider/features/app_update/presentation/widgets/check_update_tile.dart';
 import 'package:weider/features/me/my_animated_name.dart';
 
 class MeScreen extends StatelessWidget {
@@ -10,7 +11,6 @@ class MeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.aboutApp)),
       body: Padding(
@@ -64,6 +64,8 @@ class MeScreen extends StatelessWidget {
                     ),
                   ],
                 ),
+                Gap(24),
+                const CheckUpdateTile(),
               ],
             ),
           ],

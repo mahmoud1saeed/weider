@@ -7,5 +7,7 @@ abstract class FileRepoInterface {
   Future<AppResult> exportZipFile({required List<UserModel> users});
 
   Future<AppResult> importZipFile({
-    String? sharedFilePath, required OnProgress onprogress});
+    String? sharedFilePath,
+    required OnProgress onprogress,
+  });
 }

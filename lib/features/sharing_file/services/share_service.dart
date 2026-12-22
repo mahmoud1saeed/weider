@@ -31,6 +31,6 @@ class ShareService {
     } catch (e) {
       log('❌ Error sharing file: $e');
     }
-        return false;
+    return false;
   }
 }

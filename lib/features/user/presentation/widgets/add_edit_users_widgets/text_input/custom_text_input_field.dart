@@ -24,7 +24,10 @@ class CustomTextInputField extends StatefulWidget {
     this.isSearch = false,
     this.borderRadius = const BorderRadius.all(Radius.circular(4.0)),
     this.fillColor = AppColors.surface,
-    this.onSaved, 
+    this.onSaved,
+    this.suffixIcon,
+    this.textInputAction,
+    this.onFieldSubmitted,
   });
   final TextEditingController? controller;
   final String label;
@@ -42,6 +45,9 @@ class CustomTextInputField extends StatefulWidget {
   final int? maxLines;
   final BorderRadius borderRadius;
   final Color fillColor;
+  final Widget? suffixIcon;
+  final TextInputAction? textInputAction;
+  final ValueChanged<String>? onFieldSubmitted;
 
   @override
   State<CustomTextInputField> createState() => _CustomTextInputFieldState();
@@ -77,7 +83,7 @@ class _CustomTextInputFieldState extends State<CustomTextInputField> {
           ? TextAlign.right
           : TextAlign.left,
       // minLines: 1,
-      
+
       controller: widget.controller,
       style: TextStyle(color: AppColors.white),
       onTap: widget.isDate ? widget.onTap : null,
@@ -90,35 +96,37 @@ class _CustomTextInputFieldState extends State<CustomTextInputField> {
       inputFormatters: widget.inputFormatters,
       onChanged: widget.onChanged,
       onSaved: widget.onSaved,
+      textInputAction: widget.textInputAction,
+      onFieldSubmitted: widget.onFieldSubmitted,
       decoration: InputDecoration(
         labelText: widget.label,
-        
         hintText: widget.hint,
-        // isDense: true,
-        contentPadding: EdgeInsets.all(16),
+        contentPadding: const EdgeInsetsDirectional.all(16),
         border: OutlineInputBorder(
           borderRadius: widget.borderRadius,
-          borderSide: BorderSide(color: AppColors.gray, width: .25),
+          borderSide: const BorderSide(color: AppColors.gray, width: .25),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: widget.borderRadius,
-
-          borderSide: BorderSide(color: AppColors.gray, width: .25),
+          borderSide: const BorderSide(color: AppColors.gray, width: .25),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: widget.borderRadius,
-
-          borderSide: BorderSide(color: AppColors.primary, width: .25),
+          borderSide: const BorderSide(color: AppColors.primary, width: .25),
         ),
-        // contentPadding: EdgeInsets.fromLTRB(8, 2, 8, 2),
         hintStyle: context.med14.copyWith(color: AppColors.gray),
         hintTextDirection: context.langCode == AppLanguage.ar
             ? TextDirection.rtl
             : TextDirection.ltr,
-
         labelStyle: context.semiB16.copyWith(color: AppColors.primaryLighter),
-        suffixIcon: context.langCode == AppLanguage.ar ? null : _buildIcon(),
-        prefixIcon: context.langCode == AppLanguage.ar ? _buildIcon() : null,
+        prefixIcon: widget.isSearch
+            ? const Icon(
+                Icons.search,
+                color: AppColors.primaryLighter,
+                size: 22,
+              )
+            : null,
+        suffixIcon: widget.isSearch ? widget.suffixIcon : _buildIcon(),
         filled: true,
         fillColor: widget.fillColor,
       ),

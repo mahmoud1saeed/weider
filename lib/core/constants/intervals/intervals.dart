@@ -4,7 +4,8 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'package:weider/core/constants/adapter_keys.dart';
 
 part 'intervals.g.dart';
-@JsonEnum( valueField: 'intervalByMonth')
+
+@JsonEnum(valueField: 'intervalByMonth')
 @HiveType(typeId: AdapterKeys.intervals)
 enum Intervals {
   @HiveField(0)
@@ -36,8 +37,6 @@ enum Intervals {
     }
   }
 
-
-
   /// 🔸 طريقة إضافية (لو بتحب تتعامل بالنص)
   static Intervals fromName(String name) {
     return Intervals.values.firstWhere(
@@ -45,6 +44,7 @@ enum Intervals {
       orElse: () => Intervals.month,
     );
   }
+
   static Intervals fromValue(int? value) {
     return Intervals.values.firstWhere(
       (e) => e.intervalByMonth == value,

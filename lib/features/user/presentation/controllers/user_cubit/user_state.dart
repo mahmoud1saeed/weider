@@ -42,7 +42,7 @@ class UserState extends Equatable {
   // final Set<String> deletingIds;
   // final Set<String> updatingIds;
 
-  const UserState({
+  UserState({
     required this.users,
     this.actions = const {},
     this.filteredUser,
@@ -62,17 +62,24 @@ class UserState extends Equatable {
         .toList();
   }
 
-  List<UserModel> get activeUsers => users.values
+  late final List<UserModel> activeUsers = users.values
       .where((user) => user.isActive)
       .sortWith((user) => user.endDate.expireDay, Order.orderInt)
-      .toList();
-  List<UserModel> get inActiveUsers => users.values
+      .toList(growable: false);
+
+  late final List<UserModel> inActiveUsers = users.values
       .where((user) => !user.isActive)
       .sortWith((user) => user.endDate.expireDay, Order.orderInt)
-      .toList();
+      .toList(growable: false);
 
-  double get totalMonthPrice =>
-      IncomeCalculator.monthlyIncome(users.values, DateTime.now());
+  late final double totalMonthPrice = IncomeCalculator.monthlyIncome(
+    users.values,
+    DateTime.now(),
+  );
+
+  late final PaymentTotals paymentTotals = PaymentTotals.fromUsers(
+    users.values,
+  );
 
   bool get isFetchingUsers {
     return isLoading(ActionType.fetchUsers);
@@ -151,7 +158,7 @@ class UserState extends Equatable {
   }
 
   @override
-  List<Object?> get props => [users, actions];
+  List<Object?> get props => [users, filteredUser, actions];
 
   @override
   bool get stringify => true;

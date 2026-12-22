@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:weider/core/theme/fonts/text_styles.dart';
 
 extension TextStyleOnContext on BuildContext {
-
   TextStyle get reg10 => TextStyles.reg10;
   TextStyle get reg12 => TextStyles.reg12;
   TextStyle get reg16 => TextStyles.reg16;
@@ -14,8 +13,6 @@ extension TextStyleOnContext on BuildContext {
   TextStyle get semiB20 => TextStyles.semiB20;
   TextStyle get b32 => TextStyles.b32;
   TextStyle get extraB40 => TextStyles.extraB40;
-
-
 
   // double _deviceFontScale() {
   //   return switch (deviceType) {
@@ -43,8 +40,6 @@ extension TextStyleOnContext on BuildContext {
   //   // log("TextScaler = ${_textScale(size)}");
   //   return (style ?? const TextStyle()).copyWith(fontSize: scaledSize);
   // }
-
-
 
   // //! Hint if (application became bigger and font sized became more , use the map ↓ )
 

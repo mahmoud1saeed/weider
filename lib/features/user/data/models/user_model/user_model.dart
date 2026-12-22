@@ -77,11 +77,17 @@ class UserModel extends Equatable {
   @JsonKey(name: 'imagePublicId')
   final String? imagePublicId;
 
-  @HiveField(16,defaultValue: 0)
+  @HiveField(16, defaultValue: 0)
   @JsonKey(name: 'version', defaultValue: 0)
   final int version;
 
-  
+  @HiveField(17, defaultValue: false)
+  @JsonKey(name: 'isDeleted', defaultValue: false)
+  final bool isDeleted;
+
+  @HiveField(18)
+  @JsonKey(name: 'deletedAt')
+  final DateTime? deletedAt;
 
   const UserModel({
     required this.id,
@@ -97,7 +103,11 @@ class UserModel extends Equatable {
     this.updatedAt,
     this.createdAt,
     this.isImageUploaded = false,
-    this.isUserUploaded = false, this.imagePublicId, required this.version,
+    this.isUserUploaded = false,
+    this.imagePublicId,
+    required this.version,
+    this.isDeleted = false,
+    this.deletedAt,
   });
 
   factory UserModel.fromJson(Map<String, dynamic> json) =>
@@ -123,6 +133,9 @@ class UserModel extends Equatable {
     bool? isUserUploaded,
     String? imagePublicId,
     int? version,
+    bool? isDeleted,
+    DateTime? deletedAt,
+    bool clearDeletedAt = false,
   }) {
     final subscriptionList = (subscriptions ?? this.subscriptions) ?? [];
 
@@ -141,13 +154,15 @@ class UserModel extends Equatable {
       updatedAt: updatedAt ?? this.updatedAt,
       isImageUploaded: isImageUploaded ?? this.isImageUploaded,
       isUserUploaded: isUserUploaded ?? this.isUserUploaded,
-      imagePublicId: imagePublicId ?? this.imagePublicId, 
-      version: version ?? this.version
+      imagePublicId: imagePublicId ?? this.imagePublicId,
+      version: version ?? this.version,
+      isDeleted: isDeleted ?? this.isDeleted,
+      deletedAt: clearDeletedAt ? null : (deletedAt ?? this.deletedAt),
     );
   }
 
   UserModel updateVersion() {
-    return copyWith(updatedAt: DateTime.now().toYYYYMMDDdate, version: version + 1);
+    return copyWith(updatedAt: DateTime.now().toUtc(), version: version + 1);
   }
 
   UserModel isUpload(bool value) {
@@ -160,34 +175,53 @@ class UserModel extends Equatable {
         ..add(subscription),
     );
   }
-//  'id, name, imageName, imageUrl, startDate, endDate, phone, intervalTime, price, note, createdAt, updatedAt, isImageUploaded, isUserUploaded, imagePublicId, version';
+  //  'id, name, imageName, imageUrl, startDate, endDate, phone, intervalTime, price, note, createdAt, updatedAt, isImageUploaded, isUserUploaded, imagePublicId, version';
 
-//  'id, name, imageName, startDate, endDate, phone, intervalTime, price, note, createdAt, updatedAt, isImageUploaded',
+  //  'id, name, imageName, startDate, endDate, phone, intervalTime, price, note, createdAt, updatedAt, isImageUploaded',
+
+  static String? _optionalCsvString(dynamic value) {
+    if (value == null) return null;
+    final trimmed = value.toString().trim();
+    if (trimmed.isEmpty || trimmed == 'null') return null;
+    return trimmed;
+  }
+
+  static DateTime _optionalCsvDateTime(
+    dynamic value, {
+    required String fieldName,
+    required DateTime fallback,
+  }) {
+    if (_optionalCsvString(value) == null) return fallback;
+    return CsvParser.parseDateTime(value, fieldName: fieldName);
+  }
 
   factory UserModel.fromCsv(Map<String, dynamic> row) {
+    final startDate = CsvParser.parseDateTime(
+      row['startDate'],
+      fieldName: "startDate",
+    );
     return UserModel(
       id: CsvParser.parseString(row['id'], fieldName: "id"),
       name: CsvParser.parseString(row['name'], fieldName: "name"),
-      imageName: row['imageName'] as String?,
-      imagePath: row['imageUrl'] as String?,
-      startDate: CsvParser.parseDateTime(
-        row['startDate'],
-        fieldName: "startDate",
-      ),
-      phone: row['phone'] as String?,
+      imageName: _optionalCsvString(row['imageName']),
+      imagePath: _optionalCsvString(row['imageUrl']),
+      startDate: startDate,
+      phone: _optionalCsvString(row['phone']),
       intervalTime: CsvParser.parseInterval(
         row['intervalTime'],
         fieldName: "intervalTime",
       ),
       price: CsvParser.parseDouble(row['price'], fieldName: "price"),
-      note: row['note'] as String?,
-      createdAt: CsvParser.parseDateTime(
+      note: _optionalCsvString(row['note']),
+      createdAt: _optionalCsvDateTime(
         row['createdAt'],
         fieldName: "createdAt",
+        fallback: startDate,
       ),
-      updatedAt: CsvParser.parseDateTime(
+      updatedAt: _optionalCsvDateTime(
         row['updatedAt'],
         fieldName: "updatedAt",
+        fallback: startDate,
       ),
       isImageUploaded: CsvParser.parseBool(
         row['isImageUploaded'],
@@ -197,7 +231,7 @@ class UserModel extends Equatable {
         row['isUserUploaded'],
         fieldName: 'isUserUploaded',
       ),
-      imagePublicId: row['imagePublicId'] as String?, 
+      imagePublicId: _optionalCsvString(row['imagePublicId']),
       version: CsvParser.parseInt(row['version'], fieldName: 'version'),
     );
   }
@@ -212,7 +246,7 @@ class UserModel extends Equatable {
     required double price,
     String? note,
   }) {
-    final now = DateTime.now().toYYYYMMDDdate;
+    final now = DateTime.now().toUtc();
     return UserModel(
       id: const Uuid().v1(),
       name: name,
@@ -224,8 +258,7 @@ class UserModel extends Equatable {
       note: note,
       createdAt: now,
       updatedAt: now,
-version: 0
-      
+      version: 0,
     );
   }
 
@@ -246,7 +279,9 @@ version: 0
     isImageUploaded,
     isUserUploaded,
     imagePublicId,
-    version
+    version,
+    isDeleted,
+    deletedAt,
   ];
 }
 
@@ -256,7 +291,11 @@ extension UserModelExtensions on UserModel {
 
   bool get isActive => endDate.expireDay > 0;
 
-  double get dailyPrice => price / startDate.totalDays(endDate);
+  double get dailyPrice {
+    final days = startDate.totalDays(endDate);
+    if (days <= 0) return 0.0;
+    return price / days;
+  }
 
   /// `user_model` has info of `subscription` needed so
   ///
@@ -265,7 +304,7 @@ extension UserModelExtensions on UserModel {
   /// this is the right place
   SubscriptionModel get toSubscription => SubscriptionModel(
     startDate: startDate,
-    intervalMonths: intervalTime!,
+    intervalMonths: intervalTime ?? Intervals.month,
     price: price,
   );
 

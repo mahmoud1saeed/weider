@@ -26,75 +26,71 @@ class UserInfoScreen extends StatelessWidget {
       selector: (state) => state.users[userId],
       builder: (context, userModel) {
         if (userModel == null) {
-           return const Scaffold(
-            body: Center(
-              child: Text('User not found'),
-            ),
-          );
+          return const Scaffold(body: Center(child: Text('User not found')));
         }
-          return Scaffold(
-            appBar: AppBar(
-              ///*(text)
-              centerTitle: false,
-              title: Text(
-                context.l10n.commandCenter,
-                style: context.semiB20.copyWith(color: AppColors.white),
-              ),
-              actions: [
-                if (userModel.endDate.expireDay > 3)
-                  EditUserInfoButton(userModel: userModel),
-              ],
-              actionsPadding: EdgeInsets.only(left: 10, right: 10),
+        return Scaffold(
+          appBar: AppBar(
+            ///*(text)
+            centerTitle: false,
+            title: Text(
+              context.l10n.commandCenter,
+              style: context.semiB20.copyWith(color: AppColors.white),
             ),
-            
-            body: Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: CustomScrollView(
-                slivers: [
-                  SliverToBoxAdapter(child: MainSection(user: userModel)),
-                  SliverGap(16),
-                  if (userModel.phone != null)
-                    SliverToBoxAdapter(
-                      child: ContactSection(
-                        phoneNumber: userModel.phone!,
-                        name: userModel.name,
-                      ),
+            actions: [
+              if (userModel.endDate.expireDay > 3)
+                EditUserInfoButton(userModel: userModel),
+            ],
+            actionsPadding: EdgeInsets.only(left: 10, right: 10),
+          ),
+
+          body: Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: CustomScrollView(
+              slivers: [
+                SliverToBoxAdapter(child: MainSection(user: userModel)),
+                SliverGap(16),
+                if (userModel.phone != null)
+                  SliverToBoxAdapter(
+                    child: ContactSection(
+                      phoneNumber: userModel.phone!,
+                      name: userModel.name,
                     ),
-                  SliverGap(16),
-                  SliverToBoxAdapter(child: ActivePlan(user: userModel)),
-                  SliverGap(16),
-                  if (userModel.note != null && userModel.note!.isNotEmpty)
-                    SliverToBoxAdapter(
-                      child: CustomContainerData(
-                        title: context.l10n.administrativeNotesSection,
-                        isSectionHeader: true,
-                        children: [
-                          CustomContainerData(
-                            title: context.l10n.notes,
-                            isSectionHeader: false,
-                            children: [
-                              Text(
-                                userModel.note!,
-                                style: context.med14.withColor(
-                                  AppColors.lightGray,
-                                ),
+                  ),
+                SliverGap(16),
+                SliverToBoxAdapter(child: ActivePlan(user: userModel)),
+                SliverGap(16),
+                if (userModel.note != null && userModel.note!.isNotEmpty)
+                  SliverToBoxAdapter(
+                    child: CustomContainerData(
+                      title: context.l10n.administrativeNotesSection,
+                      isSectionHeader: true,
+                      children: [
+                        CustomContainerData(
+                          title: context.l10n.notes,
+                          isSectionHeader: false,
+                          children: [
+                            Text(
+                              userModel.note!,
+                              style: context.med14.withColor(
+                                AppColors.lightGray,
                               ),
-                            ],
-                          ),
-                        ],
-                      ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
-                  SliverGap(16),
-                  if (userModel.subscriptions != null &&
-                      userModel.subscriptions!.isNotEmpty)
-                    SliverToBoxAdapter(
-                      child: SubscriptionHistory(user: userModel),
-                    ),
-                ],
-              ),
+                  ),
+                SliverGap(16),
+                if (userModel.subscriptions != null &&
+                    userModel.subscriptions!.isNotEmpty)
+                  SliverToBoxAdapter(
+                    child: SubscriptionHistory(user: userModel),
+                  ),
+              ],
             ),
-          );
-        }
+          ),
+        );
+      },
     );
   }
 }

@@ -1,20 +1,21 @@
-import 'package:firebase_core/firebase_core.dart';
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:timezone/data/latest.dart' as tz;
 import 'package:weider/core/cubit_observer.dart';
 import 'package:weider/core/dependency_injection/di.dart';
 import 'package:weider/core/extension/locale_on_context.dart';
 import 'package:weider/core/helpers/app_logger.dart';
 import 'package:weider/core/routes.dart';
 import 'package:weider/core/managers/image_manager.dart';
-import 'package:weider/core/services/firebase_authentication_service.dart';
 import 'package:weider/core/services/migration/migration_service.dart';
 import 'package:weider/core/theme/app_theme.dart';
 import 'package:weider/core/managers/hive_manager.dart';
 import 'package:weider/core/utils/locale_cubit.dart';
+import 'package:weider/core/utils/timezone_helper.dart';
+import 'package:weider/features/notifications/data/data_sources/notification_log_local_data_source.dart';
+import 'package:weider/features/notifications/presentation/controllers/notification_center_cubit.dart';
 import 'package:weider/features/user/domain/services/notifications/notification_service.dart';
 import 'package:weider/features/user/presentation/controllers/user_cubit/user_cubit.dart';
 import 'package:weider/l10n/app_localizations.dart';
@@ -22,34 +23,27 @@ import 'package:weider/l10n/app_localizations.dart';
 import 'core/constants/language_enum.dart';
 import 'features/sharing_file/presentation/controllers/import_file/import_file_cubit.dart';
 import 'features/sharing_file/services/share_reciever.dart';
-// Import the generated file
-import 'firebase_options.dart';
 
 final RouteObserver<PageRoute> routeObserver = RouteObserver<PageRoute>();
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 Future<void> init() async {
   final sw = Stopwatch()..start();
-  await HiveManager.init();
-  AppLogger.log(message: 'Hive init : ${sw.elapsed}', action: LogAction.info);
-  await ImageManager.init();
+  await Future.wait([HiveManager.init(), ImageManager.init()]);
   AppLogger.log(
-    message: 'image manager init: ${sw.elapsed}',
+    message: 'Hive & ImageManager init : ${sw.elapsed}',
     action: LogAction.info,
   );
   await MigrationService.migrate();
   AppLogger.log(message: 'migration : ${sw.elapsed}', action: LogAction.info);
   Bloc.observer = CubitObserver();
-  await dotenv.load();
-  AppLogger.log(message: 'dotnet : ${sw.elapsed}', action: LogAction.info);
 
   initDI();
   AppLogger.log(message: 'initDi : ${sw.elapsed}', action: LogAction.info);
+
+  configureLocalTimeZone();
   final notificationService = sl<NotificationService>();
-  await notificationService.requestPermission();
   await notificationService.init();
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  await FirebaseAuthenticationService.init();
   AppLogger.log(
     message: 'notificationService : ${sw.elapsed}',
     action: LogAction.info,
@@ -69,13 +63,17 @@ void main() async {
     action: LogAction.info,
   );
   sw.stop();
-  tz.initializeTimeZones();
 
   runApp(
     MultiBlocProvider(
       providers: [
-        BlocProvider(create: (context) => sl<LocaleCubit>()),
+        BlocProvider.value(value: sl<LocaleCubit>()),
         BlocProvider(create: (context) => sl<ImportFileCubit>()),
+        BlocProvider(create: (context) => sl<UserCubit>()),
+        BlocProvider(
+          create: (context) =>
+              sl<NotificationCenterCubit>()..loadNotifications(),
+        ),
       ],
       child: const MyApp(),
     ),
@@ -89,32 +87,31 @@ class MyApp extends StatefulWidget {
   State<MyApp> createState() => _MyAppState();
 }
 
-class _MyAppState extends State<MyApp> {
-  late String initialPage;
+class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
+  late final ThemeData _lightTheme = LightTheme(context: context).themeData;
+  late final ThemeData _darkTheme = DarkTheme(context: context).themeData;
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     ShareReceiver.start(context);
-    // if (FirebaseAuthenticationService.checkCurrentUser != null) {
-    //   AppLogger.log(message: "User is auth");
-    //   initialPage = ScreensName.home;
-    // } else {
-    //   AppLogger.log(message: "User isn't auth");
-    //   initialPage = ScreensName.welcome;
-    // }
-    // FirebaseAuthenticationService.checkAuthState().listen((user) {
-    //   if (user != null) {
-    //     AppLogger.log(message: "User become auth");
-    //     navigatorKey.currentState?.pushReplacementNamed(ScreensName.home);
-    //   } else {
-    //     AppLogger.log(message: "User signed out");
-    //     navigatorKey.currentState?.pushReplacementNamed(ScreensName.welcome);
-    //   }
-    // });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      unawaited(sl<NotificationService>().requestPermission());
+      unawaited(sl<NotificationLogLocalDataSource>().pruneOldLogs());
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      context.read<NotificationCenterCubit>().loadNotifications();
+    }
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     ShareReceiver.dispose();
     super.dispose();
   }
@@ -124,8 +121,8 @@ class _MyAppState extends State<MyApp> {
     return BlocBuilder<LocaleCubit, Locale>(
       builder: (context, locale) {
         return MaterialApp(
-          theme: LightTheme(context: context).themeData,
-          darkTheme: DarkTheme(context: context).themeData,
+          theme: _lightTheme,
+          darkTheme: _darkTheme,
           locale: locale,
           localizationsDelegates: const [
             AppLocalizations.delegate,
@@ -155,10 +152,7 @@ class _MyAppState extends State<MyApp> {
               textDirection: context.langCode == AppLanguage.ar
                   ? TextDirection.rtl
                   : TextDirection.ltr,
-              child: BlocProvider(
-                create: (context) => sl<UserCubit>(),
-                child: child!,
-              ),
+              child: child!,
             );
           },
         );

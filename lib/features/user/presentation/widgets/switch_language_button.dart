@@ -18,7 +18,9 @@ class SwitchLanguageButton extends StatelessWidget {
         padding: WidgetStateProperty.all(const EdgeInsets.all(0)),
         visualDensity: VisualDensity.compact,
         shape: WidgetStatePropertyAll(
-          RoundedRectangleBorder(borderRadius: BorderRadiusGeometry.circular(8)),
+          RoundedRectangleBorder(
+            borderRadius: BorderRadiusGeometry.circular(8),
+          ),
         ),
         backgroundColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {

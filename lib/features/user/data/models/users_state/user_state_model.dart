@@ -14,7 +14,7 @@ class UserStateModel extends Equatable {
 
   @HiveField(1)
   final List<UserModel> deactive;
-  const UserStateModel({this.active = const[], this.deactive = const[]});
+  const UserStateModel({this.active = const [], this.deactive = const []});
 
   UserStateModel copyWith({
     List<UserModel>? active,
@@ -30,8 +30,7 @@ class UserStateModel extends Equatable {
 
   @override
   String toString() => 'UserStateModel(active: $active, deactive: $deactive)';
-  
+
   @override
   List<Object?> get props => [active, deactive];
-
 }

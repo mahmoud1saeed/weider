@@ -4,17 +4,25 @@ import 'package:weider/core/extension/text_style_on_context.dart';
 import 'package:weider/core/extension/with_color_on_text_style.dart';
 import 'package:weider/core/routes.dart';
 import 'package:weider/core/theme/app_colors.dart';
+import 'package:weider/core/theme/app_layout.dart';
 import 'package:weider/features/user/data/models/user_model/user_model.dart';
+import 'package:weider/features/user/domain/services/payment_mode.dart';
 import 'package:weider/features/user/presentation/widgets/display_users_widgets/UserCard/day_remaining_container.dart';
 import 'package:weider/features/user/presentation/widgets/display_users_widgets/UserCard/image_review.dart';
+import 'package:weider/features/user/presentation/widgets/payment/payment_status_badge.dart';
 import 'package:weider/features/user/presentation/widgets/renew_button.dart';
 import 'package:weider/features/user/presentation/widgets/user_info_widgets/contact_info.dart';
 
 import '../../../../../../core/extension/localization_on_string.dart';
 
 class UserCard extends StatelessWidget {
-  const UserCard({super.key, required this.userModel});
+  const UserCard({
+    super.key,
+    required this.userModel,
+    this.margin = const EdgeInsets.only(bottom: AppLayout.lg),
+  });
   final UserModel userModel;
+  final EdgeInsetsGeometry margin;
 
   Widget _imageAndRemainingDays(BuildContext context, int restDayes) {
     final remainingText = restDayes == 1
@@ -24,12 +32,20 @@ class UserCard extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: AppLayout.sm,
       children: [
         ImageReview(userModel: userModel),
-        if (restDayes > 0)
-          DayRemaingingContainer(title: remainingText, isSoon: restDayes < 5)
-        else
-          DayRemaingingContainer(title: context.l10n.expiredLabel, isSoon: true),
+        Flexible(
+          child: restDayes > 0
+              ? DayRemaingingContainer(
+                  title: remainingText,
+                  isSoon: restDayes < 5,
+                )
+              : DayRemaingingContainer(
+                  title: context.l10n.expiredLabel,
+                  isSoon: true,
+                ),
+        ),
       ],
     );
   }
@@ -37,69 +53,49 @@ class UserCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final restDays = userModel.endDate.expireDay;
-    return Container(
-      margin: EdgeInsets.only(bottom: 16),
-      decoration: BoxDecoration(
+    final radius = BorderRadius.circular(AppLayout.radiusLg);
+    return Padding(
+      padding: margin,
+      child: Material(
         color: AppColors.surfaceVariant,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      padding: EdgeInsets.all(12),
-      child: InkWell(
-        onTap: () {
-          Navigator.pushNamed(
-            context,
-            ScreensName.userInfo,
-            arguments: userModel.id,
-          );
-        },
-        child: SizedBox(
-          // height: 28.5.sp(context),
-          // height: 100,
-          child: Row(
-            spacing: 16,
-            children: [
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 12,
-                  children: [
-                    _imageAndRemainingDays(context, restDays),
-                    _UserNameAndPhone(
-                      spacing: 12,
-                      name: userModel.name,
-                      phoneNumber: userModel.phone,
-                    ),
-                    // _lastRow(context),
-                    _LastRow(user: userModel),
-                  ],
+        borderRadius: radius,
+        child: InkWell(
+          borderRadius: radius,
+          onTap: () {
+            Navigator.pushNamed(
+              context,
+              ScreensName.userInfo,
+              arguments: userModel.id,
+            );
+          },
+          child: Padding(
+            padding: const EdgeInsetsDirectional.all(AppLayout.md),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: AppLayout.md,
+              children: [
+                _imageAndRemainingDays(context, restDays),
+                Text(
+                  userModel.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.semiB20.withColor(AppColors.white),
                 ),
-              ),
-            ],
+                PaymentStatusBadge(
+                  remainingAmount: PaymentModeHelper.totalRemainingForUser(
+                    userModel,
+                  ),
+                  advanceBalance: PaymentModeHelper.totalAdvanceForUser(
+                    userModel,
+                  ),
+                ),
+                _LastRow(user: userModel),
+              ],
+            ),
           ),
         ),
       ),
-    );
-  }
-}
-
-class _UserNameAndPhone extends StatelessWidget {
-  const _UserNameAndPhone({
-    required this.name,
-    this.phoneNumber,
-    required this.spacing,
-  });
-  final String name;
-  final String? phoneNumber;
-  final double spacing;
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: spacing,
-      children: [Text(name, style: context.semiB20.withColor(AppColors.white))],
     );
   }
 }
@@ -112,10 +108,10 @@ class _LastRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
-      spacing: 12,
+      spacing: AppLayout.md,
       children: [
         if (user.endDate.expireDay <= 3) RenewButton(currentUser: user),
-        if (user.phone != null)
+        if (user.phone != null && user.phone!.isNotEmpty)
           Expanded(
             child: PhoneWithContacts(phoneNumber: user.phone!, name: user.name),
           ),

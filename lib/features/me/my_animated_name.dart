@@ -17,6 +17,7 @@ class _MyAnimatedNameState extends State<MyAnimatedName> {
     super.initState();
     // بعد ما الودجت تبني، فعّل الظهور التدريجي
     Future.delayed(const Duration(milliseconds: 400), () {
+      if (!mounted) return;
       setState(() => _opacity = 1.0);
     });
   }

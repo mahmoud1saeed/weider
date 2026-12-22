@@ -8,17 +8,25 @@ class ImagePickerService {
 
   static final ImagePicker _picker = ImagePicker();
 
-  ///1. Get image file extension
-  ///2. Create unique image name
-  ///3. save it in new `images` directory path
-  ///4. return `imageName.extension` not `imagePath`
+  static const double maxImageWidth = 800;
+  static const double maxImageHeight = 800;
+  static const int imageQuality = 75;
+
+  /// Picks an image resized to max 800x800 at 75% quality, saves it to the
+  /// app's images directory with a UUID filename, and returns `imageName`.
   static Future<String?> call({required ImageSource source}) async {
-    final picked = await _picker.pickImage(source: source);
+    final picked = await _picker.pickImage(
+      source: source,
+      maxWidth: maxImageWidth,
+      maxHeight: maxImageHeight,
+      imageQuality: imageQuality,
+    );
 
     if (picked == null) return null;
-    final extension = p.extension(picked.path);
+    final rawExt = p.extension(picked.path);
+    final extension = rawExt.isEmpty ? '.jpg' : rawExt;
     final imageName = ImageManager.createImageName(extension);
-    ImageManager.save(image: picked,imageName: imageName);
+    await ImageManager.save(image: picked, imageName: imageName);
 
     return imageName;
   }

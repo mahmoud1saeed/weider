@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:weider/core/extension/text_style_on_context.dart';
+import 'package:weider/core/theme/app_layout.dart';
 
 import '../../../../../../core/theme/app_colors.dart';
 
@@ -13,20 +14,25 @@ class DayRemaingingContainer extends StatelessWidget {
   final bool isSoon;
   @override
   Widget build(BuildContext context) {
+    final tint = isSoon ? AppColors.errorLight : AppColors.primary;
+    final bg = isSoon
+        ? AppColors.errorLight.withValues(alpha: 0.18)
+        : AppColors.primaryOpacity20;
     return Container(
-      padding: EdgeInsets.symmetric(vertical: 4, horizontal: 10),
+      padding: const EdgeInsetsDirectional.symmetric(
+        vertical: 6,
+        horizontal: AppLayout.md,
+      ),
       decoration: BoxDecoration(
-        borderRadius: BorderRadiusDirectional.only(
-          bottomStart: Radius.circular(16),
-        ),
-
-        color: isSoon ? AppColors.errorLight : AppColors.primaryOpacity20,
+        borderRadius: BorderRadius.circular(AppLayout.radiusPill),
+        border: Border.all(color: tint.withValues(alpha: 0.45), width: 0.8),
+        color: bg,
       ),
       child: Text(
         title,
-        style: context.semiB14.copyWith(
-          color: isSoon ? AppColors.expireColor : AppColors.primary,
-        ),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: context.semiB14.copyWith(color: tint),
       ),
     );
   }

@@ -275,4 +275,298 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get extractBackup => 'استخراج الملفات...\nلحظات من فضلك';
+
+  @override
+  String get noMembersYet => 'لا يوجد أعضاء بعد';
+
+  @override
+  String get noMembersHint => 'اضغط على + لتسجيل أول متدرب.';
+
+  @override
+  String get noMatchingMembers => 'لا يوجد أعضاء مطابقون';
+
+  @override
+  String get clearFilters => 'مسح الفلاتر';
+
+  @override
+  String get dailySummaryTitle => 'ملخص الاشتراكات اليومي';
+
+  @override
+  String dailySummaryBody(int expiringCount, int expiredCount) {
+    return '$expiringCount اشتراك على وشك الانتهاء، و$expiredCount منتهي.';
+  }
+
+  @override
+  String get reminderSettings => 'إعدادات التذكير';
+
+  @override
+  String get reminderTime => 'وقت التذكير';
+
+  @override
+  String get dailySummaryReminder => 'تذكير الملخص اليومي';
+
+  @override
+  String get dailySummarySubtitle =>
+      'إشعار يومي عند وجود اشتراكات منتهية أو قاربت على الانتهاء';
+
+  @override
+  String get reminderUpdated => 'تم تحديث إعدادات التذكير';
+
+  @override
+  String get nearbySync => 'المزامنة القريبة';
+
+  @override
+  String get nearbySyncSubtitle =>
+      'مزامنة الأعضاء والصور مباشرة مع جهاز أندرويد قريب بدون إنترنت.';
+
+  @override
+  String get waitForNearbyDevice => 'انتظار جهاز قريب';
+
+  @override
+  String get waitForNearbyDeviceDesc =>
+      'اجعل هذا الجهاز مرئياً ليتمكن جهاز آخر من الاتصال';
+
+  @override
+  String get searchForNearbyDevice => 'البحث عن جهاز قريب';
+
+  @override
+  String get searchForNearbyDeviceDesc =>
+      'ابحث عن جهاز منتظر قريب لبدء المزامنة الثنائية';
+
+  @override
+  String get requestingPermissions => 'جاري طلب الأذونات...';
+
+  @override
+  String get waitingForConnection => 'في انتظار اتصال جهاز قريب...';
+
+  @override
+  String get searchingNearbyDevices => 'جاري البحث عن أجهزة قريبة...';
+
+  @override
+  String get discoveredDevices => 'الأجهزة المكتشفة';
+
+  @override
+  String get noDevicesFoundYet =>
+      'لم يتم العثور على أجهزة بعد. أبقِ الجهازين متقاربين مع تفعيل البلوتوث والواي فاي.';
+
+  @override
+  String connectingToDevice(String deviceName) {
+    return 'جاري الاتصال بـ $deviceName...';
+  }
+
+  @override
+  String get verifyConnectionPin => 'تأكيد رمز الاتصال';
+
+  @override
+  String verifyConnectionPinDesc(String deviceName) {
+    return 'تأكد أن الرمز المكوّن من 4 أرقام يطابق الظاهر على $deviceName:';
+  }
+
+  @override
+  String get accept => 'قبول';
+
+  @override
+  String get reject => 'رفض';
+
+  @override
+  String get syncingData => 'جاري مزامنة البيانات...';
+
+  @override
+  String get syncStepSendingData => 'جاري إرسال بيانات الأعضاء...';
+
+  @override
+  String get syncStepMerging => 'جاري دمج التحديثات...';
+
+  @override
+  String syncStepTransferringImages(int received, int total) {
+    return 'جاري نقل الصور ($received/$total)...';
+  }
+
+  @override
+  String get syncStepCompleting => 'جاري إنهاء المزامنة...';
+
+  @override
+  String get syncCompletedTitle => 'اكتملت المزامنة';
+
+  @override
+  String get syncAddedCount => 'مضاف';
+
+  @override
+  String get syncUpdatedCount => 'محدث';
+
+  @override
+  String get syncDeletedCount => 'محذوف';
+
+  @override
+  String get syncImagesCount => 'الصور';
+
+  @override
+  String get syncRetry => 'إعادة المحاولة';
+
+  @override
+  String get syncDone => 'تم';
+
+  @override
+  String get stopWaiting => 'إيقاف';
+
+  @override
+  String get syncPermissionDenied =>
+      'أذونات البلوتوث والأجهزة القريبة مطلوبة للمزامنة.';
+
+  @override
+  String get syncUnsupportedPlatform =>
+      'المزامنة القريبة مدعومة حالياً على أجهزة أندرويد فقط.';
+
+  @override
+  String syncFailedMessage(String error) {
+    return 'فشلت المزامنة: $error';
+  }
+
+  @override
+  String get paymentModeLabel => 'طريقة الدفع';
+
+  @override
+  String get paymentFull => 'كامل';
+
+  @override
+  String get paymentPartialAdvance => 'جزئي / مقدم';
+
+  @override
+  String get paymentDeferred => 'آجل';
+
+  @override
+  String get amountPaid => 'المبلغ المدفوع';
+
+  @override
+  String get amountPaidHint => 'أدخل المبلغ المدفوع';
+
+  @override
+  String get amountPaidValidation => 'أدخل مبلغاً صحيحاً (0 أو أكثر).';
+
+  @override
+  String get dueDateOptional => 'تاريخ الاستحقاق (اختياري)';
+
+  @override
+  String dueDateLabel(String date) {
+    return 'الاستحقاق: $date';
+  }
+
+  @override
+  String remainingBalanceBadge(String amount) {
+    return 'متبقي: $amount';
+  }
+
+  @override
+  String advanceCreditBadge(String amount) {
+    return 'رصيد: $amount';
+  }
+
+  @override
+  String get recordPayment => 'تسجيل دفعة';
+
+  @override
+  String payRemaining(String amount) {
+    return 'دفع المتبقي ($amount)';
+  }
+
+  @override
+  String get paymentAmount => 'مبلغ الدفعة';
+
+  @override
+  String get paymentAmountValidation => 'أدخل مبلغاً أكبر من صفر.';
+
+  @override
+  String get paymentNoteOptional => 'ملاحظة (اختياري)';
+
+  @override
+  String get paymentHistory => 'سجل المدفوعات';
+
+  @override
+  String get pendingReceivables => 'مستحقات معلقة';
+
+  @override
+  String get pendingPaymentFilter => 'دفع معلق';
+
+  @override
+  String pendingMembersCount(int count) {
+    return '$count معلق';
+  }
+
+  @override
+  String get paidLabel => 'المدفوع';
+
+  @override
+  String get paymentRecorded => 'تم تسجيل الدفعة';
+
+  @override
+  String get notifications => 'الإشعارات';
+
+  @override
+  String get unread => 'غير مقروءة';
+
+  @override
+  String get markAllRead => 'تحديد الكل كمقروء';
+
+  @override
+  String get clearAll => 'مسح الكل';
+
+  @override
+  String get clearNotificationsTitle => 'مسح الإشعارات؟';
+
+  @override
+  String get clearNotificationsBody =>
+      'سيؤدي هذا إلى إزالة جميع الإشعارات من السجل.';
+
+  @override
+  String get noNotificationsYet => 'لا توجد إشعارات بعد';
+
+  @override
+  String get noNotificationsHint =>
+      'ستظهر تنبيهات الاشتراكات هنا عند حلول موعدها.';
+
+  @override
+  String get noUnreadNotifications => 'لا توجد إشعارات غير مقروءة';
+
+  @override
+  String get noUnreadNotificationsHint => 'تمت قراءة جميع الإشعارات.';
+
+  @override
+  String get notificationDismissed => 'تم إزالة الإشعار';
+
+  @override
+  String get memberNotFound => 'هذا العضو لم يعد موجوداً.';
+
+  @override
+  String get notificationTypePreExpiry => 'تذكير';
+
+  @override
+  String get notificationTypeExpiryDay => 'منتهي';
+
+  @override
+  String get notificationTypeDailySummary => 'ملخص';
+
+  @override
+  String get finance => 'المالية';
+
+  @override
+  String get totalCollected => 'إجمالي المحصّل';
+
+  @override
+  String get advanceCredit => 'رصيد مقدم';
+
+  @override
+  String get hideAmounts => 'إخفاء المبالغ';
+
+  @override
+  String get showAmounts => 'إظهار المبالغ';
+
+  @override
+  String get pendingBalances => 'الأرصدة المعلقة';
+
+  @override
+  String get noPendingBalances => 'لا توجد مستحقات معلقة';
+
+  @override
+  String get noPendingBalancesHint =>
+      'لا يوجد أعضاء عليهم مبالغ متبقية حالياً.';
 }

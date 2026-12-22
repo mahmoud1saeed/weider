@@ -84,5 +84,145 @@
     "importedCancel": "لم يتم اختيار الملف للاستيراد",
     "exportedCancel": "لم يتم استكمال عملية التصدير",
     "importing": "تصدير",
-    "extractBackup": "استخراج الملفات...\nلحظات من فضلك"
+    "extractBackup": "استخراج الملفات...\nلحظات من فضلك",
+    "noMembersYet": "لا يوجد أعضاء بعد",
+    "noMembersHint": "اضغط على + لتسجيل أول متدرب.",
+    "noMatchingMembers": "لا يوجد أعضاء مطابقون",
+    "clearFilters": "مسح الفلاتر",
+    "dailySummaryTitle": "ملخص الاشتراكات اليومي",
+    "dailySummaryBody": "{expiringCount} اشتراك على وشك الانتهاء، و{expiredCount} منتهي.",
+    "@dailySummaryBody": {
+        "placeholders": {
+            "expiringCount": { "type": "int" },
+            "expiredCount": { "type": "int" }
+        }
+    },
+    "reminderSettings": "إعدادات التذكير",
+    "reminderTime": "وقت التذكير",
+    "dailySummaryReminder": "تذكير الملخص اليومي",
+    "dailySummarySubtitle": "إشعار يومي عند وجود اشتراكات منتهية أو قاربت على الانتهاء",
+    "reminderUpdated": "تم تحديث إعدادات التذكير",
+    "nearbySync": "المزامنة القريبة",
+    "nearbySyncSubtitle": "مزامنة الأعضاء والصور مباشرة مع جهاز أندرويد قريب بدون إنترنت.",
+    "waitForNearbyDevice": "انتظار جهاز قريب",
+    "waitForNearbyDeviceDesc": "اجعل هذا الجهاز مرئياً ليتمكن جهاز آخر من الاتصال",
+    "searchForNearbyDevice": "البحث عن جهاز قريب",
+    "searchForNearbyDeviceDesc": "ابحث عن جهاز منتظر قريب لبدء المزامنة الثنائية",
+    "requestingPermissions": "جاري طلب الأذونات...",
+    "waitingForConnection": "في انتظار اتصال جهاز قريب...",
+    "searchingNearbyDevices": "جاري البحث عن أجهزة قريبة...",
+    "discoveredDevices": "الأجهزة المكتشفة",
+    "noDevicesFoundYet": "لم يتم العثور على أجهزة بعد. أبقِ الجهازين متقاربين مع تفعيل البلوتوث والواي فاي.",
+    "connectingToDevice": "جاري الاتصال بـ {deviceName}...",
+    "@connectingToDevice": {
+        "placeholders": {
+            "deviceName": { "type": "String" }
+        }
+    },
+    "verifyConnectionPin": "تأكيد رمز الاتصال",
+    "verifyConnectionPinDesc": "تأكد أن الرمز المكوّن من 4 أرقام يطابق الظاهر على {deviceName}:",
+    "@verifyConnectionPinDesc": {
+        "placeholders": {
+            "deviceName": { "type": "String" }
+        }
+    },
+    "accept": "قبول",
+    "reject": "رفض",
+    "syncingData": "جاري مزامنة البيانات...",
+    "syncStepSendingData": "جاري إرسال بيانات الأعضاء...",
+    "syncStepMerging": "جاري دمج التحديثات...",
+    "syncStepTransferringImages": "جاري نقل الصور ({received}/{total})...",
+    "@syncStepTransferringImages": {
+        "placeholders": {
+            "received": { "type": "int" },
+            "total": { "type": "int" }
+        }
+    },
+    "syncStepCompleting": "جاري إنهاء المزامنة...",
+    "syncCompletedTitle": "اكتملت المزامنة",
+    "syncAddedCount": "مضاف",
+    "syncUpdatedCount": "محدث",
+    "syncDeletedCount": "محذوف",
+    "syncImagesCount": "الصور",
+    "syncRetry": "إعادة المحاولة",
+    "syncDone": "تم",
+    "stopWaiting": "إيقاف",
+    "syncPermissionDenied": "أذونات البلوتوث والأجهزة القريبة مطلوبة للمزامنة.",
+    "syncUnsupportedPlatform": "المزامنة القريبة مدعومة حالياً على أجهزة أندرويد فقط.",
+    "syncFailedMessage": "فشلت المزامنة: {error}",
+    "@syncFailedMessage": {
+        "placeholders": {
+            "error": { "type": "String" }
+        }
+    },
+    "paymentModeLabel": "طريقة الدفع",
+    "paymentFull": "كامل",
+    "paymentPartialAdvance": "جزئي / مقدم",
+    "paymentDeferred": "آجل",
+    "amountPaid": "المبلغ المدفوع",
+    "amountPaidHint": "أدخل المبلغ المدفوع",
+    "amountPaidValidation": "أدخل مبلغاً صحيحاً (0 أو أكثر).",
+    "dueDateOptional": "تاريخ الاستحقاق (اختياري)",
+    "dueDateLabel": "الاستحقاق: {date}",
+    "@dueDateLabel": {
+        "placeholders": {
+            "date": { "type": "String" }
+        }
+    },
+    "remainingBalanceBadge": "متبقي: {amount}",
+    "@remainingBalanceBadge": {
+        "placeholders": {
+            "amount": { "type": "String" }
+        }
+    },
+    "advanceCreditBadge": "رصيد: {amount}",
+    "@advanceCreditBadge": {
+        "placeholders": {
+            "amount": { "type": "String" }
+        }
+    },
+    "recordPayment": "تسجيل دفعة",
+    "payRemaining": "دفع المتبقي ({amount})",
+    "@payRemaining": {
+        "placeholders": {
+            "amount": { "type": "String" }
+        }
+    },
+    "paymentAmount": "مبلغ الدفعة",
+    "paymentAmountValidation": "أدخل مبلغاً أكبر من صفر.",
+    "paymentNoteOptional": "ملاحظة (اختياري)",
+    "paymentHistory": "سجل المدفوعات",
+    "pendingReceivables": "مستحقات معلقة",
+    "pendingPaymentFilter": "دفع معلق",
+    "pendingMembersCount": "{count} معلق",
+    "@pendingMembersCount": {
+        "placeholders": {
+            "count": { "type": "int" }
+        }
+    },
+    "paidLabel": "المدفوع",
+    "paymentRecorded": "تم تسجيل الدفعة",
+    "notifications": "الإشعارات",
+    "unread": "غير مقروءة",
+    "markAllRead": "تحديد الكل كمقروء",
+    "clearAll": "مسح الكل",
+    "clearNotificationsTitle": "مسح الإشعارات؟",
+    "clearNotificationsBody": "سيؤدي هذا إلى إزالة جميع الإشعارات من السجل.",
+    "noNotificationsYet": "لا توجد إشعارات بعد",
+    "noNotificationsHint": "ستظهر تنبيهات الاشتراكات هنا عند حلول موعدها.",
+    "noUnreadNotifications": "لا توجد إشعارات غير مقروءة",
+    "noUnreadNotificationsHint": "تمت قراءة جميع الإشعارات.",
+    "notificationDismissed": "تم إزالة الإشعار",
+    "memberNotFound": "هذا العضو لم يعد موجوداً.",
+    "notificationTypePreExpiry": "تذكير",
+    "notificationTypeExpiryDay": "منتهي",
+    "notificationTypeDailySummary": "ملخص",
+    "finance": "المالية",
+    "totalCollected": "إجمالي المحصّل",
+    "advanceCredit": "رصيد مقدم",
+    "hideAmounts": "إخفاء المبالغ",
+    "showAmounts": "إظهار المبالغ",
+    "pendingBalances": "الأرصدة المعلقة",
+    "noPendingBalances": "لا توجد مستحقات معلقة",
+    "noPendingBalancesHint": "لا يوجد أعضاء عليهم مبالغ متبقية حالياً."
 }

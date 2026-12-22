@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -11,20 +12,31 @@ abstract final class ImageManager {
   /// `images`
   static const imagesFolder = 'images';
 
-  static late final Directory _imagesDirectory;
+  static Directory? _imagesDirectory;
 
   static Future<void> init() async {
     final documents = await getApplicationDocumentsDirectory();
 
     _imagesDirectory = Directory(p.join(documents.path, imagesFolder));
 
-    if (!await _imagesDirectory.exists()) {
-      await _imagesDirectory.create(recursive: true);
+    if (!await _imagesDirectory!.exists()) {
+      await _imagesDirectory!.create(recursive: true);
     }
   }
 
+  @visibleForTesting
+  static void initWithDirectory(Directory directory) {
+    _imagesDirectory = directory;
+  }
+
   /// `document/images/`
-  static Directory get imagesDirectory => _imagesDirectory;
+  static Directory get imagesDirectory {
+    final dir = _imagesDirectory;
+    if (dir == null) {
+      throw StateError('ImageManager.init() must be called before access.');
+    }
+    return dir;
+  }
 
   /// create unique image name with extension passed
   static String createImageName(String extension) {
@@ -77,10 +89,44 @@ abstract final class ImageManager {
   }
 
   static Future<void> delete(String imageName) async {
-    final file = getImageFile(imageName);
+    if (imageName.isEmpty) return;
+    try {
+      final file = getImageFile(imageName);
+      if (await file.exists()) {
+        await file.delete();
+      }
+    } catch (_) {
+      // Ignore missing files or transient I/O errors during cleanup.
+    }
+  }
 
-    if (await file.exists()) {
-      await file.delete();
+  /// Removes any files inside the images directory that are not in
+  /// [activeImageNames], failing gracefully on I/O errors.
+  static Future<int> cleanupOrphanedImages(
+    Set<String> activeImageNames, {
+    Directory? directory,
+  }) async {
+    try {
+      final targetDir = directory ?? _imagesDirectory;
+      if (targetDir == null || !await targetDir.exists()) {
+        return 0;
+      }
+
+      int deletedCount = 0;
+      await for (final entity in targetDir.list(followLinks: false)) {
+        if (entity is! File) continue;
+        final fileName = p.basename(entity.path);
+        if (activeImageNames.contains(fileName)) continue;
+        try {
+          await entity.delete();
+          deletedCount++;
+        } catch (_) {
+          // Continue cleaning remaining files if one file fails.
+        }
+      }
+      return deletedCount;
+    } catch (_) {
+      return 0;
     }
   }
 
@@ -101,7 +147,8 @@ abstract final class ImageManager {
       await getImageFile(imageName).exists();
 
   /// check file in this path is exist
-  static Future<bool> existsPath(String path) async => await File(path).exists();
+  static Future<bool> existsPath(String path) async =>
+      await File(path).exists();
 
   // from `temp/import/images/`
   // to   `document/images/`

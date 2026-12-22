@@ -34,8 +34,7 @@ class UsersListScreen extends StatefulWidget {
 }
 
 class _UsersListScreenState extends State<UsersListScreen> {
-  int currentChoice = 0;
-  List<UserModel> usersList = [];
+  late int currentChoice;
 
   @override
   void initState() {
@@ -43,29 +42,23 @@ class _UsersListScreenState extends State<UsersListScreen> {
     currentChoice = widget.initOption;
   }
 
-  setInitValue(index, state) {
-    switch (index) {
-      case 0:
-        usersList = List.from(state.users.values);
-        break;
-      case 1:
-        usersList = List.from(state.activeUsers);
-        break;
-      case 2:
-        usersList = List.from(state.inActiveUsers);
-        break;
-    }
+  List<UserModel> _selectedUsers(UserState state) {
+    return switch (currentChoice) {
+      1 => state.activeUsers,
+      2 => state.inActiveUsers,
+      _ => state.users.values.toList(growable: false),
+    };
   }
 
   @override
   Widget build(BuildContext context) {
-
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.commandCenter)),
 
       body: BlocBuilder<UserCubit, UserState>(
+        buildWhen: (previous, current) => previous.users != current.users,
         builder: (context, state) {
-          setInitValue(currentChoice, state);
+          final usersList = _selectedUsers(state);
 
           return Padding(
             padding: const EdgeInsets.all(16.0),
@@ -77,27 +70,25 @@ class _UsersListScreenState extends State<UsersListScreen> {
                     spacing: 16,
                     children: List.generate(
                       3,
-
                       (index) => Expanded(
                         child: UserStatusChoice(
                           title: UserStatus.values[index].title(context),
                           isActive: currentChoice == index,
                           onTap: () {
+                            if (currentChoice == index) return;
                             setState(() {
                               currentChoice = index;
                             });
-                            setInitValue(currentChoice, state);
                           },
                         ),
                       ),
                     ),
                   ),
                 ),
-                SliverGap(24),
+                const SliverGap(24),
 
                 SliverList.builder(
                   itemCount: usersList.length,
-
                   itemBuilder: (context, index) =>
                       UserCard(userModel: usersList[index]),
                 ),
@@ -127,7 +118,7 @@ class UserStatusChoice extends StatelessWidget {
       onTap: onTap,
       child: Container(
         alignment: AlignmentGeometry.center,
-        padding: EdgeInsets.symmetric(vertical: 12),
+        padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(24),
           color: isActive ? AppColors.primary : AppColors.surfaceBright,

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer';
 
 import 'package:equatable/equatable.dart';
@@ -5,31 +6,61 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:weider/core/constants/intervals/intervals.dart';
 import 'package:weider/core/extension/extension_on_date_time.dart';
-import 'package:weider/features/user/data/models/subscription_model/subscription_model.dart';
+import 'package:weider/core/managers/image_manager.dart';
 import 'package:weider/features/user/data/models/user_model/user_model.dart';
 import 'package:weider/features/user/domain/repo_interface/user_repo_interface.dart';
 import 'package:weider/features/user/domain/services/income_calculator.dart';
+import 'package:weider/features/user/domain/services/payment_mode.dart';
+import 'package:weider/features/user/domain/services/payment_totals.dart';
+import 'package:weider/features/user/domain/services/payment_tracking_service.dart';
 import 'package:weider/features/user/domain/usecases/store_user_use_case.dart';
 
 import '../../../../../core/helpers/normalize_arabic.dart';
 
 part 'user_state.dart';
 
+typedef DeleteImageCallback = Future<void> Function(String imageName);
+typedef CleanupOrphanedImagesCallback =
+    Future<int> Function(Set<String> activeImageNames);
+
 class UserCubit extends Cubit<UserState> {
   UserCubit({
     required UserRepoInterface repo,
     required StoreUserUseCase storeUserUseCase,
+    DeleteImageCallback? deleteImage,
+    CleanupOrphanedImagesCallback? cleanupOrphanedImages,
   }) : _storeUserUseCase = storeUserUseCase,
        _repo = repo,
+       _deleteImage = deleteImage ?? ImageManager.delete,
+       _cleanupOrphanedImages =
+           cleanupOrphanedImages ?? ImageManager.cleanupOrphanedImages,
        super(UserState(users: {}));
 
   final UserRepoInterface _repo;
   final StoreUserUseCase _storeUserUseCase;
+  final DeleteImageCallback _deleteImage;
+  final CleanupOrphanedImagesCallback _cleanupOrphanedImages;
+  bool _hasCleanedOrphans = false;
 
-  Future<void> putUser({required UserModel newUser}) async {
-    if (state.isLoading(ActionType.putUser)) return;
+  Future<bool> putUser({
+    required UserModel newUser,
+    PaymentMode paymentMode = PaymentMode.full,
+    double? initialAmountPaid,
+    DateTime? paymentDueDate,
+  }) async {
+    if (state.isLoading(ActionType.putUser)) return false;
     final oldUser = state.users[newUser.id];
-    final updatedUser = oldUser == null ? newUser : newUser.updateVersion();
+    final withPayment = oldUser == null
+        ? PaymentModeHelper.applyInitialPayment(
+            user: newUser,
+            paymentMode: paymentMode,
+            initialAmountPaid: initialAmountPaid,
+            paymentDueDate: paymentDueDate,
+          )
+        : newUser;
+    final updatedUser = oldUser == null
+        ? withPayment
+        : withPayment.updateVersion();
     emit(
       state
           .addUser(updatedUser)
@@ -41,11 +72,34 @@ class UserCubit extends Cubit<UserState> {
     );
 
     try {
-      await _storeUserUseCase.call(user: updatedUser);
+      final result = await _storeUserUseCase.call(user: updatedUser);
+
+      if (result.isLeft()) {
+        final error = result.getLeft().toNullable()!;
+        final rollbackState = oldUser == null
+            ? state.removeUser(updatedUser.id)
+            : state.addUser(oldUser);
+        emit(
+          rollbackState.updateAction(
+            ActionType.putUser,
+            status: RequestStatus.error,
+            error: error.message ?? 'Failed To Save User',
+          ),
+        );
+        return false;
+      }
 
       emit(
         state.updateAction(ActionType.putUser, status: RequestStatus.success),
       );
+      final oldImageName = oldUser?.imageName;
+      if (oldImageName != null &&
+          oldImageName.isNotEmpty &&
+          oldImageName != updatedUser.imageName) {
+        await _deleteImage(oldImageName);
+      }
+      unawaited(_storeUserUseCase.syncDailySummary(state.users.values));
+      return true;
     } catch (e) {
       final rollbackState = oldUser == null
           ? state.removeUser(updatedUser.id)
@@ -58,6 +112,7 @@ class UserCubit extends Cubit<UserState> {
           error: 'Failed To Save User',
         ),
       );
+      return false;
     }
   }
 
@@ -78,11 +133,33 @@ class UserCubit extends Cubit<UserState> {
     );
 
     try {
-      await _repo.removeUser(userId: id);
+      final result = await _repo.removeUser(userId: id);
+
+      if (result.isLeft()) {
+        final error = result.getLeft().toNullable()!;
+        emit(
+          state
+              .addUser(oldUser)
+              .updateAction(
+                ActionType.deleteUser,
+                status: RequestStatus.error,
+                error: error.message ?? 'Failed To Remove User',
+              ),
+        );
+        return;
+      }
 
       emit(
-        state.updateAction(ActionType.deleteUser, status: RequestStatus.success),
+        state.updateAction(
+          ActionType.deleteUser,
+          status: RequestStatus.success,
+        ),
       );
+      final oldImageName = oldUser.imageName;
+      if (oldImageName != null && oldImageName.isNotEmpty) {
+        await _deleteImage(oldImageName);
+      }
+      unawaited(_cancelAndSyncAfterDelete(id));
     } catch (e) {
       emit(
         state
@@ -126,6 +203,16 @@ class UserCubit extends Cubit<UserState> {
                 status: RequestStatus.success,
               ),
         );
+        unawaited(_storeUserUseCase.syncDailySummary(usersMap.values));
+        if (!_hasCleanedOrphans) {
+          _hasCleanedOrphans = true;
+          final activeImages = usersMap.values
+              .map((u) => u.imageName)
+              .whereType<String>()
+              .where((name) => name.isNotEmpty)
+              .toSet();
+          unawaited(_cleanupOrphanedImages(activeImages));
+        }
       },
     );
   }
@@ -165,25 +252,106 @@ class UserCubit extends Cubit<UserState> {
     required String userId,
     required Intervals interval,
     required DateTime renewDate,
+    PaymentMode paymentMode = PaymentMode.full,
+    double? initialAmountPaid,
+    DateTime? paymentDueDate,
   }) async {
     if (state.isLoading(ActionType.putUser)) return;
 
-    final oldUser = state.users[userId]!;
+    final oldUser = state.users[userId];
+    if (oldUser == null) return;
 
-    final newStartDate = oldUser.isActive
-        ? oldUser.endDate.add(const Duration(days: 1))
-        : renewDate;
-
-    final updatedUser = oldUser
-        .addSubscription(
-          SubscriptionModel(
-            startDate: oldUser.startDate,
-            intervalMonths: oldUser.intervalTime!,
-            price: oldUser.price,
-          ),
-        )
-        .copyWith(startDate: newStartDate, intervalTime: interval);
+    final updatedUser = PaymentModeHelper.buildRenewedUser(
+      oldUser: oldUser,
+      interval: interval,
+      renewDate: renewDate,
+      paymentMode: paymentMode,
+      initialAmountPaid: initialAmountPaid,
+      paymentDueDate: paymentDueDate,
+    );
     await putUser(newUser: updatedUser);
+  }
+
+  Future<bool> recordPayment({
+    required String userId,
+    required int subscriptionIndex,
+    required double amount,
+    String? note,
+  }) async {
+    if (state.isLoading(ActionType.putUser)) return false;
+    final oldUser = state.users[userId];
+    if (oldUser == null) return false;
+
+    final UserModel updatedUser;
+    try {
+      updatedUser = PaymentTrackingService.addPaymentToUser(
+        user: oldUser,
+        subscriptionIndex: subscriptionIndex,
+        amount: amount,
+        note: note,
+      );
+    } on Object {
+      emit(
+        state.updateAction(
+          ActionType.putUser,
+          status: RequestStatus.error,
+          error: 'Failed To Record Payment',
+        ),
+      );
+      return false;
+    }
+
+    emit(
+      state
+          .addUser(updatedUser)
+          .updateAction(
+            ActionType.putUser,
+            status: RequestStatus.loading,
+            clearError: true,
+          ),
+    );
+
+    try {
+      final result = await _storeUserUseCase.call(user: updatedUser);
+      if (result.isLeft()) {
+        final error = result.getLeft().toNullable()!;
+        emit(
+          state
+              .addUser(oldUser)
+              .updateAction(
+                ActionType.putUser,
+                status: RequestStatus.error,
+                error: error.message ?? 'Failed To Record Payment',
+              ),
+        );
+        return false;
+      }
+
+      emit(
+        state.updateAction(ActionType.putUser, status: RequestStatus.success),
+      );
+      return true;
+    } catch (_) {
+      emit(
+        state
+            .addUser(oldUser)
+            .updateAction(
+              ActionType.putUser,
+              status: RequestStatus.error,
+              error: 'Failed To Record Payment',
+            ),
+      );
+      return false;
+    }
+  }
+
+  Future<void> _cancelAndSyncAfterDelete(String userId) async {
+    await _storeUserUseCase.cancelForUser(userId);
+    await _storeUserUseCase.syncDailySummary(state.users.values);
+  }
+
+  Future<void> rescheduleReminders() async {
+    await _storeUserUseCase.rescheduleAll(state.users.values);
   }
 
   void resetAction(ActionType action) {

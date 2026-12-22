@@ -1,9 +1,16 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:weider/core/apis_helper/api_generic.dart';
-import 'package:weider/core/apis_helper/dio_generic.dart';
+import 'package:weider/features/app_update/data/services/apk_installer_service.dart';
+import 'package:weider/features/app_update/data/services/github_update_service.dart';
+import 'package:weider/features/app_update/presentation/controllers/update_cubit.dart';
+import 'package:weider/features/notifications/data/data_sources/notification_log_local_data_source.dart';
+import 'package:weider/features/notifications/data/models/notification_log_model.dart';
+import 'package:weider/features/notifications/presentation/controllers/notification_center_cubit.dart';
+import 'package:weider/features/sync/data/method_channel_nearby_transport.dart';
+import 'package:weider/features/sync/data/sync_coordinator.dart';
+import 'package:weider/features/sync/domain/repositories/nearby_transport.dart';
+import 'package:weider/features/sync/presentation/controllers/sync_cubit/sync_cubit.dart';
+import 'package:weider/l10n/app_localizations.dart';
 import 'package:weider/core/managers/hive_manager.dart';
 import 'package:weider/core/utils/locale_cubit.dart';
 import 'package:weider/features/user/data/models/user_form_dto.dart';
@@ -32,10 +39,7 @@ import '../../features/sharing_file/services/import_service.dart';
 import '../../features/sharing_file/services/share_service.dart';
 import '../../features/sharing_file/services/zip_service.dart';
 import '../../features/user/data/data_sources/user_local_data_source.dart';
-import '../../features/user/data/data_sources/user_remote_data_source.dart';
 import '../constants/typedefs/type_defs.dart';
-import '../services/cloudinary_service.dart';
-import '../services/firebase_firestore_service.dart';
 
 GetIt sl = GetIt.I;
 
@@ -55,15 +59,17 @@ void initDI() {
 void _initSources() {
   UserBox userBox = Hive.box<UserModel>(Boxes.users.name);
   sl.registerSingleton<UserBox>(userBox);
-
-  sl.registerLazySingleton<DioGeneric>(
-    () => ApiGeneric(dio: Dio(), dioInterceptors: []),
+  final notificationLogBox = Hive.box<NotificationLogModel>(
+    HiveManager.notificationsBoxName,
   );
+  sl.registerSingleton<NotificationLogBox>(notificationLogBox);
 }
 
 void _initServices() {
   sl.registerLazySingleton<NotificationService>(
-    () => LocalNotificationAdapter(),
+    () => LocalNotificationAdapter(
+      logDataSource: sl<NotificationLogLocalDataSource>(),
+    ),
   );
   sl.registerLazySingleton<ShareService>(() => ShareService());
   sl.registerLazySingleton<ZipService>(() => ZipService());
@@ -75,20 +81,19 @@ void _initServices() {
       csvService: sl<CsvService>(),
     ),
   );
-
-  sl.registerLazySingleton<CloudinaryService>(
-    () => CloudinaryService(dio: sl<DioGeneric>()),
+  sl.registerLazySingleton<NearbyTransport>(
+    () => MethodChannelNearbyTransport(),
   );
-
-  sl.registerLazySingleton<FirebaseFirestore>(() => FirebaseFirestore.instance);
-  sl.registerLazySingleton<FirebaseFirestoreService>(
-    () => FirebaseFirestoreService(firestore: sl<FirebaseFirestore>()),
-  );
+  sl.registerLazySingleton<GitHubUpdateService>(() => GitHubUpdateService());
+  sl.registerLazySingleton<ApkInstallerService>(() => ApkInstallerService());
 }
 
 void _initDataSources() {
   sl.registerLazySingleton<UserLocalDataSource>(
     () => UserLocalDataSource(box: sl<UserBox>()),
+  );
+  sl.registerLazySingleton<NotificationLogLocalDataSource>(
+    () => NotificationLogLocalDataSource(box: sl<NotificationLogBox>()),
   );
 
   sl.registerLazySingleton<FileDataSource>(
@@ -97,21 +102,11 @@ void _initDataSources() {
       importService: sl<ImportService>(),
     ),
   );
-
-  sl.registerLazySingleton<UserDataSourceWithFirestore>(
-    () => UserDataSourceWithFirestore(
-      cloudinaryService: sl<CloudinaryService>(),
-      fireStoreService: sl<FirebaseFirestoreService>(), localDataSource: sl<UserLocalDataSource>(),
-    ),
-  );
 }
 
 void _initRepos() {
   sl.registerLazySingleton<UserRepoInterface>(
-    () => UserRepoImpl(
-      local: sl<UserLocalDataSource>(),
-      firestore: sl<UserDataSourceWithFirestore>(),
-    ),
+    () => UserRepoImpl(local: sl<UserLocalDataSource>()),
   );
 
   sl.registerLazySingleton<FileRepoInterface>(
@@ -131,7 +126,18 @@ void _initUseCases() {
   );
 
   sl.registerLazySingleton<StoreUserUseCase>(
-    () => StoreUserUseCase(repo: sl(), notificationService: sl()),
+    () => StoreUserUseCase(
+      repo: sl(),
+      notificationService: sl(),
+      logDataSource: sl<NotificationLogLocalDataSource>(),
+      getL10n: () => lookupAppLocalizations(sl<LocaleCubit>().state),
+    ),
+  );
+  sl.registerLazySingleton<SyncCoordinator>(
+    () => SyncCoordinator(
+      transport: sl<NearbyTransport>(),
+      userLocalDataSource: sl<UserLocalDataSource>(),
+    ),
   );
 }
 
@@ -151,9 +157,26 @@ void _initControllers() {
   sl.registerFactory<ImportFileCubit>(
     () => ImportFileCubit(usecase: sl<ImportFileUseCase>()),
   );
-  sl.registerFactory<LocaleCubit>(() => LocaleCubit());
+  sl.registerLazySingleton<LocaleCubit>(() => LocaleCubit());
 
   sl.registerFactoryParam<UserFormCubit, UserFormDto, void>(
     (userFromDto, _) => UserFormCubit(userFromDto),
+  );
+  sl.registerFactory<SyncCubit>(
+    () => SyncCubit(
+      transport: sl<NearbyTransport>(),
+      coordinator: sl<SyncCoordinator>(),
+    ),
+  );
+  sl.registerFactory<NotificationCenterCubit>(
+    () => NotificationCenterCubit(
+      logDataSource: sl<NotificationLogLocalDataSource>(),
+    ),
+  );
+  sl.registerFactory<UpdateCubit>(
+    () => UpdateCubit(
+      updateService: sl<GitHubUpdateService>(),
+      installerService: sl<ApkInstallerService>(),
+    ),
   );
 }

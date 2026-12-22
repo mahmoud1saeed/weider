@@ -275,4 +275,298 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get extractBackup => 'Extracting backup...\nPlease wait';
+
+  @override
+  String get noMembersYet => 'No members yet';
+
+  @override
+  String get noMembersHint => 'Tap + to register your first athlete.';
+
+  @override
+  String get noMatchingMembers => 'No matching members';
+
+  @override
+  String get clearFilters => 'Clear filters';
+
+  @override
+  String get dailySummaryTitle => 'Daily Membership Summary';
+
+  @override
+  String dailySummaryBody(int expiringCount, int expiredCount) {
+    return '$expiringCount expiring soon, $expiredCount expired.';
+  }
+
+  @override
+  String get reminderSettings => 'Reminder Settings';
+
+  @override
+  String get reminderTime => 'Reminder Time';
+
+  @override
+  String get dailySummaryReminder => 'Daily Summary Reminder';
+
+  @override
+  String get dailySummarySubtitle =>
+      'Notify daily when members are expiring soon or expired';
+
+  @override
+  String get reminderUpdated => 'Reminder settings updated';
+
+  @override
+  String get nearbySync => 'Nearby Sync';
+
+  @override
+  String get nearbySyncSubtitle =>
+      'Sync members and photos directly with another nearby Android device offline.';
+
+  @override
+  String get waitForNearbyDevice => 'Wait for Nearby Device';
+
+  @override
+  String get waitForNearbyDeviceDesc =>
+      'Make this device visible so another device can connect';
+
+  @override
+  String get searchForNearbyDevice => 'Search for Nearby Device';
+
+  @override
+  String get searchForNearbyDeviceDesc =>
+      'Scan for a waiting device nearby to start two-way sync';
+
+  @override
+  String get requestingPermissions => 'Requesting permissions...';
+
+  @override
+  String get waitingForConnection => 'Waiting for a nearby device...';
+
+  @override
+  String get searchingNearbyDevices => 'Searching for nearby devices...';
+
+  @override
+  String get discoveredDevices => 'Discovered Devices';
+
+  @override
+  String get noDevicesFoundYet =>
+      'No devices found yet. Keep both devices close with Bluetooth & Wi-Fi enabled.';
+
+  @override
+  String connectingToDevice(String deviceName) {
+    return 'Connecting to $deviceName...';
+  }
+
+  @override
+  String get verifyConnectionPin => 'Verify Connection PIN';
+
+  @override
+  String verifyConnectionPinDesc(String deviceName) {
+    return 'Confirm this 4-digit PIN matches the code shown on $deviceName:';
+  }
+
+  @override
+  String get accept => 'Accept';
+
+  @override
+  String get reject => 'Reject';
+
+  @override
+  String get syncingData => 'Syncing data...';
+
+  @override
+  String get syncStepSendingData => 'Sending member records...';
+
+  @override
+  String get syncStepMerging => 'Merging member updates...';
+
+  @override
+  String syncStepTransferringImages(int received, int total) {
+    return 'Transferring photos ($received/$total)...';
+  }
+
+  @override
+  String get syncStepCompleting => 'Finalizing sync...';
+
+  @override
+  String get syncCompletedTitle => 'Sync Complete';
+
+  @override
+  String get syncAddedCount => 'Added';
+
+  @override
+  String get syncUpdatedCount => 'Updated';
+
+  @override
+  String get syncDeletedCount => 'Deleted';
+
+  @override
+  String get syncImagesCount => 'Photos';
+
+  @override
+  String get syncRetry => 'Retry';
+
+  @override
+  String get syncDone => 'Done';
+
+  @override
+  String get stopWaiting => 'Stop';
+
+  @override
+  String get syncPermissionDenied =>
+      'Bluetooth and nearby Wi-Fi permissions are required for Nearby Sync.';
+
+  @override
+  String get syncUnsupportedPlatform =>
+      'Nearby Sync is currently supported on Android devices only.';
+
+  @override
+  String syncFailedMessage(String error) {
+    return 'Sync failed: $error';
+  }
+
+  @override
+  String get paymentModeLabel => 'PAYMENT MODE';
+
+  @override
+  String get paymentFull => 'Full';
+
+  @override
+  String get paymentPartialAdvance => 'Partial / Advance';
+
+  @override
+  String get paymentDeferred => 'Deferred';
+
+  @override
+  String get amountPaid => 'Amount Paid';
+
+  @override
+  String get amountPaidHint => 'Enter paid amount';
+
+  @override
+  String get amountPaidValidation => 'Enter a valid amount (0 or more).';
+
+  @override
+  String get dueDateOptional => 'Due Date (Optional)';
+
+  @override
+  String dueDateLabel(String date) {
+    return 'Due: $date';
+  }
+
+  @override
+  String remainingBalanceBadge(String amount) {
+    return 'Remaining: $amount';
+  }
+
+  @override
+  String advanceCreditBadge(String amount) {
+    return 'Credit: $amount';
+  }
+
+  @override
+  String get recordPayment => 'Record Payment';
+
+  @override
+  String payRemaining(String amount) {
+    return 'Pay Remaining ($amount)';
+  }
+
+  @override
+  String get paymentAmount => 'Payment Amount';
+
+  @override
+  String get paymentAmountValidation => 'Enter an amount greater than 0.';
+
+  @override
+  String get paymentNoteOptional => 'Note (Optional)';
+
+  @override
+  String get paymentHistory => 'Payment History';
+
+  @override
+  String get pendingReceivables => 'PENDING RECEIVABLES';
+
+  @override
+  String get pendingPaymentFilter => 'Pending Payment';
+
+  @override
+  String pendingMembersCount(int count) {
+    return '$count pending';
+  }
+
+  @override
+  String get paidLabel => 'Paid';
+
+  @override
+  String get paymentRecorded => 'Payment recorded';
+
+  @override
+  String get notifications => 'Notifications';
+
+  @override
+  String get unread => 'Unread';
+
+  @override
+  String get markAllRead => 'Mark all as read';
+
+  @override
+  String get clearAll => 'Clear all';
+
+  @override
+  String get clearNotificationsTitle => 'Clear notifications?';
+
+  @override
+  String get clearNotificationsBody =>
+      'This will remove all notifications from your history.';
+
+  @override
+  String get noNotificationsYet => 'No notifications yet';
+
+  @override
+  String get noNotificationsHint =>
+      'Upcoming subscription alerts will appear here when due.';
+
+  @override
+  String get noUnreadNotifications => 'You\'re all caught up';
+
+  @override
+  String get noUnreadNotificationsHint => 'All notifications have been read.';
+
+  @override
+  String get notificationDismissed => 'Notification dismissed';
+
+  @override
+  String get memberNotFound => 'This member is no longer available.';
+
+  @override
+  String get notificationTypePreExpiry => 'Reminder';
+
+  @override
+  String get notificationTypeExpiryDay => 'Expired';
+
+  @override
+  String get notificationTypeDailySummary => 'Summary';
+
+  @override
+  String get finance => 'Finance';
+
+  @override
+  String get totalCollected => 'TOTAL COLLECTED';
+
+  @override
+  String get advanceCredit => 'ADVANCE CREDIT';
+
+  @override
+  String get hideAmounts => 'Hide amounts';
+
+  @override
+  String get showAmounts => 'Show amounts';
+
+  @override
+  String get pendingBalances => 'Pending Balances';
+
+  @override
+  String get noPendingBalances => 'All settled up';
+
+  @override
+  String get noPendingBalancesHint =>
+      'No members have remaining balances right now.';
 }

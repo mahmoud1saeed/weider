@@ -20,7 +20,7 @@ class UsersFromCSV {
       }
 
       return rows;
-    } on Exception catch (e, s) {
+    } on Object catch (e, s) {
       Error.throwWithStackTrace(e.toAppException(), s);
     }
   }
@@ -29,7 +29,10 @@ class UsersFromCSV {
   ///- convert `csvFile` to `Map<userId, UserModel>`
   static Future<Map<String, UserModel>> readUsers(File userCSV) async {
     final rows = await _extractRows(userCSV);
-    final header = rows.first.cast<String>().map((e) => e.trim()).toList();
+    if (rows.isEmpty) {
+      return {};
+    }
+    final header = rows.first.map((e) => e.toString().trim()).toList();
 
     final Map<String, UserModel> usersMap = {};
 

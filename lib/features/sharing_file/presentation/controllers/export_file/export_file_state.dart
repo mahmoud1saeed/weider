@@ -9,6 +9,7 @@ final class ExportFileLoading extends ExportFileState {}
 final class ExportFileSuccess extends ExportFileState {}
 
 final class ExportFileCancelled extends ExportFileState {}
+
 final class ExportFileFailed extends ExportFileState {
   final String error;
 

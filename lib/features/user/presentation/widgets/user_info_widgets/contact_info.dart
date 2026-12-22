@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:weider/core/extension/localization_on_string.dart';
+import 'package:weider/core/theme/app_layout.dart';
 import 'package:weider/features/user/domain/services/phone_call_service.dart';
 import 'package:weider/features/user/domain/services/whatsapp_chat_service.dart';
 
@@ -39,9 +40,9 @@ class PhoneWithContacts extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.all(12),
+      padding: const EdgeInsetsDirectional.all(AppLayout.md),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(AppLayout.radiusMd),
         border: Border.all(color: AppColors.neutralBorder),
         color: AppColors.surface,
       ),
@@ -49,15 +50,24 @@ class PhoneWithContacts extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                context.l10n.phoneNumberLabel,
-                style: context.med14.withColor(AppColors.primaryLighter),
-              ),
-              Text(phoneNumber, style: context.reg16.withColor(AppColors.white)),
-            ],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  context.l10n.phoneNumberLabel,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.med14.withColor(AppColors.primaryLighter),
+                ),
+                Text(
+                  phoneNumber,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.reg16.withColor(AppColors.white),
+                ),
+              ],
+            ),
           ),
           Row(
             spacing: 2,
@@ -67,15 +77,14 @@ class PhoneWithContacts extends StatelessWidget {
                 onPressed: () {
                   makePhoneCall(phoneNumber);
                 },
-
-                padding: EdgeInsets.all(8),
-                style: ButtonStyle(
+                padding: const EdgeInsets.all(AppLayout.sm),
+                style: const ButtonStyle(
                   shape: WidgetStatePropertyAll(CircleBorder()),
                   backgroundColor: WidgetStatePropertyAll(
                     AppColors.oliveOpacity30,
                   ),
                 ),
-                icon: Icon(Icons.call_outlined, color: AppColors.primary),
+                icon: const Icon(Icons.call_outlined, color: AppColors.primary),
               ),
               IconButton(
                 onPressed: () {
@@ -84,14 +93,17 @@ class PhoneWithContacts extends StatelessWidget {
                     message: context.l10n.whatsappMessage(name),
                   );
                 },
-                padding: EdgeInsets.all(8),
-                style: ButtonStyle(
+                padding: const EdgeInsets.all(AppLayout.sm),
+                style: const ButtonStyle(
                   shape: WidgetStatePropertyAll(CircleBorder()),
                   backgroundColor: WidgetStatePropertyAll(
                     AppColors.oliveOpacity30,
                   ),
                 ),
-                icon: Icon(Icons.message_outlined, color: AppColors.primary),
+                icon: const Icon(
+                  Icons.message_outlined,
+                  color: AppColors.primary,
+                ),
               ),
             ],
           ),
