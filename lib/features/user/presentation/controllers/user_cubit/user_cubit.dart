@@ -354,6 +354,11 @@ class UserCubit extends Cubit<UserState> {
     await _storeUserUseCase.rescheduleAll(state.users.values);
   }
 
+  void selectUser(String? id) {
+    if (state.selectedUserId == id) return;
+    emit(state.copyWith(selectedUserId: id, clearSelectedUser: id == null));
+  }
+
   void resetAction(ActionType action) {
     emit(state.resetAction(action));
   }

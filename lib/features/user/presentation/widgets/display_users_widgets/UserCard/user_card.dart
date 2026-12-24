@@ -20,9 +20,13 @@ class UserCard extends StatelessWidget {
     super.key,
     required this.userModel,
     this.margin = const EdgeInsets.only(bottom: AppLayout.lg),
+    this.isSelected = false,
+    this.onTap,
   });
   final UserModel userModel;
   final EdgeInsetsGeometry margin;
+  final bool isSelected;
+  final VoidCallback? onTap;
 
   Widget _imageAndRemainingDays(BuildContext context, int restDayes) {
     final remainingText = restDayes == 1
@@ -57,17 +61,24 @@ class UserCard extends StatelessWidget {
     return Padding(
       padding: margin,
       child: Material(
-        color: AppColors.surfaceVariant,
-        borderRadius: radius,
+        color: isSelected ? AppColors.oliveOpacity30 : AppColors.surfaceVariant,
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: isSelected
+              ? const BorderSide(color: AppColors.primary, width: 1.5)
+              : BorderSide.none,
+        ),
         child: InkWell(
           borderRadius: radius,
-          onTap: () {
-            Navigator.pushNamed(
-              context,
-              ScreensName.userInfo,
-              arguments: userModel.id,
-            );
-          },
+          onTap:
+              onTap ??
+              () {
+                Navigator.pushNamed(
+                  context,
+                  ScreensName.userInfo,
+                  arguments: userModel.id,
+                );
+              },
           child: Padding(
             padding: const EdgeInsetsDirectional.all(AppLayout.md),
             child: Column(

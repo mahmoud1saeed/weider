@@ -33,7 +33,10 @@ class BackupPreferencesStore {
     required int memberCount,
   }) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_lastBackupAtKey, timestampUtc.toUtc().toIso8601String());
+    await prefs.setString(
+      _lastBackupAtKey,
+      timestampUtc.toUtc().toIso8601String(),
+    );
     await prefs.setInt(_lastMemberCountKey, memberCount);
   }
 

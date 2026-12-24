@@ -54,31 +54,7 @@ class SyncPinDialog extends StatelessWidget {
         context.l10n.verifyConnectionPin,
         style: context.semiB18.withColor(AppColors.white),
       ),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            context.l10n.verifyConnectionPinDesc(info.endpointName),
-            style: context.med14.withColor(AppColors.primaryLighter),
-          ),
-          const Gap(AppLayout.lg),
-          Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppLayout.xl,
-              vertical: AppLayout.md,
-            ),
-            decoration: BoxDecoration(
-              color: AppColors.surfaceVariant,
-              borderRadius: BorderRadius.circular(AppLayout.radiusMd),
-              border: Border.all(color: AppColors.primary),
-            ),
-            child: Text(
-              info.authenticationDigits,
-              style: context.b32.withColor(AppColors.primary),
-            ),
-          ),
-        ],
-      ),
+      content: _SyncPinContent(info: info),
       actions: [
         TextButton(
           onPressed: onReject,
@@ -96,6 +72,104 @@ class SyncPinDialog extends StatelessWidget {
           child: Text(
             context.l10n.accept,
             style: context.semiB14.withColor(AppColors.primaryDark),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class SyncPinPanel extends StatelessWidget {
+  final ConnectionInitiatedEvent info;
+  final VoidCallback onAccept;
+  final VoidCallback onReject;
+
+  const SyncPinPanel({
+    super.key,
+    required this.info,
+    required this.onAccept,
+    required this.onReject,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(AppLayout.lg),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceLow,
+        borderRadius: BorderRadius.circular(AppLayout.radiusLg),
+        border: Border.all(color: AppColors.neutralBorder),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            context.l10n.verifyConnectionPin,
+            style: context.semiB18.withColor(AppColors.white),
+          ),
+          const Gap(AppLayout.md),
+          _SyncPinContent(info: info),
+          const Gap(AppLayout.lg),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              TextButton(
+                onPressed: onReject,
+                child: Text(
+                  context.l10n.reject,
+                  style: context.semiB14.withColor(AppColors.errorLight),
+                ),
+              ),
+              const Gap(AppLayout.sm),
+              ElevatedButton(
+                onPressed: onAccept,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: AppColors.primaryDark,
+                ),
+                child: Text(
+                  context.l10n.accept,
+                  style: context.semiB14.withColor(AppColors.primaryDark),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SyncPinContent extends StatelessWidget {
+  final ConnectionInitiatedEvent info;
+
+  const _SyncPinContent({required this.info});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          context.l10n.verifyConnectionPinDesc(info.endpointName),
+          textAlign: TextAlign.center,
+          style: context.med14.withColor(AppColors.primaryLighter),
+        ),
+        const Gap(AppLayout.lg),
+        Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppLayout.xl,
+            vertical: AppLayout.md,
+          ),
+          decoration: BoxDecoration(
+            color: AppColors.surfaceVariant,
+            borderRadius: BorderRadius.circular(AppLayout.radiusMd),
+            border: Border.all(color: AppColors.primary),
+          ),
+          child: Text(
+            info.authenticationDigits,
+            style: context.b32.withColor(AppColors.primary),
           ),
         ),
       ],

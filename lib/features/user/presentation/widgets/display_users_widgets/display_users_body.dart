@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
 import 'package:weider/core/extension/device_info_on_num.dart';
+import 'package:weider/core/theme/app_layout.dart';
 import 'package:weider/features/user/presentation/controllers/user_cubit/user_cubit.dart';
 import 'package:weider/features/user/presentation/widgets/display_users_widgets/attention_required_section.dart';
 import 'package:weider/features/user/presentation/widgets/display_users_widgets/data_list_view.dart';
+import 'package:weider/features/user/presentation/widgets/display_users_widgets/home_tablet_master_detail.dart';
 import 'package:weider/features/user/presentation/widgets/display_users_widgets/import_file_listener.dart';
 import 'package:weider/features/user/presentation/widgets/display_users_widgets/search_and_member_list.dart';
 import 'package:weider/features/user/presentation/widgets/display_users_widgets/summary_section.dart';
@@ -51,57 +53,70 @@ class _DisplayUsersBodyState extends State<HomeScreenBody> with RouteAware {
     super.dispose();
   }
 
+  void _clearFilters() {
+    _searchController.clear();
+    setState(() => _statusFilter = MemberFilter.all);
+    context.read<UserCubit>().filterUsers(userName: '');
+  }
+
   @override
   Widget build(BuildContext context) {
+    final isTablet = context.isExpandedWidth;
     return ImportFileListener(
-      child: GestureDetector(
-        onTap: () => FocusScope.of(context).unfocus(),
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            vertical: 5.sp(context),
-            horizontal: 5.sp(context),
-          ),
-          child: CustomScrollView(
-            slivers: [
-              BlocConsumer<UserCubit, UserState>(
-                listenWhen: (previous, current) =>
-                    previous.actions != current.actions,
-                listener: UserCubitListener.listen,
-                buildWhen: (previous, current) =>
-                    previous.users != current.users,
-                builder: (context, state) {
-                  return SliverMainAxisGroup(
+      child: BlocListener<UserCubit, UserState>(
+        listenWhen: (previous, current) => previous.actions != current.actions,
+        listener: UserCubitListener.listen,
+        child: GestureDetector(
+          onTap: () => FocusScope.of(context).unfocus(),
+          child: isTablet
+              ? HomeTabletMasterDetail(
+                  searchController: _searchController,
+                  statusFilter: _statusFilter,
+                  onFilterChanged: (filter) {
+                    setState(() => _statusFilter = filter);
+                  },
+                  onClearFilters: _clearFilters,
+                )
+              : Padding(
+                  padding: EdgeInsets.symmetric(
+                    vertical: 5.sp(context),
+                    horizontal: 5.sp(context),
+                  ),
+                  child: CustomScrollView(
                     slivers: [
-                      SummarySection(
-                        totalMembers: state.usersCount,
-                        activeMembers: state.activeUsers.length,
-                        expiredMembers: state.inActiveUsers.length,
+                      BlocBuilder<UserCubit, UserState>(
+                        buildWhen: (previous, current) =>
+                            previous.users != current.users,
+                        builder: (context, state) {
+                          return SliverMainAxisGroup(
+                            slivers: [
+                              SummarySection(
+                                totalMembers: state.usersCount,
+                                activeMembers: state.activeUsers.length,
+                                expiredMembers: state.inActiveUsers.length,
+                              ),
+                              const SliverGap(24),
+                              SliverToBoxAdapter(
+                                child: AttentionRequiredSection(
+                                  activeUsers: state.activeUsers,
+                                ),
+                              ),
+                              const SliverGap(24),
+                            ],
+                          );
+                        },
                       ),
-                      const SliverGap(24),
-                      SliverToBoxAdapter(
-                        child: AttentionRequiredSection(
-                          activeUsers: state.activeUsers,
-                        ),
+                      SearchAndMemberList(
+                        searchController: _searchController,
+                        statusFilter: _statusFilter,
+                        onFilterChanged: (filter) {
+                          setState(() => _statusFilter = filter);
+                        },
+                        onClearFilters: _clearFilters,
                       ),
-                      const SliverGap(24),
                     ],
-                  );
-                },
-              ),
-              SearchAndMemberList(
-                searchController: _searchController,
-                statusFilter: _statusFilter,
-                onFilterChanged: (filter) {
-                  setState(() => _statusFilter = filter);
-                },
-                onClearFilters: () {
-                  _searchController.clear();
-                  setState(() => _statusFilter = MemberFilter.all);
-                  context.read<UserCubit>().filterUsers(userName: '');
-                },
-              ),
-            ],
-          ),
+                  ),
+                ),
         ),
       ),
     );

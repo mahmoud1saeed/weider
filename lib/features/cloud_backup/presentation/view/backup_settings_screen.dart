@@ -100,7 +100,8 @@ class BackupSettingsScreen extends StatelessWidget {
               children: [
                 if (state is BackupLoading)
                   const LinearProgressIndicator(color: AppColors.primary),
-                if (state is BackupLoading) const SizedBox(height: AppLayout.md),
+                if (state is BackupLoading)
+                  const SizedBox(height: AppLayout.md),
                 BackupAccountCard(
                   email: data.accountEmail,
                   isBusy: state.isBusy,

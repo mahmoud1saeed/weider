@@ -2,7 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:weider/core/extension/localization_on_string.dart';
 import 'package:weider/core/extension/text_style_on_context.dart';
+import 'package:weider/core/responsive/adaptive_scaffold.dart';
+import 'package:weider/core/responsive/responsive_center.dart';
+import 'package:weider/core/routes.dart';
 import 'package:weider/core/theme/app_colors.dart';
+import 'package:weider/core/theme/app_layout.dart';
 import 'package:weider/features/app_update/presentation/widgets/check_update_tile.dart';
 import 'package:weider/features/cloud_backup/presentation/widgets/backup_settings_tile.dart';
 import 'package:weider/features/me/my_animated_name.dart';
@@ -12,10 +16,12 @@ class MeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AdaptiveScaffold(
+      currentRoute: ScreensName.meInfo,
       appBar: AppBar(title: Text(context.l10n.aboutApp)),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
+      body: ResponsiveCenter(
+        maxWidth: AppLayout.contentMaxWidth,
+        padding: const EdgeInsets.all(AppLayout.lg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,

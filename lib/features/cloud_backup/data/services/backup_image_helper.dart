@@ -22,13 +22,17 @@ class BackupImageHelper {
       final baseName = p.basename(candidate.path);
       if (baseName.isEmpty || !addedNames.add(baseName)) continue;
       final bytes = await candidate.readAsBytes();
-      archive.addFile(ArchiveFile('$imagesPrefix$baseName', bytes.length, bytes));
+      archive.addFile(
+        ArchiveFile('$imagesPrefix$baseName', bytes.length, bytes),
+      );
     }
   }
 
   static Future<Directory> resolveImagesDirectory() async {
     final docsDir = await getApplicationDocumentsDirectory();
-    final imagesDir = Directory(p.join(docsDir.path, ImageManager.imagesFolder));
+    final imagesDir = Directory(
+      p.join(docsDir.path, ImageManager.imagesFolder),
+    );
     if (!await imagesDir.exists()) {
       await imagesDir.create(recursive: true);
     }
@@ -107,5 +111,6 @@ class BackupImageHelper {
   }
 
   static bool _isRemoteUrl(String? path) =>
-      path != null && (path.startsWith('http://') || path.startsWith('https://'));
+      path != null &&
+      (path.startsWith('http://') || path.startsWith('https://'));
 }

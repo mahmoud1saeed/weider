@@ -15,10 +15,14 @@ class DismissibleUserCard extends StatelessWidget {
     required this.users,
     required this.index,
     this.margin = const EdgeInsets.only(bottom: AppLayout.lg),
+    this.highlightSelection = false,
+    this.onTap,
   });
   final List<UserModel> users;
   final int index;
   final EdgeInsetsGeometry margin;
+  final bool highlightSelection;
+  final VoidCallback? onTap;
   @override
   Widget build(BuildContext context) {
     return Dismissible(
@@ -106,7 +110,17 @@ class DismissibleUserCard extends StatelessWidget {
       },
       behavior: HitTestBehavior.opaque,
 
-      child: UserCard(userModel: users[index], margin: margin),
+      child: highlightSelection
+          ? BlocSelector<UserCubit, UserState, bool>(
+              selector: (state) => state.selectedUserId == users[index].id,
+              builder: (context, isSelected) => UserCard(
+                userModel: users[index],
+                margin: margin,
+                isSelected: isSelected,
+                onTap: onTap,
+              ),
+            )
+          : UserCard(userModel: users[index], margin: margin, onTap: onTap),
     );
   }
 }

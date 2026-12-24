@@ -47,7 +47,9 @@ sealed class BackupState extends Equatable {
   final BackupViewData data;
 
   bool get isBusy =>
-      this is BackupLoading || this is BackupBackingUp || this is BackupRestoring;
+      this is BackupLoading ||
+      this is BackupBackingUp ||
+      this is BackupRestoring;
 
   @override
   List<Object?> get props => [data];

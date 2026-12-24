@@ -9,48 +9,53 @@ import 'package:weider/features/sync/domain/repositories/nearby_transport.dart';
 
 class DiscoveredDevicesList extends StatelessWidget {
   final List<DiscoveredEndpoint> endpoints;
-  final ValueChanged<DiscoveredEndpoint> onSelect;
-  final VoidCallback onStop;
+  final ValueChanged<DiscoveredEndpoint>? onSelect;
+  final VoidCallback? onStop;
+  final bool showHeader;
 
   const DiscoveredDevicesList({
     super.key,
     required this.endpoints,
-    required this.onSelect,
-    required this.onStop,
+    this.onSelect,
+    this.onStop,
+    this.showHeader = true,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    final content = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            const SizedBox(
-              width: 18,
-              height: 18,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                color: AppColors.primary,
+        if (showHeader) ...[
+          Row(
+            children: [
+              const SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: AppColors.primary,
+                ),
               ),
-            ),
-            const Gap(AppLayout.md),
-            Expanded(
-              child: Text(
-                context.l10n.searchingNearbyDevices,
-                style: context.semiB16.withColor(AppColors.white),
+              const Gap(AppLayout.md),
+              Expanded(
+                child: Text(
+                  context.l10n.searchingNearbyDevices,
+                  style: context.semiB16.withColor(AppColors.white),
+                ),
               ),
-            ),
-            TextButton(
-              onPressed: onStop,
-              child: Text(
-                context.l10n.stopWaiting,
-                style: context.semiB14.withColor(AppColors.primaryLighter),
-              ),
-            ),
-          ],
-        ),
-        const Gap(AppLayout.lg),
+              if (onStop != null)
+                TextButton(
+                  onPressed: onStop,
+                  child: Text(
+                    context.l10n.stopWaiting,
+                    style: context.semiB14.withColor(AppColors.primaryLighter),
+                  ),
+                ),
+            ],
+          ),
+          const Gap(AppLayout.lg),
+        ],
         Text(
           context.l10n.discoveredDevices,
           style: context.semiB14.withColor(AppColors.primaryLighter),
@@ -88,12 +93,26 @@ class DiscoveredDevicesList extends StatelessWidget {
                         Icons.link_rounded,
                         color: AppColors.primary,
                       ),
-                      onTap: () => onSelect(endpoint),
+                      onTap: onSelect != null
+                          ? () => onSelect!(endpoint)
+                          : null,
                     );
                   },
                 ),
         ),
       ],
+    );
+
+    if (showHeader) return content;
+
+    return Container(
+      padding: const EdgeInsets.all(AppLayout.lg),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceLow,
+        borderRadius: BorderRadius.circular(AppLayout.radiusLg),
+        border: Border.all(color: AppColors.neutralBorder),
+      ),
+      child: content,
     );
   }
 }

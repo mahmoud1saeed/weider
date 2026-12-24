@@ -4,6 +4,9 @@ import 'package:gap/gap.dart';
 import 'package:weider/core/extension/localization_on_string.dart';
 import 'package:weider/core/extension/text_style_on_context.dart';
 import 'package:weider/core/extension/with_color_on_text_style.dart';
+import 'package:weider/core/responsive/adaptive_scaffold.dart';
+import 'package:weider/core/responsive/responsive_center.dart';
+import 'package:weider/core/routes.dart';
 import 'package:weider/core/theme/app_colors.dart';
 import 'package:weider/core/theme/app_layout.dart';
 import 'package:weider/features/user/presentation/controllers/user_cubit/user_cubit.dart';
@@ -26,7 +29,8 @@ class _FinanceScreenState extends State<FinanceScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Scaffold(
+    return AdaptiveScaffold(
+      currentRoute: ScreensName.finance,
       appBar: AppBar(
         title: Text(
           l10n.finance,
@@ -56,27 +60,30 @@ class _FinanceScreenState extends State<FinanceScreen> {
           child: BlocBuilder<UserCubit, UserState>(
             buildWhen: (previous, current) => previous.users != current.users,
             builder: (context, state) {
-              return CustomScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                slivers: [
-                  SliverPadding(
-                    padding: const EdgeInsetsDirectional.all(AppLayout.lg),
-                    sliver: SliverMainAxisGroup(
-                      slivers: [
-                        FinanceSummaryGrid(
-                          monthRevenue: state.totalMonthPrice,
-                          paymentTotals: state.paymentTotals,
-                          amountsHidden: _amountsHidden,
-                        ),
-                        const SliverGap(AppLayout.xl),
-                        PendingMembersSection(
-                          users: state.users.values,
-                          amountsHidden: _amountsHidden,
-                        ),
-                      ],
+              return ResponsiveCenter(
+                maxWidth: 1000,
+                child: CustomScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  slivers: [
+                    SliverPadding(
+                      padding: const EdgeInsetsDirectional.all(AppLayout.lg),
+                      sliver: SliverMainAxisGroup(
+                        slivers: [
+                          FinanceSummaryGrid(
+                            monthRevenue: state.totalMonthPrice,
+                            paymentTotals: state.paymentTotals,
+                            amountsHidden: _amountsHidden,
+                          ),
+                          const SliverGap(AppLayout.xl),
+                          PendingMembersSection(
+                            users: state.users.values,
+                            amountsHidden: _amountsHidden,
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               );
             },
           ),

@@ -37,6 +37,7 @@ class UserState extends Equatable {
   final Map<String, UserModel> users;
   final List<UserModel>? filteredUser;
   final Map<ActionType, RequestState> actions;
+  final String? selectedUserId;
 
   ///* used only in loading state
   // final Set<String> deletingIds;
@@ -46,6 +47,7 @@ class UserState extends Equatable {
     required this.users,
     this.actions = const {},
     this.filteredUser,
+    this.selectedUserId,
     // required this.usersState,
   });
 
@@ -117,18 +119,26 @@ class UserState extends Equatable {
   UserState removeUser(String userId) {
     final newUsers = Map<String, UserModel>.from(users)..remove(userId);
 
-    return copyWith(users: newUsers);
+    return copyWith(
+      users: newUsers,
+      clearSelectedUser: selectedUserId == userId,
+    );
   }
 
   UserState copyWith({
     Map<String, UserModel>? users,
     List<UserModel>? filteredUser,
     Map<ActionType, RequestState>? actions,
+    String? selectedUserId,
+    bool clearSelectedUser = false,
   }) {
     return UserState(
       users: users ?? this.users,
       actions: actions ?? this.actions,
       filteredUser: filteredUser ?? this.filteredUser,
+      selectedUserId: clearSelectedUser
+          ? null
+          : selectedUserId ?? this.selectedUserId,
     );
   }
 
@@ -158,7 +168,7 @@ class UserState extends Equatable {
   }
 
   @override
-  List<Object?> get props => [users, filteredUser, actions];
+  List<Object?> get props => [users, filteredUser, actions, selectedUserId];
 
   @override
   bool get stringify => true;

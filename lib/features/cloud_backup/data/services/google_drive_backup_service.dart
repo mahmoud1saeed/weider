@@ -16,7 +16,9 @@ class GoogleDriveBackupService {
   static const String _listFields =
       'files(id, name, createdTime, size, appProperties)';
   static const int _maxRetainedSnapshots = 5;
-  static const List<String> _scopes = <String>[drive.DriveApi.driveAppdataScope];
+  static const List<String> _scopes = <String>[
+    drive.DriveApi.driveAppdataScope,
+  ];
 
   bool _initialized = false;
   GoogleSignInAccount? _account;
@@ -124,7 +126,9 @@ class GoogleDriveBackupService {
         downloadOptions: drive.DownloadOptions.fullMedia,
       );
       if (response is! drive.Media) {
-        throw const BackupException('تعذّر تحميل محتوى النسخة من Google Drive.');
+        throw const BackupException(
+          'تعذّر تحميل محتوى النسخة من Google Drive.',
+        );
       }
       final builder = BytesBuilder(copy: false);
       await for (final chunk in response.stream) {

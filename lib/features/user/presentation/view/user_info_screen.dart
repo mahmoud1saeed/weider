@@ -43,72 +43,97 @@ class UserInfoScreen extends StatelessWidget {
             actionsPadding: EdgeInsets.only(left: 10, right: 10),
           ),
 
-          body: Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: CustomScrollView(
-              slivers: [
-                SliverToBoxAdapter(child: MainSection(user: userModel)),
-                SliverGap(16),
-                if (userModel.phone != null)
-                  SliverToBoxAdapter(
-                    child: ContactSection(
-                      phoneNumber: userModel.phone!,
-                      name: userModel.name,
-                    ),
-                  ),
-                SliverGap(16),
-                SliverToBoxAdapter(child: ActivePlan(user: userModel)),
-                SliverGap(16),
-                if (userModel.note != null && userModel.note!.isNotEmpty)
-                  SliverToBoxAdapter(
-                    child: CustomContainerData(
-                      title: context.l10n.administrativeNotesSection,
-                      isSectionHeader: true,
-                      children: [
-                        CustomContainerData(
-                          title: context.l10n.notes,
-                          isSectionHeader: false,
-                          children: [
-                            Text(
-                              userModel.note!,
-                              style: context.med14.withColor(
-                                AppColors.lightGray,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                SliverGap(16),
-                if (userModel.subscriptions != null &&
-                    userModel.subscriptions!.isNotEmpty)
-                  SliverToBoxAdapter(
-                    child: SubscriptionHistory(user: userModel),
-                  ),
-              ],
-            ),
-          ),
+          body: UserInfoBody(userModel: userModel),
         );
       },
     );
   }
 }
 
-class EditUserInfoButton extends StatelessWidget {
-  const EditUserInfoButton({super.key, required this.userModel});
+class UserInfoBody extends StatelessWidget {
+  const UserInfoBody({
+    super.key,
+    required this.userModel,
+    this.padding = const EdgeInsets.all(16.0),
+  });
 
   final UserModel userModel;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: padding,
+      child: CustomScrollView(
+        slivers: [
+          SliverToBoxAdapter(child: MainSection(user: userModel)),
+          const SliverGap(16),
+          if (userModel.phone != null)
+            SliverToBoxAdapter(
+              child: ContactSection(
+                phoneNumber: userModel.phone!,
+                name: userModel.name,
+              ),
+            ),
+          const SliverGap(16),
+          SliverToBoxAdapter(child: ActivePlan(user: userModel)),
+          const SliverGap(16),
+          if (userModel.note != null && userModel.note!.isNotEmpty)
+            SliverToBoxAdapter(
+              child: CustomContainerData(
+                title: context.l10n.administrativeNotesSection,
+                isSectionHeader: true,
+                children: [
+                  CustomContainerData(
+                    title: context.l10n.notes,
+                    isSectionHeader: false,
+                    children: [
+                      Text(
+                        userModel.note!,
+                        style: context.med14.withColor(AppColors.lightGray),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          const SliverGap(16),
+          if (userModel.subscriptions != null &&
+              userModel.subscriptions!.isNotEmpty)
+            SliverToBoxAdapter(child: SubscriptionHistory(user: userModel)),
+        ],
+      ),
+    );
+  }
+}
+
+class EditUserInfoButton extends StatelessWidget {
+  const EditUserInfoButton({
+    super.key,
+    required this.userModel,
+    this.replaceRoute = true,
+  });
+
+  final UserModel userModel;
+  final bool replaceRoute;
 
   @override
   Widget build(BuildContext context) {
     return IconButton(
       onPressed: () {
-        Navigator.pushReplacementNamed(
-          context,
-          ScreensName.putUser,
-          arguments: userModel,
-        );
+        if (replaceRoute) {
+          Navigator.pushReplacementNamed(
+            context,
+            ScreensName.putUser,
+            arguments: userModel,
+          );
+        } else {
+          Navigator.pushNamed(
+            context,
+            ScreensName.putUser,
+            arguments: userModel,
+          );
+        }
       },
       style: ButtonStyle(
         shape: WidgetStatePropertyAll(CircleBorder()),

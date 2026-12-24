@@ -1,12 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:weider/core/cubit_observer.dart';
 import 'package:weider/core/dependency_injection/di.dart';
 import 'package:weider/core/extension/locale_on_context.dart';
 import 'package:weider/core/helpers/app_logger.dart';
+import 'package:weider/core/theme/app_layout.dart';
 import 'package:weider/core/routes.dart';
 import 'package:weider/core/managers/image_manager.dart';
 import 'package:weider/core/services/migration/migration_service.dart';
@@ -52,6 +54,13 @@ Future<void> init() async {
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  final view = WidgetsBinding.instance.platformDispatcher.views.firstOrNull;
+  if (view != null && view.devicePixelRatio > 0 && !view.physicalSize.isEmpty) {
+    final shortestSide = view.physicalSize.shortestSide / view.devicePixelRatio;
+    if (shortestSide >= AppLayout.mediumBreakpoint) {
+      await SystemChrome.setPreferredOrientations(DeviceOrientation.values);
+    }
+  }
   final sw = Stopwatch()..start();
   AppLogger.log(
     message: '----- Before init : ${sw.elapsed}',
@@ -148,11 +157,19 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
           navigatorObservers: [routeObserver],
           initialRoute: ScreensName.home,
           builder: (context, child) {
-            return Directionality(
-              textDirection: context.langCode == AppLanguage.ar
-                  ? TextDirection.rtl
-                  : TextDirection.ltr,
-              child: child!,
+            final mediaQuery = MediaQuery.of(context);
+            final clampedTextScaler = mediaQuery.textScaler.clamp(
+              minScaleFactor: 0.9,
+              maxScaleFactor: 1.25,
+            );
+            return MediaQuery(
+              data: mediaQuery.copyWith(textScaler: clampedTextScaler),
+              child: Directionality(
+                textDirection: context.langCode == AppLanguage.ar
+                    ? TextDirection.rtl
+                    : TextDirection.ltr,
+                child: child!,
+              ),
             );
           },
         );

@@ -30,7 +30,10 @@ class BackupOptionsCard extends StatelessWidget {
             value: autoBackupEnabled,
             activeThumbColor: AppColors.primary,
             onChanged: onAutoBackupChanged,
-            secondary: const Icon(Icons.schedule_rounded, color: AppColors.primary),
+            secondary: const Icon(
+              Icons.schedule_rounded,
+              color: AppColors.primary,
+            ),
             title: const Text(
               'نسخ تلقائي يومي',
               style: TextStyle(color: AppColors.white),
@@ -45,7 +48,10 @@ class BackupOptionsCard extends StatelessWidget {
             value: includeImages,
             activeThumbColor: AppColors.primary,
             onChanged: onIncludeImagesChanged,
-            secondary: const Icon(Icons.photo_library_outlined, color: AppColors.primary),
+            secondary: const Icon(
+              Icons.photo_library_outlined,
+              color: AppColors.primary,
+            ),
             title: const Text(
               'تضمين صور الأعضاء',
               style: TextStyle(color: AppColors.white),

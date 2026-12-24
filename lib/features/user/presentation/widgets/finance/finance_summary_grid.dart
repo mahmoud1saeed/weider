@@ -37,7 +37,7 @@ class FinanceSummaryGrid extends StatelessWidget {
 
     return SliverLayoutBuilder(
       builder: (context, constraints) {
-        final isExpanded = AppLayout.isWidthExpanded(
+        final isExpanded = AppLayout.isExpandedWidth(
           constraints.crossAxisExtent,
         );
         final crossAxisCount = isExpanded ? 4 : 2;

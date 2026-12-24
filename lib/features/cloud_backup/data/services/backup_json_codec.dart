@@ -127,7 +127,10 @@ class BackupJsonCodec {
           ),
       };
     } catch (e) {
-      throw BackupException('تعذّر قراءة بيانات الإشعارات من النسخة.', cause: e);
+      throw BackupException(
+        'تعذّر قراءة بيانات الإشعارات من النسخة.',
+        cause: e,
+      );
     }
   }
 

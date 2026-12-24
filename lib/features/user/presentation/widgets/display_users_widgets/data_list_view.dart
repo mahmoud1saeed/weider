@@ -20,11 +20,15 @@ class DataListView extends StatelessWidget {
     this.statusFilter = MemberFilter.all,
     this.hasSearchQuery = false,
     this.onClearFilters,
+    this.highlightSelection = false,
+    this.onUserSelected,
   });
 
   final MemberFilter statusFilter;
   final bool hasSearchQuery;
   final VoidCallback? onClearFilters;
+  final bool highlightSelection;
+  final ValueChanged<String>? onUserSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -57,7 +61,11 @@ class DataListView extends StatelessWidget {
           );
         }
 
-        return UserCardList(users: users);
+        return UserCardList(
+          users: users,
+          highlightSelection: highlightSelection,
+          onUserSelected: onUserSelected,
+        );
       },
     );
   }

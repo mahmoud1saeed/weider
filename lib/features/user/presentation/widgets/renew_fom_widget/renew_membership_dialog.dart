@@ -48,7 +48,7 @@ class _RenewMembershipDialogState extends State<RenewMembershipDialog> {
           ),
           child: ConstrainedBox(
             constraints: const BoxConstraints(
-              maxWidth: AppLayout.maxContentWidth,
+              maxWidth: AppLayout.dialogMaxWidth,
             ),
             child: Container(
               decoration: BoxDecoration(

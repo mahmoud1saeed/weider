@@ -83,7 +83,7 @@ class _RecordPaymentDialogState extends State<RecordPaymentDialog> {
         side: const BorderSide(color: AppColors.neutralBorder),
       ),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: AppLayout.maxContentWidth),
+        constraints: const BoxConstraints(maxWidth: AppLayout.dialogMaxWidth),
         child: SingleChildScrollView(
           padding: const EdgeInsetsDirectional.all(AppLayout.xl),
           child: Form(

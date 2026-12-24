@@ -43,7 +43,9 @@ class BackupAccountCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    isSignedIn ? 'حساب Google مرتبط' : 'غير متصل بـ Google Drive',
+                    isSignedIn
+                        ? 'حساب Google مرتبط'
+                        : 'غير متصل بـ Google Drive',
                     style: const TextStyle(
                       color: AppColors.white,
                       fontWeight: FontWeight.w600,

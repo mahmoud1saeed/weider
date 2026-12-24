@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:weider/core/extension/localization_on_string.dart';
+import 'package:weider/core/responsive/adaptive_scaffold.dart';
 import 'package:weider/core/routes.dart';
 import 'package:weider/core/theme/app_layout.dart';
 import 'package:weider/core/utils/custom_snack_bar.dart';
@@ -58,7 +59,8 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         BlocProvider<UpdateCubit>.value(value: _updateCubit),
       ],
-      child: Scaffold(
+      child: AdaptiveScaffold(
+        currentRoute: ScreensName.home,
         appBar: AppBar(
           leadingWidth: 112,
           leading: const Padding(

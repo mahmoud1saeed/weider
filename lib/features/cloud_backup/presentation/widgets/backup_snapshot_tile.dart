@@ -28,10 +28,7 @@ class BackupSnapshotTile extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppLayout.radiusMd),
           side: const BorderSide(color: AppColors.neutralBorder),
         ),
-        leading: const Icon(
-          Icons.archive_outlined,
-          color: AppColors.primary,
-        ),
+        leading: const Icon(Icons.archive_outlined, color: AppColors.primary),
         title: Text(
           BackupFormatters.formatDateTime(snapshot.createdAt),
           style: const TextStyle(

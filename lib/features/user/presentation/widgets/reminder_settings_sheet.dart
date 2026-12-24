@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide showAdaptiveDialog;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:weider/core/extension/localization_on_string.dart';
 import 'package:weider/core/managers/shared_pref_manager.dart';
+import 'package:weider/core/responsive/adaptive_dialog.dart';
 import 'package:weider/core/theme/app_colors.dart';
 import 'package:weider/core/theme/app_layout.dart';
 import 'package:weider/core/utils/custom_snack_bar.dart';
@@ -10,15 +11,22 @@ import 'package:weider/features/user/presentation/widgets/reminder_settings_cont
 
 Future<void> showReminderSettingsSheet(BuildContext context) async {
   final userCubit = context.read<UserCubit>();
-  await showModalBottomSheet<void>(
+  final isCompact = AppLayout.isCompact(context);
+  await showAdaptiveDialog<void>(
     context: context,
+    maxWidth: AppLayout.dialogMaxWidth,
     isScrollControlled: true,
     backgroundColor: AppColors.surfaceLow,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(
-        top: Radius.circular(AppLayout.radiusPill),
-      ),
-    ),
+    contentPadding: EdgeInsets.zero,
+    shape: isCompact
+        ? const RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(
+              top: Radius.circular(AppLayout.radiusPill),
+            ),
+          )
+        : RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppLayout.radiusLg),
+          ),
     builder: (_) => BlocProvider.value(
       value: userCubit,
       child: const _ReminderSettingsSheet(),
@@ -94,18 +102,19 @@ class _ReminderSettingsSheetState extends State<_ReminderSettingsSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final isCompact = AppLayout.isCompact(context);
     return SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: EdgeInsets.only(
           left: AppLayout.lg,
           right: AppLayout.lg,
           top: AppLayout.lg,
-          bottom: AppLayout.lg + MediaQuery.viewInsetsOf(context).bottom,
+          bottom:
+              AppLayout.lg +
+              (isCompact ? MediaQuery.viewInsetsOf(context).bottom : 0),
         ),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            maxWidth: AppLayout.maxContentWidth,
-          ),
+        child: SizedBox(
+          width: isCompact ? double.infinity : AppLayout.dialogMaxWidth,
           child: _loading
               ? const SizedBox(
                   height: 160,

@@ -16,12 +16,16 @@ class SearchAndMemberList extends StatelessWidget {
     required this.statusFilter,
     required this.onFilterChanged,
     required this.onClearFilters,
+    this.highlightSelection = false,
+    this.onUserSelected,
   });
 
   final TextEditingController searchController;
   final MemberFilter statusFilter;
   final ValueChanged<MemberFilter> onFilterChanged;
   final VoidCallback onClearFilters;
+  final bool highlightSelection;
+  final ValueChanged<String>? onUserSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -76,6 +80,8 @@ class SearchAndMemberList extends StatelessWidget {
               statusFilter: statusFilter,
               hasSearchQuery: searchValue.text.trim().isNotEmpty,
               onClearFilters: onClearFilters,
+              highlightSelection: highlightSelection,
+              onUserSelected: onUserSelected,
             );
           },
         ),
