@@ -13,65 +13,120 @@ import '../add_edit_users_widgets/image_part/image_with_status.dart';
 class MainSection extends StatelessWidget {
   const MainSection({super.key, required this.user});
   final UserModel user;
+
+  static const double _wideBreakpoint = 400;
+  static const double _widePhotoSize = 116;
+  static const double _mobilePhotoSize = 120;
+
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.sizeOf(context);
     final expireDateCount = user.endDate.expireDay;
+    final totalDays = user.startDate.totalDays(user.endDate);
+    final progress = totalDays <= 0
+        ? 0.0
+        : (expireDateCount / totalDays).clamp(0.0, 1.0);
+    final daysColor = expireDateCount < 3
+        ? AppColors.errorLight
+        : AppColors.primaryLighter;
+    final showActions = expireDateCount <= 3;
+
     return Container(
-      padding: EdgeInsets.all(24),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
         color: AppColors.surfaceLow,
       ),
-      child: Column(
-        spacing: 16,
-        children: [
-          ImageWithStatus(
-            isActive: user.isActive,
-            imageName: user.imageName,
-            size: (size.width / 3),
-          ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final isWide = constraints.maxWidth >= _wideBreakpoint;
+          final actions = showActions
+              ? Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  spacing: 8,
+                  children: [
+                    EditUserInfoButton(userModel: user),
+                    Expanded(child: RenewButton(currentUser: user)),
+                  ],
+                )
+              : null;
 
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                user.name,
-                style: context.semiB20.withColor(AppColors.white),
-              ),
-              Text(
-                "$expireDateCount ${context.l10n.daysLeft}",
-                style: context.semiB16.withColor(
-                  expireDateCount < 3
-                      ? AppColors.errorLight
-                      : AppColors.primaryLighter,
-                ),
-              ),
-            ],
-          ),
+          final progressBar = LinearProgressIndicator(
+            color: AppColors.primary,
+            backgroundColor: AppColors.surface,
+            minHeight: 8,
+            borderRadius: BorderRadius.circular(16),
+            value: progress,
+          );
 
-          SizedBox(
-            width: size.width / 2,
-            child: LinearProgressIndicator(
-              color: AppColors.primary,
-              backgroundColor: AppColors.surface,
-              minHeight: 10,
-              borderRadius: BorderRadius.circular(16),
-
-              value:
-                  ((user.endDate.expireDay) /
-                  (user.startDate.totalDays(user.endDate))),
-            ),
-          ),
-          if (user.endDate.expireDay <= 3)
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          if (isWide) {
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              spacing: 16,
               children: [
-                EditUserInfoButton(userModel: user),
-                Expanded(child: RenewButton(currentUser: user)),
+                ImageWithStatus(
+                  isActive: user.isActive,
+                  imageName: user.imageName,
+                  size: _widePhotoSize,
+                ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 8,
+                    children: [
+                      Text(
+                        user.name,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.semiB20.withColor(AppColors.white),
+                      ),
+                      Text(
+                        "$expireDateCount ${context.l10n.daysLeft}",
+                        style: context.semiB16.withColor(daysColor),
+                      ),
+                      progressBar,
+                      if (actions != null) ...[
+                        const SizedBox(height: 4),
+                        actions,
+                      ],
+                    ],
+                  ),
+                ),
               ],
-            ),
-        ],
+            );
+          }
+
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 12,
+            children: [
+              ImageWithStatus(
+                isActive: user.isActive,
+                imageName: user.imageName,
+                size: _mobilePhotoSize,
+              ),
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 4,
+                children: [
+                  Text(
+                    user.name,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.semiB20.withColor(AppColors.white),
+                  ),
+                  Text(
+                    "$expireDateCount ${context.l10n.daysLeft}",
+                    style: context.semiB16.withColor(daysColor),
+                  ),
+                ],
+              ),
+              FractionallySizedBox(widthFactor: 0.75, child: progressBar),
+              if (actions != null) actions,
+            ],
+          );
+        },
       ),
     );
   }
