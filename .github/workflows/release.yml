@@ -92,4 +92,4 @@ jobs:
           name: "Weider ${{ github.ref_name }}"
           files: "build/app/outputs/flutter-apk/weider-${{ github.ref_name }}.apk"
           fail_on_unmatched_files: true
-          generate_release_notes: true
+          body_path: RELEASE_NOTES.md 
