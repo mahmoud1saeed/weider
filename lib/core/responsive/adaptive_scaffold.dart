@@ -24,15 +24,6 @@ class AdaptiveScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
-    if (width < AppLayout.mediumBreakpoint) {
-      return Scaffold(
-        appBar: appBar,
-        body: body,
-        floatingActionButton: floatingActionButton,
-      );
-    }
-
-    final isExpanded = AppLayout.isExpandedWidth(width);
     final l10n = context.l10n;
     final destinations = <_NavDestination>[
       _NavDestination(
@@ -69,6 +60,58 @@ class AdaptiveScaffold extends StatelessWidget {
 
     final rawIndex = destinations.indexWhere((d) => d.route == currentRoute);
     final selectedIndex = rawIndex >= 0 ? rawIndex : null;
+
+    if (width < AppLayout.mediumBreakpoint) {
+      return Scaffold(
+        appBar: appBar,
+        body: body,
+        floatingActionButton: floatingActionButton,
+        bottomNavigationBar: selectedIndex != null
+            ? NavigationBarTheme(
+                data: NavigationBarThemeData(
+                  backgroundColor: AppColors.surfaceLow,
+                  indicatorColor: AppColors.primaryOpacity20,
+                  iconTheme: WidgetStateProperty.resolveWith((states) {
+                    final selected = states.contains(WidgetState.selected);
+                    return IconThemeData(
+                      color: selected
+                          ? AppColors.primary
+                          : AppColors.primaryLighter,
+                    );
+                  }),
+                  labelTextStyle: WidgetStateProperty.resolveWith((states) {
+                    final selected = states.contains(WidgetState.selected);
+                    return TextStyle(
+                      color: selected
+                          ? AppColors.primary
+                          : AppColors.primaryLighter,
+                      fontSize: 12,
+                      fontWeight:
+                          selected ? FontWeight.w600 : FontWeight.normal,
+                    );
+                  }),
+                ),
+                child: NavigationBar(
+                  selectedIndex: selectedIndex,
+                  onDestinationSelected: (index) => _onDestinationSelected(
+                    context,
+                    destinations[index].route,
+                  ),
+                  destinations: [
+                    for (final destination in destinations)
+                      NavigationDestination(
+                        icon: Icon(destination.icon),
+                        selectedIcon: Icon(destination.selectedIcon),
+                        label: destination.label,
+                      ),
+                  ],
+                ),
+              )
+            : null,
+      );
+    }
+
+    final isExpanded = AppLayout.isExpandedWidth(width);
 
     return Scaffold(
       appBar: appBar,
