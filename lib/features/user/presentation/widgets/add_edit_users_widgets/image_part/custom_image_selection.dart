@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:weider/core/extension/text_style_on_context.dart';
 import 'package:weider/core/extension/with_color_on_text_style.dart';
 import 'package:weider/core/theme/app_colors.dart';
+import 'package:weider/core/theme/app_layout.dart';
 import 'package:weider/core/services/image_picker_service.dart';
 import 'package:weider/core/utils/images/app_images.dart';
 import 'package:weider/features/user/presentation/controllers/uesr_image/user_image_cubit.dart';
@@ -24,18 +25,27 @@ class CustomImageSelection extends StatelessWidget {
 
   ///* active or expired
   final bool isActive;
+
+  static const double _avatarDiameter = 128.0;
+
   Widget _addPhoto(BuildContext context) {
     return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 8,
-        children: [
-          SvgPicture.asset(AppVectorImages.uploadCamera),
-          Text(
-            context.l10n.uploadPhoto,
-            style: context.semiB16.withColor(AppColors.primaryLighter),
-          ),
-        ],
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppLayout.sm),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 6,
+          children: [
+            SvgPicture.asset(AppVectorImages.uploadCamera),
+            Text(
+              context.l10n.uploadPhoto,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: context.semiB14.withColor(AppColors.primaryLighter),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -93,13 +103,14 @@ class CustomImageSelection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
-
     return Container(
-      padding: EdgeInsets.all(24),
+      padding: const EdgeInsetsDirectional.symmetric(
+        horizontal: AppLayout.lg,
+        vertical: AppLayout.md,
+      ),
       decoration: BoxDecoration(
         color: AppColors.surfaceVariant,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppLayout.radiusLg),
       ),
       child: InkWell(
         onTap: () async {
@@ -107,17 +118,17 @@ class CustomImageSelection extends StatelessWidget {
         },
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          spacing: 16,
+          spacing: AppLayout.sm,
           children: [
             imageName != null && imageName!.isNotEmpty
                 ? ImageWithStatus(
                     isActive: isActive,
-                    size: (size.width / 3),
+                    size: _avatarDiameter,
                     imageName: imageName,
                   )
                 : SizedBox(
-                    width: size.width / 3,
-                    height: size.width / 3,
+                    width: _avatarDiameter,
+                    height: _avatarDiameter,
                     child: DottedBorder(
                       options: CircularDottedBorderOptions(
                         dashPattern: [10, 6],

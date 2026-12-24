@@ -11,6 +11,7 @@ import 'package:weider/features/sharing_file/presentation/controllers/export_fil
 import 'package:weider/features/sharing_file/presentation/controllers/import_file/import_file_cubit.dart';
 import 'package:weider/features/user/presentation/controllers/user_cubit/user_cubit.dart';
 import 'package:weider/features/user/presentation/view/home_screen.dart';
+import 'package:weider/features/user/presentation/widgets/display_users_widgets/home_tablet_master_detail.dart';
 import 'package:weider/features/user/presentation/widgets/display_users_widgets/user_card_list.dart';
 import 'package:weider/features/user/presentation/widgets/payment/payment_status_badge.dart';
 import 'package:weider/l10n/app_localizations.dart';
@@ -113,6 +114,24 @@ void main() {
     await sl.reset();
   });
 
+  Future<void> scrollToUserCardList(WidgetTester tester) async {
+    final sliverFinder = find.descendant(
+      of: find.byType(UserCardList),
+      matching: find.byWidgetPredicate(
+        (widget) => widget is SliverList || widget is SliverGrid,
+      ),
+    );
+    if (sliverFinder.evaluate().isNotEmpty) return;
+    final scrollable = find
+        .descendant(
+          of: find.byType(CustomScrollView),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.scrollUntilVisible(sliverFinder, 200, scrollable: scrollable);
+    await tester.pumpAndSettle();
+  }
+
   Future<void> pumpHomeAt(WidgetTester tester, Size size) async {
     _setViewport(tester, size);
     await tester.pumpWidget(
@@ -124,6 +143,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await scrollToUserCardList(tester);
   }
 
   group('HomeScreen responsive layouts', () {
@@ -179,13 +199,14 @@ void main() {
     );
 
     testWidgets(
-      '1024px renders extended rail and 2-col SliverGrid without money text',
+      '800px renders collapsed rail and 2-col SliverGrid without money text',
       (tester) async {
-        await pumpHomeAt(tester, const Size(1024, 768));
+        // 800 - rail (~80) - divider (1) - 5.sp*2 (80) = 639 >= 600 breakpoint,
+        // and 800 < 840 so HomeTabletMasterDetail is not active.
+        await pumpHomeAt(tester, const Size(800, 900));
 
         final rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
-        expect(rail.extended, isTrue);
-
+        expect(rail.extended, isFalse);
         final gridFinder = find.descendant(
           of: find.byType(UserCardList),
           matching: find.byType(SliverGrid),
@@ -195,6 +216,40 @@ void main() {
         final delegate =
             grid.gridDelegate as SliverGridDelegateWithFixedCrossAxisCount;
         expect(delegate.crossAxisCount, 2);
+        expect(
+          find.descendant(
+            of: find.byType(UserCardList),
+            matching: find.byType(SliverList),
+          ),
+          findsNothing,
+        );
+        _expectNoMonetaryStringsVisible(tester);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      '1024px renders extended rail and master-detail SliverList without money text',
+      (tester) async {
+        await pumpHomeAt(tester, const Size(1024, 768));
+
+        final rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
+        expect(rail.extended, isTrue);
+        expect(find.byType(HomeTabletMasterDetail), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(UserCardList),
+            matching: find.byType(SliverList),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: find.byType(UserCardList),
+            matching: find.byType(SliverGrid),
+          ),
+          findsNothing,
+        );
 
         _expectNoMonetaryStringsVisible(tester);
         expect(tester.takeException(), isNull);

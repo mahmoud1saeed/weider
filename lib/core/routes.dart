@@ -32,17 +32,52 @@ class ScreensName {
   static const String cloudBackup = 'cloudBackup';
 }
 
-Route<dynamic>? onGenerateRoute(RouteSettings settings) {
-  switch (settings.name) {
+Widget? _buildTopLevelScreen(String? name) {
+  switch (name) {
     case ScreensName.home:
-      return MaterialPageRoute(
-        settings: RouteSettings(
-          name: ScreensName.home,
-          arguments: settings.arguments,
-        ),
-        builder: (context) => const HomeScreen(),
+      return const HomeScreen();
+    case ScreensName.meInfo:
+      return const MeScreen();
+    case ScreensName.sync:
+      return BlocProvider<SyncCubit>(
+        create: (_) => sl<SyncCubit>(),
+        child: const SyncScreen(),
       );
+    case ScreensName.notifications:
+      return const NotificationCenterScreen();
+    case ScreensName.finance:
+      return const FinanceScreen();
+    default:
+      return null;
+  }
+}
 
+Route<dynamic> buildTabRoute(String name, {Object? arguments}) {
+  return PageRouteBuilder<dynamic>(
+    settings: RouteSettings(name: name, arguments: arguments),
+    transitionDuration: const Duration(milliseconds: 120),
+    reverseTransitionDuration: const Duration(milliseconds: 80),
+    pageBuilder: (context, animation, secondaryAnimation) =>
+        _buildTopLevelScreen(name) ??
+        Scaffold(body: Center(child: Text(context.l10n.pageNotFound))),
+    transitionsBuilder: (context, animation, secondaryAnimation, child) =>
+        FadeTransition(opacity: animation, child: child),
+  );
+}
+
+Route<dynamic>? onGenerateRoute(RouteSettings settings) {
+  final topLevelScreen = _buildTopLevelScreen(settings.name);
+  if (topLevelScreen != null) {
+    return MaterialPageRoute(
+      settings: RouteSettings(
+        name: settings.name,
+        arguments: settings.arguments,
+      ),
+      builder: (_) => topLevelScreen,
+    );
+  }
+
+  switch (settings.name) {
     case ScreensName.putUser:
       return MaterialPageRoute(
         settings: RouteSettings(
@@ -76,14 +111,6 @@ Route<dynamic>? onGenerateRoute(RouteSettings settings) {
           return UserInfoScreen(userId: userId);
         },
       );
-    case ScreensName.meInfo:
-      return MaterialPageRoute(
-        settings: RouteSettings(
-          name: ScreensName.meInfo,
-          arguments: settings.arguments,
-        ),
-        builder: (context) => const MeScreen(),
-      );
     case ScreensName.membersList:
       final initOption = settings.arguments as int;
       return MaterialPageRoute(
@@ -99,33 +126,6 @@ Route<dynamic>? onGenerateRoute(RouteSettings settings) {
           arguments: settings.arguments,
         ),
         builder: (context) => UsersListScreen(initOption: initOption),
-      );
-    case ScreensName.sync:
-      return MaterialPageRoute(
-        settings: RouteSettings(
-          name: ScreensName.sync,
-          arguments: settings.arguments,
-        ),
-        builder: (context) => BlocProvider<SyncCubit>(
-          create: (_) => sl<SyncCubit>(),
-          child: const SyncScreen(),
-        ),
-      );
-    case ScreensName.notifications:
-      return MaterialPageRoute(
-        settings: RouteSettings(
-          name: ScreensName.notifications,
-          arguments: settings.arguments,
-        ),
-        builder: (context) => const NotificationCenterScreen(),
-      );
-    case ScreensName.finance:
-      return MaterialPageRoute(
-        settings: RouteSettings(
-          name: ScreensName.finance,
-          arguments: settings.arguments,
-        ),
-        builder: (context) => const FinanceScreen(),
       );
     case ScreensName.cloudBackup:
       return MaterialPageRoute(

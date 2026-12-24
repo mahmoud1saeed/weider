@@ -48,6 +48,7 @@ class _PutUserScreenState extends State<PutUserScreen> {
       child: Builder(
         builder: (context) {
           return Scaffold(
+            resizeToAvoidBottomInset: true,
             appBar: AppBar(
               ///*(text)
               centerTitle: false,
@@ -91,20 +92,15 @@ class _PutUserScreenState extends State<PutUserScreen> {
               scrolledUnderElevation: 0,
             ),
             body: SafeArea(
-              child: Padding(
-                padding: EdgeInsets.only(
-                  bottom: MediaQuery.viewInsetsOf(context).bottom,
-                ),
-                child: Align(
-                  alignment: Alignment.topCenter,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      maxWidth: AppLayout.maxContentWidth,
-                    ),
-                    child: UserBodyInputs(
-                      userModel: widget.userModel,
-                      formState: formState,
-                    ),
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    maxWidth: AppLayout.maxContentWidth,
+                  ),
+                  child: UserBodyInputs(
+                    userModel: widget.userModel,
+                    formState: formState,
                   ),
                 ),
               ),

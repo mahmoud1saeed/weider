@@ -122,17 +122,15 @@ class AdaptiveScaffold extends StatelessWidget {
   void _onDestinationSelected(BuildContext context, String targetRoute) {
     if (targetRoute == currentRoute) return;
     final navigator = Navigator.of(context);
+    final route = buildTabRoute(targetRoute);
     if (targetRoute == ScreensName.home) {
-      navigator.pushNamedAndRemoveUntil(ScreensName.home, (route) => false);
+      navigator.pushAndRemoveUntil(route, (r) => false);
       return;
     }
-    if (targetRoute == ScreensName.notifications ||
-        targetRoute == ScreensName.sync ||
-        currentRoute == ScreensName.home) {
-      navigator.pushNamed(targetRoute);
-      return;
-    }
-    navigator.pushReplacementNamed(targetRoute);
+    navigator.pushAndRemoveUntil(
+      route,
+      (r) => r.settings.name == ScreensName.home,
+    );
   }
 }
 

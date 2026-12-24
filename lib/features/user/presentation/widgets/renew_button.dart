@@ -10,14 +10,23 @@ import '../controllers/user_cubit/user_cubit.dart';
 import 'renew_fom_widget/renew_membership_dialog.dart';
 
 class RenewButton extends StatelessWidget {
-  const RenewButton({super.key, required this.currentUser});
+  const RenewButton({
+    super.key,
+    required this.currentUser,
+    this.compact = false,
+  });
   final UserModel currentUser;
+  final bool compact;
   @override
   Widget build(BuildContext context) {
     return ElevatedButton(
       style: ButtonStyle(
         backgroundColor: WidgetStatePropertyAll(AppColors.primary),
-        padding: WidgetStatePropertyAll(EdgeInsets.fromLTRB(16, 9.5, 16, 10.5)),
+        padding: WidgetStatePropertyAll(
+          compact
+              ? const EdgeInsets.symmetric(horizontal: 12, vertical: 8)
+              : const EdgeInsets.fromLTRB(16, 9.5, 16, 10.5),
+        ),
         minimumSize: WidgetStatePropertyAll(Size.zero),
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         shape: WidgetStatePropertyAll(

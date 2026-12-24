@@ -7,12 +7,21 @@ import 'package:weider/features/user/presentation/widgets/display_users_widgets/
 import '../../../../../../core/managers/image_manager.dart';
 
 class ImageReview extends StatelessWidget {
-  const ImageReview({super.key, required this.userModel});
+  const ImageReview({
+    super.key,
+    required this.userModel,
+    this.size,
+    this.borderRadius,
+  });
 
   final UserModel userModel;
+  final double? size;
+  final double? borderRadius;
 
   @override
   Widget build(BuildContext context) {
+    final resolvedSize = size ?? 24.sp(context);
+    final resolvedRadius = borderRadius ?? 16.0;
     final image = userModel.imageName == null
         ? Image.asset(AppPngImages.unkownPerson, fit: BoxFit.cover)
         : Image.file(
@@ -27,10 +36,10 @@ class ImageReview extends StatelessWidget {
 
     return ClipRRect(
       clipBehavior: Clip.hardEdge,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(resolvedRadius),
       child: SizedBox(
-        width: 24.sp(context),
-        height: 24.sp(context),
+        width: resolvedSize,
+        height: resolvedSize,
         child: InkWell(
           onTap: userModel.imageName != null && userModel.imageName!.isNotEmpty
               ? () => showImagePreview(context, imageName: userModel.imageName!)

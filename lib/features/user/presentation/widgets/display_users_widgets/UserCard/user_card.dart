@@ -11,7 +11,6 @@ import 'package:weider/features/user/presentation/widgets/display_users_widgets/
 import 'package:weider/features/user/presentation/widgets/display_users_widgets/UserCard/image_review.dart';
 import 'package:weider/features/user/presentation/widgets/payment/payment_status_badge.dart';
 import 'package:weider/features/user/presentation/widgets/renew_button.dart';
-import 'package:weider/features/user/presentation/widgets/user_info_widgets/contact_info.dart';
 
 import '../../../../../../core/extension/localization_on_string.dart';
 
@@ -19,7 +18,7 @@ class UserCard extends StatelessWidget {
   const UserCard({
     super.key,
     required this.userModel,
-    this.margin = const EdgeInsets.only(bottom: AppLayout.lg),
+    this.margin = const EdgeInsets.only(bottom: AppLayout.sm),
     this.isSelected = false,
     this.onTap,
   });
@@ -28,35 +27,17 @@ class UserCard extends StatelessWidget {
   final bool isSelected;
   final VoidCallback? onTap;
 
-  Widget _imageAndRemainingDays(BuildContext context, int restDayes) {
-    final remainingText = restDayes == 1
-        ? '$restDayes ${context.l10n.day} ${context.l10n.remaining}'
-        : '$restDayes ${context.l10n.days} ${context.l10n.remaining}';
-
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: AppLayout.sm,
-      children: [
-        ImageReview(userModel: userModel),
-        Flexible(
-          child: restDayes > 0
-              ? DayRemaingingContainer(
-                  title: remainingText,
-                  isSoon: restDayes < 5,
-                )
-              : DayRemaingingContainer(
-                  title: context.l10n.expiredLabel,
-                  isSoon: true,
-                ),
-        ),
-      ],
-    );
-  }
+  static const double _avatarSize = 54.0;
 
   @override
   Widget build(BuildContext context) {
     final restDays = userModel.endDate.expireDay;
+    final remainingText = restDays == 1
+        ? '$restDays ${context.l10n.day} ${context.l10n.remaining}'
+        : '$restDays ${context.l10n.days} ${context.l10n.remaining}';
+    final remainingAmount = PaymentModeHelper.totalRemainingForUser(userModel);
+    final advanceBalance = PaymentModeHelper.totalAdvanceForUser(userModel);
+    final hasPaymentBadge = remainingAmount > 0 || advanceBalance > 0;
     final radius = BorderRadius.circular(AppLayout.radiusLg);
     return Padding(
       padding: margin,
@@ -80,53 +61,60 @@ class UserCard extends StatelessWidget {
                 );
               },
           child: Padding(
-            padding: const EdgeInsetsDirectional.all(AppLayout.md),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.start,
+            padding: const EdgeInsetsDirectional.symmetric(
+              horizontal: AppLayout.md,
+              vertical: AppLayout.md,
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               spacing: AppLayout.md,
               children: [
-                _imageAndRemainingDays(context, restDays),
-                Text(
-                  userModel.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.semiB20.withColor(AppColors.white),
+                ImageReview(
+                  userModel: userModel,
+                  size: _avatarSize,
+                  borderRadius: AppLayout.radiusMd,
                 ),
-                PaymentStatusBadge(
-                  remainingAmount: PaymentModeHelper.totalRemainingForUser(
-                    userModel,
-                  ),
-                  advanceBalance: PaymentModeHelper.totalAdvanceForUser(
-                    userModel,
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 6,
+                    children: [
+                      Text(
+                        userModel.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.semiB16.withColor(AppColors.white),
+                      ),
+                      Wrap(
+                        spacing: AppLayout.xs,
+                        runSpacing: AppLayout.xs,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          DayRemaingingContainer(
+                            title: restDays > 0
+                                ? remainingText
+                                : context.l10n.expiredLabel,
+                            isSoon: restDays < 5,
+                            compact: true,
+                          ),
+                          if (hasPaymentBadge)
+                            PaymentStatusBadge(
+                              remainingAmount: remainingAmount,
+                              advanceBalance: advanceBalance,
+                            ),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
-                _LastRow(user: userModel),
+                if (restDays <= 3)
+                  RenewButton(currentUser: userModel, compact: true),
               ],
             ),
           ),
         ),
       ),
-    );
-  }
-}
-
-class _LastRow extends StatelessWidget {
-  const _LastRow({required this.user});
-
-  final UserModel user;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      spacing: AppLayout.md,
-      children: [
-        if (user.endDate.expireDay <= 3) RenewButton(currentUser: user),
-        if (user.phone != null && user.phone!.isNotEmpty)
-          Expanded(
-            child: PhoneWithContacts(phoneNumber: user.phone!, name: user.name),
-          ),
-      ],
     );
   }
 }
