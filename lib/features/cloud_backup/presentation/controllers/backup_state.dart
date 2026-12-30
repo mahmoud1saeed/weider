@@ -8,14 +8,21 @@ class BackupViewData extends Equatable {
     this.preferences = const BackupPreferences(),
     this.currentMemberCount = 0,
     this.snapshots = const <BackupSnapshot>[],
+    this.cachedLastBackupTime,
+    this.cachedLastBackupSizeBytes,
   });
 
   final String? accountEmail;
   final BackupPreferences preferences;
   final int currentMemberCount;
   final List<BackupSnapshot> snapshots;
+  final DateTime? cachedLastBackupTime;
+  final int? cachedLastBackupSizeBytes;
 
   bool get isSignedIn => accountEmail != null && accountEmail!.isNotEmpty;
+
+  DateTime? get effectiveLastBackupAt =>
+      cachedLastBackupTime?.toLocal() ?? preferences.lastBackupAt?.toLocal();
 
   BackupViewData copyWith({
     String? accountEmail,
@@ -23,12 +30,21 @@ class BackupViewData extends Equatable {
     BackupPreferences? preferences,
     int? currentMemberCount,
     List<BackupSnapshot>? snapshots,
+    DateTime? cachedLastBackupTime,
+    int? cachedLastBackupSizeBytes,
+    bool clearCachedMetadata = false,
   }) {
     return BackupViewData(
       accountEmail: clearEmail ? null : (accountEmail ?? this.accountEmail),
       preferences: preferences ?? this.preferences,
       currentMemberCount: currentMemberCount ?? this.currentMemberCount,
       snapshots: snapshots ?? this.snapshots,
+      cachedLastBackupTime: clearCachedMetadata
+          ? null
+          : (cachedLastBackupTime ?? this.cachedLastBackupTime),
+      cachedLastBackupSizeBytes: clearCachedMetadata
+          ? null
+          : (cachedLastBackupSizeBytes ?? this.cachedLastBackupSizeBytes),
     );
   }
 
@@ -38,13 +54,16 @@ class BackupViewData extends Equatable {
     preferences,
     currentMemberCount,
     snapshots,
+    cachedLastBackupTime,
+    cachedLastBackupSizeBytes,
   ];
 }
 
 sealed class BackupState extends Equatable {
-  const BackupState(this.data);
+  const BackupState(this.data, {this.isRefreshing = false});
 
   final BackupViewData data;
+  final bool isRefreshing;
 
   bool get isBusy =>
       this is BackupLoading ||
@@ -52,11 +71,11 @@ sealed class BackupState extends Equatable {
       this is BackupRestoring;
 
   @override
-  List<Object?> get props => [data];
+  List<Object?> get props => [data, isRefreshing];
 }
 
 final class BackupIdle extends BackupState {
-  const BackupIdle(super.data);
+  const BackupIdle(super.data, {super.isRefreshing});
 }
 
 final class BackupLoading extends BackupState {
@@ -64,16 +83,29 @@ final class BackupLoading extends BackupState {
 }
 
 final class BackupBackingUp extends BackupState {
-  const BackupBackingUp(super.data);
+  const BackupBackingUp(super.data, {this.statusMessage, this.progress});
+
+  final String? statusMessage;
+  final double? progress;
+
+  @override
+  List<Object?> get props => [data, statusMessage, progress];
 }
 
 final class BackupRestoring extends BackupState {
-  const BackupRestoring(super.data, {required this.snapshotId});
+  const BackupRestoring(
+    super.data, {
+    required this.snapshotId,
+    this.statusMessage,
+    this.progress,
+  });
 
   final String snapshotId;
+  final String? statusMessage;
+  final double? progress;
 
   @override
-  List<Object?> get props => [data, snapshotId];
+  List<Object?> get props => [data, snapshotId, statusMessage, progress];
 }
 
 final class BackupSuccess extends BackupState {

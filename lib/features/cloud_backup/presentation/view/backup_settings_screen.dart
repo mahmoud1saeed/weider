@@ -7,12 +7,14 @@ import 'package:weider/core/theme/app_layout.dart';
 import 'package:weider/core/utils/custom_snack_bar.dart';
 import 'package:weider/features/cloud_backup/domain/entities/backup_snapshot.dart';
 import 'package:weider/features/cloud_backup/presentation/controllers/backup_cubit.dart';
+import 'package:weider/features/cloud_backup/presentation/controllers/backup_progress_formatter.dart';
 import 'package:weider/features/cloud_backup/presentation/controllers/backup_state.dart';
 import 'package:weider/features/cloud_backup/presentation/widgets/backup_account_card.dart';
 import 'package:weider/features/cloud_backup/presentation/widgets/backup_action_card.dart';
 import 'package:weider/features/cloud_backup/presentation/widgets/backup_dialogs.dart';
 import 'package:weider/features/cloud_backup/presentation/widgets/backup_options_card.dart';
-import 'package:weider/features/cloud_backup/presentation/widgets/backup_snapshot_tile.dart';
+import 'package:weider/features/cloud_backup/presentation/widgets/backup_progress_panel.dart';
+import 'package:weider/features/cloud_backup/presentation/widgets/backup_snapshots_section.dart';
 import 'package:weider/features/cloud_backup/presentation/widgets/compress_images_tile.dart';
 import 'package:weider/features/notifications/presentation/controllers/notification_center_cubit.dart';
 import 'package:weider/features/user/presentation/controllers/user_cubit/user_cubit.dart';
@@ -63,10 +65,35 @@ class BackupSettingsScreen extends StatelessWidget {
         appBar: AppBar(
           title: const Text('النسخ الاحتياطي السحابي'),
           actions: [
-            IconButton(
-              tooltip: 'تحديث النسخ',
-              onPressed: () => context.read<BackupCubit>().refreshSnapshots(),
-              icon: const Icon(Icons.refresh_rounded, color: AppColors.white),
+            BlocBuilder<BackupCubit, BackupState>(
+              buildWhen: (prev, curr) =>
+                  prev.isRefreshing != curr.isRefreshing ||
+                  prev.isBusy != curr.isBusy,
+              builder: (context, state) {
+                if (state.isRefreshing && !state.isBusy) {
+                  return const Padding(
+                    padding: EdgeInsets.all(AppLayout.md),
+                    child: SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                  );
+                }
+                return IconButton(
+                  tooltip: 'تحديث النسخ',
+                  onPressed: state.isBusy
+                      ? null
+                      : () => context.read<BackupCubit>().refreshSnapshots(),
+                  icon: const Icon(
+                    Icons.refresh_rounded,
+                    color: AppColors.white,
+                  ),
+                );
+              },
             ),
           ],
         ),
@@ -129,40 +156,35 @@ class BackupSettingsScreen extends StatelessWidget {
                   isSignedIn: data.isSignedIn,
                   isBackingUp: state is BackupBackingUp,
                   isBusy: state.isBusy,
-                  lastBackupAt: data.preferences.lastBackupAt,
+                  lastBackupAt: data.effectiveLastBackupAt,
+                  lastBackupSizeBytes: data.cachedLastBackupSizeBytes,
+                  statusLabel: state is BackupBackingUp
+                      ? state.statusMessage
+                      : null,
+                  progress: state is BackupBackingUp ? state.progress : null,
                   currentMemberCount: data.currentMemberCount,
                   onBackupPressed: () => _handleBackupTap(context, state),
                 ),
                 const SizedBox(height: AppLayout.xl),
-                const Text(
-                  'النسخة الاحتياطية على Google Drive',
-                  style: TextStyle(
-                    color: AppColors.white,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
+                if (state is BackupRestoring) ...[
+                  BackupProgressPanel(
+                    statusLabel:
+                        state.statusMessage ??
+                        BackupProgressFormatter.restoringData,
+                    progress: state.progress,
                   ),
+                  const SizedBox(height: AppLayout.md),
+                ],
+                BackupSnapshotsSection(
+                  isSignedIn: data.isSignedIn,
+                  isRefreshing: state.isRefreshing,
+                  isBusy: state.isBusy,
+                  snapshots: snapshots,
+                  cachedLastBackupTime: data.cachedLastBackupTime,
+                  cachedLastBackupSizeBytes: data.cachedLastBackupSizeBytes,
+                  restoringId: restoringId,
+                  onRestore: (snapshot) => _handleRestoreTap(context, snapshot),
                 ),
-                const SizedBox(height: AppLayout.sm),
-                if (!data.isSignedIn)
-                  const Text(
-                    'سجّل الدخول لعرض النسخ الاحتياطية المحفوظة.',
-                    style: TextStyle(color: AppColors.gray),
-                  )
-                else if (snapshots.isEmpty)
-                  const Text(
-                    'لا توجد نسخ احتياطية محفوظة بعد.',
-                    style: TextStyle(color: AppColors.gray),
-                  )
-                else
-                  for (final snapshot in snapshots) ...[
-                    BackupSnapshotTile(
-                      snapshot: snapshot,
-                      isRestoring: restoringId == snapshot.id,
-                      isBusy: state.isBusy,
-                      onRestore: () => _handleRestoreTap(context, snapshot),
-                    ),
-                    const SizedBox(height: AppLayout.sm),
-                  ],
               ],
             );
           },

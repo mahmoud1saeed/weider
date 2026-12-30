@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:googleapis/drive/v3.dart' as drive;
 import 'package:weider/features/cloud_backup/data/services/backup_json_codec.dart';
+import 'package:weider/features/cloud_backup/data/services/drive_stream_transfer.dart';
 import 'package:weider/features/cloud_backup/data/services/google_drive_auth_helper.dart';
 import 'package:weider/features/cloud_backup/domain/entities/backup_exception.dart';
 import 'package:weider/features/cloud_backup/domain/entities/backup_snapshot.dart';
@@ -27,6 +28,8 @@ class GoogleDriveBackupService {
   String? get currentEmail => _auth.currentEmail;
   bool get isSignedIn => _auth.isSignedIn;
 
+  Future<SessionRestoreResult> tryRestoreSessionResult() =>
+      _auth.tryRestoreSessionResult();
   Future<GoogleSignInAccount?> tryRestoreSession() => _auth.tryRestoreSession();
   Future<GoogleSignInAccount> signIn() => _auth.signIn();
   Future<void> signOut() => _auth.signOut();
@@ -46,13 +49,19 @@ class GoogleDriveBackupService {
     File zipFile,
     int memberCount, {
     bool interactive = true,
+    BackupProgressCallback? onProgress,
   }) {
     return _auth.withDriveApi(interactive: interactive, (api) async {
       final existingFiles = await _listExistingBackupFiles(api);
       final target = _pickCanonicalOrNewest(existingFiles);
       final fileLength = await zipFile.length();
-      final media = drive.Media(
+      final uploadStream = DriveStreamTransfer.wrapUploadStream(
         zipFile.openRead(),
+        totalBytes: fileLength,
+        onProgress: onProgress,
+      );
+      final media = drive.Media(
+        uploadStream,
         fileLength,
         contentType: 'application/zip',
       );
@@ -88,7 +97,11 @@ class GoogleDriveBackupService {
     });
   }
 
-  Future<Uint8List> downloadBackup(String fileId) {
+  Future<File> downloadBackupToFile(
+    String fileId, {
+    int? expectedTotalBytes,
+    BackupProgressCallback? onProgress,
+  }) {
     return _auth.withDriveApi(interactive: true, (api) async {
       final response = await api.files.get(
         fileId,
@@ -99,12 +112,31 @@ class GoogleDriveBackupService {
           'تعذّر تحميل محتوى النسخة من Google Drive.',
         );
       }
-      final builder = BytesBuilder(copy: false);
-      await for (final chunk in response.stream) {
-        builder.add(chunk);
-      }
-      return builder.takeBytes();
+      return DriveStreamTransfer.writeMediaToTempFile(
+        response,
+        expectedTotalBytes: expectedTotalBytes,
+        onProgress: onProgress,
+      );
     });
+  }
+
+  Future<Uint8List> downloadBackup(
+    String fileId, {
+    int? expectedTotalBytes,
+    BackupProgressCallback? onProgress,
+  }) async {
+    final file = await downloadBackupToFile(
+      fileId,
+      expectedTotalBytes: expectedTotalBytes,
+      onProgress: onProgress,
+    );
+    try {
+      return await file.readAsBytes();
+    } finally {
+      try {
+        if (await file.exists()) await file.delete();
+      } catch (_) {}
+    }
   }
 
   Future<List<drive.File>> _listExistingBackupFiles(drive.DriveApi api) async {

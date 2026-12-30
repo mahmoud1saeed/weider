@@ -141,7 +141,7 @@ abstract final class LegacyImageCompressor {
         minHeight: maxDimension,
         quality: jpegQuality,
         format: CompressFormat.jpeg,
-      );
+      ).timeout(const Duration(seconds: 15));
       if (compressed == null) return 0;
 
       final outputFile = File(compressed.path);
