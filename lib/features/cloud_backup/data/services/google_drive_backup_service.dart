@@ -1,84 +1,40 @@
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:googleapis/drive/v3.dart' as drive;
 import 'package:weider/features/cloud_backup/data/services/backup_json_codec.dart';
-import 'package:weider/features/cloud_backup/data/services/bearer_auth_client.dart';
+import 'package:weider/features/cloud_backup/data/services/google_drive_auth_helper.dart';
 import 'package:weider/features/cloud_backup/domain/entities/backup_exception.dart';
 import 'package:weider/features/cloud_backup/domain/entities/backup_snapshot.dart';
 
 class GoogleDriveBackupService {
-  static const String _serverClientId = String.fromEnvironment(
-    'GOOGLE_SERVER_CLIENT_ID',
-  );
+  GoogleDriveBackupService({GoogleDriveAuthHelper? authHelper})
+    : _auth = authHelper ?? GoogleDriveAuthHelper();
+
+  static const String canonicalBackupFileName = 'weider_backup.zip';
   static const String _appDataSpace = 'appDataFolder';
-  static const String _backupPrefix = 'weider_backup_';
-  static const String _listFields =
-      'files(id, name, createdTime, size, appProperties)';
-  static const int _maxRetainedSnapshots = 5;
-  static const List<String> _scopes = <String>[
-    drive.DriveApi.driveAppdataScope,
-  ];
+  static const String _legacyBackupPrefix = 'weider_backup_';
+  static const String _backupQuery =
+      "(name = '$canonicalBackupFileName' or name contains '$_legacyBackupPrefix') and trashed = false";
+  static const String _fileFields =
+      'id, name, createdTime, modifiedTime, size, appProperties';
+  static const String _listFields = 'files($_fileFields)';
 
-  bool _initialized = false;
-  GoogleSignInAccount? _account;
+  final GoogleDriveAuthHelper _auth;
 
-  GoogleSignInAccount? get currentAccount => _account;
-  String? get currentEmail => _account?.email;
-  bool get isSignedIn => _account != null;
+  GoogleSignInAccount? get currentAccount => _auth.currentAccount;
+  String? get currentEmail => _auth.currentEmail;
+  bool get isSignedIn => _auth.isSignedIn;
 
-  Future<void> _ensureInitialized() async {
-    if (_initialized) return;
-    await GoogleSignIn.instance.initialize(
-      serverClientId: _serverClientId.isEmpty ? null : _serverClientId,
-    );
-    _initialized = true;
-  }
+  Future<GoogleSignInAccount?> tryRestoreSession() => _auth.tryRestoreSession();
+  Future<GoogleSignInAccount> signIn() => _auth.signIn();
+  Future<void> signOut() => _auth.signOut();
+  Future<bool> hasSilentAuthorization() => _auth.hasSilentAuthorization();
 
-  Future<GoogleSignInAccount?> tryRestoreSession() async {
-    await _ensureInitialized();
-    try {
-      final attempt = GoogleSignIn.instance.attemptLightweightAuthentication();
-      _account = attempt == null ? null : await attempt;
-      return _account;
-    } catch (_) {
-      return null;
-    }
-  }
-
-  Future<GoogleSignInAccount> signIn() async {
-    await _ensureInitialized();
-    try {
-      final account = await GoogleSignIn.instance.authenticate();
-      await account.authorizationClient.authorizeScopes(_scopes);
-      _account = account;
-      return account;
-    } on GoogleSignInException catch (e) {
-      if (e.code == GoogleSignInExceptionCode.canceled) {
-        throw const BackupException('تم إلغاء تسجيل الدخول بحساب Google.');
-      }
-      throw BackupException('تعذّر تسجيل الدخول بحساب Google.', cause: e);
-    } catch (e) {
-      throw BackupException('تعذّر تسجيل الدخول بحساب Google.', cause: e);
-    }
-  }
-
-  Future<void> signOut() async {
-    await _ensureInitialized();
-    await GoogleSignIn.instance.signOut();
-    _account = null;
-  }
-
-  Future<List<BackupSnapshot>> listSnapshots({bool interactive = false}) async {
-    return _withDriveApi(interactive: interactive, (api) async {
-      final response = await api.files.list(
-        spaces: _appDataSpace,
-        q: "name contains '$_backupPrefix' and trashed = false",
-        orderBy: 'createdTime desc',
-        pageSize: 20,
-        $fields: _listFields,
-      );
-      final files = response.files ?? const <drive.File>[];
+  Future<List<BackupSnapshot>> listSnapshots({bool interactive = false}) {
+    return _auth.withDriveApi(interactive: interactive, (api) async {
+      final files = await _listExistingBackupFiles(api);
       return files
           .where((file) => file.id != null)
           .map(_mapToSnapshot)
@@ -87,40 +43,53 @@ class GoogleDriveBackupService {
   }
 
   Future<BackupSnapshot> uploadBackup(
-    Uint8List zipBytes,
+    File zipFile,
     int memberCount, {
-    String? fileName,
     bool interactive = true,
-  }) async {
-    return _withDriveApi(interactive: interactive, (api) async {
-      final targetName =
-          fileName ??
-          '$_backupPrefix${DateTime.now().toUtc().millisecondsSinceEpoch}.zip';
+  }) {
+    return _auth.withDriveApi(interactive: interactive, (api) async {
+      final existingFiles = await _listExistingBackupFiles(api);
+      final target = _pickCanonicalOrNewest(existingFiles);
+      final fileLength = await zipFile.length();
+      final media = drive.Media(
+        zipFile.openRead(),
+        fileLength,
+        contentType: 'application/zip',
+      );
       final metadata = drive.File(
-        name: targetName,
-        parents: const <String>[_appDataSpace],
+        name: canonicalBackupFileName,
         appProperties: <String, String>{
           'memberCount': memberCount.toString(),
           'schemaVersion': BackupJsonCodec.currentSchemaVersion.toString(),
         },
       );
-      final media = drive.Media(
-        Stream<List<int>>.value(zipBytes),
-        zipBytes.length,
-        contentType: 'application/zip',
-      );
-      final created = await api.files.create(
-        metadata,
-        uploadMedia: media,
-        $fields: 'id, name, createdTime, size, appProperties',
-      );
-      await _pruneOldSnapshots(api);
-      return _mapToSnapshot(created);
+
+      final drive.File saved;
+      if (target?.id != null) {
+        saved = await api.files.update(
+          metadata,
+          target!.id!,
+          uploadMedia: media,
+          uploadOptions: drive.ResumableUploadOptions(),
+          $fields: _fileFields,
+        );
+      } else {
+        metadata.parents = const <String>[_appDataSpace];
+        saved = await api.files.create(
+          metadata,
+          uploadMedia: media,
+          uploadOptions: drive.ResumableUploadOptions(),
+          $fields: _fileFields,
+        );
+      }
+
+      await _deleteOtherBackups(api, existingFiles, keepId: saved.id);
+      return _mapToSnapshot(saved);
     });
   }
 
-  Future<Uint8List> downloadBackup(String fileId) async {
-    return _withDriveApi(interactive: true, (api) async {
+  Future<Uint8List> downloadBackup(String fileId) {
+    return _auth.withDriveApi(interactive: true, (api) async {
       final response = await api.files.get(
         fileId,
         downloadOptions: drive.DownloadOptions.fullMedia,
@@ -138,63 +107,39 @@ class GoogleDriveBackupService {
     });
   }
 
-  Future<bool> hasSilentAuthorization() async {
-    final account = _account;
-    if (account == null) return false;
-    final auth = await account.authorizationClient.authorizationForScopes(
-      _scopes,
-    );
-    return auth != null;
-  }
-
-  Future<T> _withDriveApi<T>(
-    Future<T> Function(drive.DriveApi api) action, {
-    required bool interactive,
-  }) async {
-    final account = _account;
-    if (account == null) {
-      throw const BackupException('يرجى تسجيل الدخول بحساب Google أولاً.');
-    }
-    var auth = await account.authorizationClient.authorizationForScopes(
-      _scopes,
-    );
-    if (auth == null && interactive) {
-      auth = await account.authorizationClient.authorizeScopes(_scopes);
-    }
-    if (auth == null) {
-      throw const BackupException('صلاحية الوصول إلى Google Drive غير مفعّلة.');
-    }
-
-    final client = BearerAuthClient(auth.accessToken);
-    try {
-      return await action(drive.DriveApi(client));
-    } on BackupException {
-      rethrow;
-    } catch (e) {
-      throw BackupException('حدث خطأ أثناء الاتصال بـ Google Drive.', cause: e);
-    } finally {
-      client.close();
-    }
-  }
-
-  Future<void> _pruneOldSnapshots(drive.DriveApi api) async {
+  Future<List<drive.File>> _listExistingBackupFiles(drive.DriveApi api) async {
     final response = await api.files.list(
       spaces: _appDataSpace,
-      q: "name contains '$_backupPrefix' and trashed = false",
-      orderBy: 'createdTime desc',
+      q: _backupQuery,
+      orderBy: 'modifiedTime desc',
       pageSize: 50,
-      $fields: 'files(id, createdTime)',
+      $fields: _listFields,
     );
-    final files = response.files ?? const <drive.File>[];
-    if (files.length <= _maxRetainedSnapshots) return;
+    return response.files ?? const <drive.File>[];
+  }
 
-    for (final oldFile in files.skip(_maxRetainedSnapshots)) {
-      final id = oldFile.id;
-      if (id == null) continue;
+  drive.File? _pickCanonicalOrNewest(List<drive.File> files) {
+    for (final file in files) {
+      if (file.name == canonicalBackupFileName && file.id != null) return file;
+    }
+    for (final file in files) {
+      if (file.id != null) return file;
+    }
+    return null;
+  }
+
+  Future<void> _deleteOtherBackups(
+    drive.DriveApi api,
+    List<drive.File> existingFiles, {
+    required String? keepId,
+  }) async {
+    for (final file in existingFiles) {
+      final id = file.id;
+      if (id == null || id == keepId) continue;
       try {
         await api.files.delete(id);
       } catch (_) {
-        // Keep newest snapshots; ignore individual cleanup errors.
+        // Keep the updated canonical backup; ignore individual cleanup errors.
       }
     }
   }
@@ -204,7 +149,8 @@ class GoogleDriveBackupService {
     return BackupSnapshot(
       id: file.id ?? '',
       name: file.name ?? '',
-      createdAt: file.createdTime?.toLocal() ?? DateTime.now(),
+      createdAt:
+          (file.modifiedTime ?? file.createdTime)?.toLocal() ?? DateTime.now(),
       sizeBytes: int.tryParse(file.size ?? '') ?? 0,
       memberCount: int.tryParse(props['memberCount'] ?? '') ?? 0,
       schemaVersion: int.tryParse(props['schemaVersion'] ?? '') ?? 0,

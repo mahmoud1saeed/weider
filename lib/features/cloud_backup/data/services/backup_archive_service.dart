@@ -1,17 +1,19 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
-import 'package:intl/intl.dart';
+import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:weider/core/constants/typedefs/type_defs.dart';
+import 'package:weider/core/dtos/zip_data.dart';
 import 'package:weider/features/cloud_backup/data/services/backup_image_helper.dart';
 import 'package:weider/features/cloud_backup/data/services/backup_json_codec.dart';
+import 'package:weider/features/cloud_backup/data/services/google_drive_backup_service.dart';
 import 'package:weider/features/cloud_backup/domain/entities/backup_archive.dart';
 import 'package:weider/features/cloud_backup/domain/entities/backup_exception.dart';
 import 'package:weider/features/notifications/data/models/notification_log_model.dart';
+import 'package:weider/features/sharing_file/services/zip_service.dart';
 import 'package:weider/features/user/data/models/user_model/user_model.dart';
 
 class BackupArchiveService {
@@ -28,44 +30,74 @@ class BackupArchiveService {
     return _userBox.values.where((user) => !user.isDeleted).length;
   }
 
+  Set<String> collectActiveImageNames() {
+    return BackupImageHelper.collectReferencedImageNames(_userBox.values);
+  }
+
+  Future<void> deleteTempFile(File? file) async {
+    if (file == null) return;
+    try {
+      if (await file.exists()) await file.delete();
+    } catch (_) {}
+  }
+
   Future<BackupArchive> export({bool includeImages = true}) async {
     final nowUtc = DateTime.now().toUtc();
     final usersMap = _userBox.toMap();
     final notificationsMap = _notificationLogBox.toMap();
     final activeCount = usersMap.values.where((u) => !u.isDeleted).length;
 
-    final jsonBytes = utf8.encode(
-      BackupJsonCodec.encode(
-        users: usersMap,
-        notifications: notificationsMap,
-        exportedAtUtc: nowUtc,
-        memberCount: activeCount,
-      ),
+    final jsonString = BackupJsonCodec.encode(
+      users: usersMap,
+      notifications: notificationsMap,
+      exportedAtUtc: nowUtc,
+      memberCount: activeCount,
     );
 
-    final archive = Archive()
-      ..addFile(
-        ArchiveFile(
-          BackupJsonCodec.manifestFileName,
-          jsonBytes.length,
-          jsonBytes,
+    final tempDir = await getTemporaryDirectory();
+    final stamp = nowUtc.millisecondsSinceEpoch;
+    final stagingDir = Directory(
+      p.join(tempDir.path, 'weider_backup_stage_$stamp'),
+    );
+    await stagingDir.create(recursive: true);
+
+    final zipFile = File(p.join(tempDir.path, 'weider_backup_$stamp.zip'));
+    try {
+      final manifestFile = File(
+        p.join(stagingDir.path, BackupJsonCodec.manifestFileName),
+      );
+      await manifestFile.writeAsBytes(utf8.encode(jsonString), flush: true);
+
+      final imagesDir = await BackupImageHelper.resolveImagesDirectory();
+      final allowedImages = includeImages
+          ? BackupImageHelper.collectReferencedImageNames(usersMap.values)
+          : const <String>{};
+
+      await compute(
+        ZipService.createZip,
+        ZipData(
+          zipPath: zipFile.path,
+          sourceDirectory: stagingDir,
+          imagesDirectory: imagesDir,
+          allowedImageNames: allowedImages,
         ),
       );
 
-    if (includeImages) {
-      await BackupImageHelper.packImages(archive, usersMap.values);
+      return BackupArchive(
+        fileName: GoogleDriveBackupService.canonicalBackupFileName,
+        zipFile: zipFile,
+        memberCount: activeCount,
+        schemaVersion: BackupJsonCodec.currentSchemaVersion,
+        exportedAtUtc: nowUtc,
+      );
+    } catch (_) {
+      await deleteTempFile(zipFile);
+      rethrow;
+    } finally {
+      try {
+        if (await stagingDir.exists()) await stagingDir.delete(recursive: true);
+      } catch (_) {}
     }
-
-    final zipBytes = Uint8List.fromList(ZipEncoder().encode(archive));
-    final stamp = DateFormat('yyyyMMdd_HHmmss').format(nowUtc.toLocal());
-
-    return BackupArchive(
-      fileName: 'weider_backup_$stamp.zip',
-      bytes: zipBytes,
-      memberCount: activeCount,
-      schemaVersion: BackupJsonCodec.currentSchemaVersion,
-      exportedAtUtc: nowUtc,
-    );
   }
 
   Future<int> restore(Uint8List zipBytes) async {
@@ -90,7 +122,7 @@ class BackupArchiveService {
     final previousNotifications = Map<dynamic, NotificationLogModel>.from(
       _notificationLogBox.toMap(),
     );
-    final safetyFile = await _saveSafetyBackup();
+    final safetyArchive = await export(includeImages: true);
 
     try {
       final imagesDir = await BackupImageHelper.resolveImagesDirectory();
@@ -113,28 +145,13 @@ class BackupArchiveService {
         await _notificationLogBox.putAll(payload.notifications);
       }
 
-      if (await safetyFile.exists()) {
-        await safetyFile.delete();
-      }
+      await deleteTempFile(safetyArchive.zipFile);
       return restoredUsers.values.where((u) => !u.isDeleted).length;
     } catch (e) {
       await _rollbackBoxes(previousUsers, previousNotifications);
       if (e is BackupException) rethrow;
       throw BackupException('فشلت استعادة البيانات المحلية.', cause: e);
     }
-  }
-
-  Future<File> _saveSafetyBackup() async {
-    final safetyArchive = await export(includeImages: true);
-    final tempDir = await getTemporaryDirectory();
-    final file = File(
-      p.join(
-        tempDir.path,
-        'weider_safety_${DateTime.now().millisecondsSinceEpoch}.zip',
-      ),
-    );
-    await file.writeAsBytes(safetyArchive.bytes, flush: true);
-    return file;
   }
 
   Future<void> _rollbackBoxes(

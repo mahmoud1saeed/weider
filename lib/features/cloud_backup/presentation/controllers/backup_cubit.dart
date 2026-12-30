@@ -1,7 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:weider/core/managers/legacy_image_compressor.dart';
 import 'package:weider/features/cloud_backup/data/services/backup_archive_service.dart';
 import 'package:weider/features/cloud_backup/data/services/backup_preferences_store.dart';
 import 'package:weider/features/cloud_backup/data/services/google_drive_backup_service.dart';
+import 'package:weider/features/cloud_backup/domain/entities/backup_archive.dart';
 import 'package:weider/features/cloud_backup/domain/entities/backup_exception.dart';
 import 'package:weider/features/cloud_backup/domain/entities/backup_preferences.dart';
 import 'package:weider/features/cloud_backup/domain/entities/backup_snapshot.dart';
@@ -24,6 +26,9 @@ class BackupCubit extends Cubit<BackupState> {
   bool shouldWarnBeforeBackup() =>
       state.data.preferences.isSuspiciousDrop(state.data.currentMemberCount);
 
+  Set<String> collectActiveImageNames() =>
+      _archiveService.collectActiveImageNames();
+
   Future<void> load() async {
     emit(BackupLoading(state.data));
     final prefs = await _preferencesStore.read();
@@ -42,9 +47,7 @@ class BackupCubit extends Cubit<BackupState> {
       try {
         final snapshots = await _driveService.listSnapshots(interactive: false);
         data = data.copyWith(snapshots: snapshots);
-      } catch (_) {
-        // Keep screen usable even when offline.
-      }
+      } catch (_) {}
     }
     emit(BackupIdle(data));
   }
@@ -55,12 +58,16 @@ class BackupCubit extends Cubit<BackupState> {
     try {
       final account = await _driveService.signIn();
       final snapshots = await _driveService.listSnapshots(interactive: true);
-      final data = state.data.copyWith(
-        accountEmail: account.email,
-        snapshots: snapshots,
-        currentMemberCount: _archiveService.countActiveMembers(),
+      emit(
+        BackupSuccess(
+          state.data.copyWith(
+            accountEmail: account.email,
+            snapshots: snapshots,
+            currentMemberCount: _archiveService.countActiveMembers(),
+          ),
+          message: 'تم ربط حساب Google Drive بنجاح.',
+        ),
       );
-      emit(BackupSuccess(data, message: 'تم ربط حساب Google Drive بنجاح.'));
     } on BackupException catch (e) {
       emit(BackupError(state.data, message: e.message));
     } catch (_) {
@@ -78,11 +85,15 @@ class BackupCubit extends Cubit<BackupState> {
     emit(BackupLoading(state.data));
     try {
       await _driveService.signOut();
-      final data = state.data.copyWith(
-        clearEmail: true,
-        snapshots: const <BackupSnapshot>[],
+      emit(
+        BackupSuccess(
+          state.data.copyWith(
+            clearEmail: true,
+            snapshots: const <BackupSnapshot>[],
+          ),
+          message: 'تم تسجيل الخروج من حساب Google.',
+        ),
       );
-      emit(BackupSuccess(data, message: 'تم تسجيل الخروج من حساب Google.'));
     } catch (_) {
       emit(BackupError(state.data, message: 'تعذّر تسجيل الخروج الآن.'));
     }
@@ -90,30 +101,22 @@ class BackupCubit extends Cubit<BackupState> {
 
   Future<void> setAutoBackup(bool enabled) async {
     await _preferencesStore.setAutoBackupEnabled(enabled);
-    final prefs = state.data.preferences;
-    emit(
-      BackupIdle(
-        state.data.copyWith(
-          preferences: BackupPreferences(
-            autoBackupEnabled: enabled,
-            includeImages: prefs.includeImages,
-            lastBackupAt: prefs.lastBackupAt,
-            lastBackedUpMemberCount: prefs.lastBackedUpMemberCount,
-          ),
-        ),
-      ),
-    );
+    _emitUpdatedPrefs(autoBackupEnabled: enabled);
   }
 
   Future<void> setIncludeImages(bool enabled) async {
     await _preferencesStore.setIncludeImages(enabled);
+    _emitUpdatedPrefs(includeImages: enabled);
+  }
+
+  void _emitUpdatedPrefs({bool? autoBackupEnabled, bool? includeImages}) {
     final prefs = state.data.preferences;
     emit(
       BackupIdle(
         state.data.copyWith(
           preferences: BackupPreferences(
-            autoBackupEnabled: prefs.autoBackupEnabled,
-            includeImages: enabled,
+            autoBackupEnabled: autoBackupEnabled ?? prefs.autoBackupEnabled,
+            includeImages: includeImages ?? prefs.includeImages,
             lastBackupAt: prefs.lastBackupAt,
             lastBackedUpMemberCount: prefs.lastBackedUpMemberCount,
           ),
@@ -138,14 +141,19 @@ class BackupCubit extends Cubit<BackupState> {
   Future<void> backupNow() async {
     if (state.isBusy) return;
     emit(BackupBackingUp(state.data));
+    BackupArchive? archive;
     try {
-      final archive = await _archiveService.export(
+      if (state.data.preferences.includeImages) {
+        await LegacyImageCompressor.compressIfNeededOnce(
+          activeImageNames: _archiveService.collectActiveImageNames(),
+        );
+      }
+      archive = await _archiveService.export(
         includeImages: state.data.preferences.includeImages,
       );
       await _driveService.uploadBackup(
-        archive.bytes,
+        archive.zipFile,
         archive.memberCount,
-        fileName: archive.fileName,
         interactive: true,
       );
       await _preferencesStore.recordSuccessfulBackup(
@@ -170,6 +178,8 @@ class BackupCubit extends Cubit<BackupState> {
       emit(
         BackupError(state.data, message: 'فشل إنشاء أو رفع النسخة الاحتياطية.'),
       );
+    } finally {
+      await _archiveService.deleteTempFile(archive?.zipFile);
     }
   }
 

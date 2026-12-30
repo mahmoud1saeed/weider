@@ -13,6 +13,7 @@ import 'package:weider/features/cloud_backup/presentation/widgets/backup_action_
 import 'package:weider/features/cloud_backup/presentation/widgets/backup_dialogs.dart';
 import 'package:weider/features/cloud_backup/presentation/widgets/backup_options_card.dart';
 import 'package:weider/features/cloud_backup/presentation/widgets/backup_snapshot_tile.dart';
+import 'package:weider/features/cloud_backup/presentation/widgets/compress_images_tile.dart';
 import 'package:weider/features/notifications/presentation/controllers/notification_center_cubit.dart';
 import 'package:weider/features/user/presentation/controllers/user_cubit/user_cubit.dart';
 
@@ -90,7 +91,7 @@ class BackupSettingsScreen extends StatelessWidget {
           },
           builder: (context, state) {
             final data = state.data;
-            final snapshots = data.snapshots.take(5).toList(growable: false);
+            final snapshots = data.snapshots;
             final restoringId = state is BackupRestoring
                 ? state.snapshotId
                 : null;
@@ -118,6 +119,12 @@ class BackupSettingsScreen extends StatelessWidget {
                       context.read<BackupCubit>().setIncludeImages(v),
                 ),
                 const SizedBox(height: AppLayout.md),
+                CompressImagesTile(
+                  enabled: !state.isBusy,
+                  activeImageNamesProvider: () =>
+                      context.read<BackupCubit>().collectActiveImageNames(),
+                ),
+                const SizedBox(height: AppLayout.md),
                 BackupActionCard(
                   isSignedIn: data.isSignedIn,
                   isBackingUp: state is BackupBackingUp,
@@ -128,7 +135,7 @@ class BackupSettingsScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: AppLayout.xl),
                 const Text(
-                  'النسخ المتوفرة على Google Drive (آخر 5 نسخ)',
+                  'النسخة الاحتياطية على Google Drive',
                   style: TextStyle(
                     color: AppColors.white,
                     fontSize: 15,

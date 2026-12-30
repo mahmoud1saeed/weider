@@ -1,7 +1,9 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:weider/core/managers/legacy_image_compressor.dart';
 import 'package:weider/features/cloud_backup/data/services/backup_archive_service.dart';
 import 'package:weider/features/cloud_backup/data/services/backup_preferences_store.dart';
 import 'package:weider/features/cloud_backup/data/services/google_drive_backup_service.dart';
+import 'package:weider/features/cloud_backup/domain/entities/backup_archive.dart';
 
 class AutoBackupScheduler {
   AutoBackupScheduler({
@@ -24,6 +26,7 @@ class AutoBackupScheduler {
   Future<void> runIfDue() async {
     if (_isRunning) return;
     _isRunning = true;
+    BackupArchive? archive;
     try {
       final prefs = await _preferencesStore.read();
       if (!prefs.autoBackupEnabled) return;
@@ -41,13 +44,18 @@ class AutoBackupScheduler {
       if (account == null) return;
       if (!await _driveService.hasSilentAuthorization()) return;
 
-      final archive = await _archiveService.export(
+      if (prefs.includeImages) {
+        await LegacyImageCompressor.compressIfNeededOnce(
+          activeImageNames: _archiveService.collectActiveImageNames(),
+        );
+      }
+
+      archive = await _archiveService.export(
         includeImages: prefs.includeImages,
       );
       await _driveService.uploadBackup(
-        archive.bytes,
+        archive.zipFile,
         archive.memberCount,
-        fileName: archive.fileName,
         interactive: false,
       );
       await _preferencesStore.recordSuccessfulBackup(
@@ -57,6 +65,7 @@ class AutoBackupScheduler {
     } catch (_) {
       // Auto-backup runs silently in the background; failures are non-fatal.
     } finally {
+      await _archiveService.deleteTempFile(archive?.zipFile);
       _isRunning = false;
     }
   }

@@ -9,39 +9,46 @@ import 'package:weider/core/dtos/zip_data.dart';
 import 'package:weider/core/exceptions.dart';
 
 class ZipService {
-  /// export service
+  static const String _backupManifestFile = 'backup.json';
+  static const int _deflateLevel = 6;
+  static const Set<String> _storedExtensions = <String>{
+    '.jpg',
+    '.jpeg',
+    '.png',
+    '.webp',
+    '.heic',
+  };
+
+  /// Creates a zip archive using disk-streaming [ZipFileEncoder].
+  /// Run inside `compute()` to avoid blocking the UI isolate.
   static Future<void> createZip(ZipData zipData) async {
     final stopwatch = Stopwatch()..start();
-
     final encoder = ZipFileEncoder();
     try {
       encoder.create(zipData.zipPath);
-      // users.csv
-      final csvFile = File(
-        p.join(zipData.sourceDirectory.path, FilesName.csvUsersFile),
+
+      await _addIfExists(
+        encoder,
+        File(p.join(zipData.sourceDirectory.path, FilesName.csvUsersFile)),
+        FilesName.csvUsersFile,
+        _deflateLevel,
+      );
+      await _addIfExists(
+        encoder,
+        File(p.join(zipData.sourceDirectory.path, _backupManifestFile)),
+        _backupManifestFile,
+        _deflateLevel,
       );
 
-      if (await csvFile.exists()) {
-        await encoder.addFile(csvFile, FilesName.csvUsersFile, 6);
+      final allowed = zipData.allowedImageNames;
+      final includeImages = allowed == null || allowed.isNotEmpty;
+      if (includeImages && await zipData.imagesDirectory.exists()) {
+        await _addImagesDirectory(encoder, zipData.imagesDirectory, allowed);
       }
 
-      /// imagesDirectory = document/images/
-      final imagesDir = zipData.imagesDirectory;
-
-      if (await imagesDir.exists()) {
-        await encoder.addDirectory(
-          imagesDir,
-          includeDirName: true,
-          level: 0,
-          followLinks: false,
-        );
-      }
       stopwatch.stop();
-
       log(
-        '✅ Zip created successfully: '
-        '${zipData.zipPath} '
-        'in ${stopwatch.elapsedMilliseconds} ms',
+        'Zip created: ${zipData.zipPath} in ${stopwatch.elapsedMilliseconds} ms',
       );
     } on Exception catch (e, s) {
       Error.throwWithStackTrace(e.toAppException(), s);
@@ -50,58 +57,57 @@ class ZipService {
     }
   }
 
+  static Future<void> _addIfExists(
+    ZipFileEncoder encoder,
+    File file,
+    String archiveName,
+    int level,
+  ) async {
+    if (await file.exists()) {
+      await encoder.addFile(file, archiveName, level);
+    }
+  }
+
+  static Future<void> _addImagesDirectory(
+    ZipFileEncoder encoder,
+    Directory imagesDir,
+    Set<String>? allowedImageNames,
+  ) async {
+    final dirName = p.basename(imagesDir.path);
+    final listing = imagesDir.list(recursive: true, followLinks: false);
+    await for (final entity in listing) {
+      if (entity is! File) continue;
+      final baseName = p.basename(entity.path);
+      if (allowedImageNames != null && !allowedImageNames.contains(baseName)) {
+        continue;
+      }
+      final relPath = p.posix.fromUri(
+        p.toUri(p.relative(entity.path, from: imagesDir.path)),
+      );
+      final ext = p.extension(entity.path).toLowerCase();
+      final level = _storedExtensions.contains(ext)
+          ? ZipFileEncoder.store
+          : _deflateLevel;
+      await encoder.addFile(entity, '$dirName/$relPath', level);
+    }
+  }
+
   static Future<void> extractZip(ExtractData data) async {
     final stopwatch = Stopwatch()..start();
-
     if (!await data.zipFile.exists()) return;
 
     try {
       final inputStream = InputFileStream(data.zipFile.path);
-
       try {
         final archive = ZipDecoder().decodeStream(inputStream);
-
         await extractArchiveToDisk(archive, data.extractDir.path);
       } finally {
         stopwatch.stop();
-
-        inputStream.close();
-
-        log(
-          '📦 ZIP extraction completed in '
-          '${stopwatch.elapsedMilliseconds} ms',
-        );
+        await inputStream.close();
+        log('ZIP extraction completed in ${stopwatch.elapsedMilliseconds} ms');
       }
     } on Exception catch (e, s) {
       Error.throwWithStackTrace(e.toAppException(), s);
     }
   }
-
-  // static Future<void> _getExtractedFiles(
-  //   Directory extractDir,
-  //   Archive archive,
-  // ) async {
-  //   for (final file in archive) {
-  //     final filePath = p.join(extractDir.path, file.name);
-
-  //     /// if(archive is users.csv || images files in images folder)
-  //     if (file.isFile) {
-  //       final outFile = File(filePath);
-
-  //       /// from
-  //       /// images/mahmoud.png
-  //       /// to
-  //       /// images
-  //       ///   -> mahmoud.png
-  //       /// recursive => if folder not exist , create it
-  //       await outFile.create(recursive: true);
-
-  //       await outFile.writeAsBytes(file.content as List<int>);
-  //     }
-  //     /// if (archive is images folder)
-  //     else {
-  //       await Directory(filePath).create(recursive: true);
-  //     }
-  //   }
-  // }
 }

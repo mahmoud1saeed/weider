@@ -11,6 +11,22 @@ class BackupImageHelper {
 
   static const String imagesPrefix = 'images/';
 
+  static Set<String> collectReferencedImageNames(Iterable<UserModel> users) {
+    final names = <String>{};
+    for (final user in users) {
+      final name = user.imageName?.trim();
+      if (name != null && name.isNotEmpty) {
+        names.add(p.basename(name));
+        continue;
+      }
+      final rawPath = user.imagePath?.trim();
+      if (rawPath != null && rawPath.isNotEmpty && !_isRemoteUrl(rawPath)) {
+        names.add(p.basename(rawPath));
+      }
+    }
+    return names;
+  }
+
   static Future<void> packImages(
     Archive archive,
     Iterable<UserModel> users,
